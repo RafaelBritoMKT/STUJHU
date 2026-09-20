@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react';
 import { assets } from '@/lib/assets';
+import { PlayIcon } from './ui';
+import ExternalArrow from './ExternalArrow';
 
 export default function PodCorte() {
     const videoRef = useRef<HTMLVideoElement>(null);
@@ -73,7 +75,7 @@ export default function PodCorte() {
                             data-cursor="PLAY"
                             aria-label={pending ? 'Carregando PodCorte' : 'Reproduzir PodCorte com áudio'}
                         >
-                            <span className="play-icon" aria-hidden="true">▶</span>
+                            <PlayIcon />
                             <span className="play-label">PLAY</span>
                         </button>
                     </>
@@ -82,7 +84,7 @@ export default function PodCorte() {
             <div className="podcorte-bottom">
                 <p role="status">{error}</p>
                 <a className="text-link" href="https://www.youtube.com/@barbeirojhu" target="_blank" rel="noopener noreferrer">
-                    Assistir no YouTube <span aria-hidden="true">→</span>
+                    Assistir no YouTube <ExternalArrow className="arrow arrow-external" />
                 </a>
             </div>
         </section>

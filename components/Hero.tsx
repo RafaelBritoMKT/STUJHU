@@ -1,5 +1,5 @@
 import { assets } from '@/lib/assets';
-import { BookingLink, Lines, Photo } from './ui';
+import { ArrowDown, BookingLink, Lines, Photo } from './ui';
 
 export default function Hero() {
   return (
@@ -26,7 +26,7 @@ export default function Hero() {
         <div className="hero-actions">
           <BookingLink className="hero-cta-primary">Agendar horário</BookingLink>
           <a className="hero-cta-secondary text-link" href="#manifesto">
-            Conhecer o Studio <span className="hero-arrow-down" aria-hidden="true">↓</span>
+            Conhecer o Studio <ArrowDown className="hero-arrow-down" />
           </a>
         </div>
       </div>

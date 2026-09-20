@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { assets } from '@/lib/assets';
-import { Photo } from './ui';
+import { LongArrowRight, Photo } from './ui';
 
 const frames = [
     { src: assets.experience, title: 'Ambiente', alt: 'Jhulliano sorrindo durante o atendimento, com o interior do studio ao fundo' },
@@ -86,7 +86,7 @@ export default function Experience() {
             <div className="experience-heading">
                 <p className="eyebrow">Experiência</p>
                 <h2 id="experience-title">Mais que<br /><em>um corte.</em></h2>
-                <div className="gallery-direction" aria-hidden="true"><span>01 — 04</span><span>⟶</span></div>
+                <div className="gallery-direction" aria-hidden="true"><span>01 — 04</span><LongArrowRight /></div>
             </div>
             <div 
                 ref={viewportRef} 

@@ -1,5 +1,7 @@
 import Image from 'next/image';
 import { assets, navigation, whatsappUrl } from '@/lib/assets';
+import { ArrowUp } from './ui';
+import ExternalArrow from './ExternalArrow';
 
 export default function Footer() {
   return (
@@ -28,7 +30,7 @@ export default function Footer() {
               rel="noopener noreferrer"
               aria-label="Instagram de Jhulliano Duarte (abre em nova aba)"
             >
-              Instagram <span aria-hidden="true">↗</span>
+              Instagram <ExternalArrow className="arrow arrow-external" />
             </a>
             <a
               href="https://www.youtube.com/@barbeirojhu"
@@ -36,7 +38,7 @@ export default function Footer() {
               rel="noopener noreferrer"
               aria-label="Canal do YouTube PodCorte STUJHU (abre em nova aba)"
             >
-              YouTube <span aria-hidden="true">↗</span>
+              YouTube <ExternalArrow className="arrow arrow-external" />
             </a>
             <a
               href={whatsappUrl}
@@ -44,7 +46,7 @@ export default function Footer() {
               rel="noopener noreferrer"
               aria-label="WhatsApp do STUJHU (abre em nova aba)"
             >
-              WhatsApp <span aria-hidden="true">↗</span>
+              WhatsApp <ExternalArrow className="arrow arrow-external" />
             </a>
           </div>
         </div>
@@ -66,7 +68,7 @@ export default function Footer() {
       <div className="footer-bottom-bar">
         <span className="footer-copy">STUJHU © 2026</span>
         <a href="#inicio" className="footer-top-link" aria-label="Voltar ao início">
-          Voltar ao topo <span aria-hidden="true">↑</span>
+          Voltar ao topo <ArrowUp />
         </a>
       </div>
     </footer>

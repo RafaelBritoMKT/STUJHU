@@ -131,14 +131,29 @@ section, [id] {
   transform: translateY(-2px);
 }
 .arrow {
-  display: inline-block;
-  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   line-height: 1;
   transition: transform .3s;
 }
-.button:hover .arrow {
-  transform: translate(3px,-2px);
+.arrow svg {
+  display: block;
+  width: clamp(16px, 1.5vw, 18px);
+  height: clamp(16px, 1.5vw, 18px);
 }
+.button:hover .arrow {
+  transform: translate(2px, -2px);
+}
+/* External link arrows in footer and similar contexts */
+.arrow-external svg { 
+  width: clamp(15px, 1.4vw, 17px); 
+  height: clamp(15px, 1.4vw, 17px); 
+}
+.arrow-down svg { width: 13px; height: 13px; }
+.arrow-up svg { width: 13px; height: 13px; }
+.arrow-right svg { width: 15px; height: 15px; }
+.arrow-long svg { width: 28px; height: 14px; }
 .text-link {
   font-size: 11px;
   position: relative;
@@ -161,6 +176,19 @@ section, [id] {
 }
 .text-link:hover:after {
   transform: scaleX(1);
+}
+.text-link:hover .arrow {
+  transform: translateX(4px);
+}
+.text-link:hover .arrow-down {
+  transform: translateY(3px);
+}
+/* Footer social link arrow hover */
+.footer-social-links a:hover .arrow {
+  transform: translate(2px, -2px);
+}
+.footer-top-link:hover .arrow {
+  transform: translateY(-3px);
 }
 .skip-link {
   position: fixed;
@@ -574,10 +602,12 @@ section, [id] {
   transform: scaleX(1);
 }
 .hero-arrow-down {
-  display: inline-block;
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
   transition: transform .3s ease;
 }
+.hero-arrow-down svg { width: 13px; height: 13px; }
 .hero-actions .hero-cta-secondary:hover .hero-arrow-down {
   transform: translateY(3px);
 }
@@ -1005,10 +1035,16 @@ section, [id] {
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 20px rgba(129, 144, 90, 0.35);
 }
 .video-play .play-icon {
-  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-left: 3px;
   color: #efe8dc;
   line-height: 1;
+}
+.video-play .play-icon svg {
+  width: 20px;
+  height: 20px;
 }
 .video-play .play-label {
   font-size: 9px;
@@ -1192,6 +1228,9 @@ section, [id] {
   gap: 14px;
 }
 .footer-social-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 11px;
   color: #929587;
   letter-spacing: .04em;
@@ -1259,6 +1298,9 @@ section, [id] {
   color: #65685c;
 }
 .footer-top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: #8b8e80;
   transition: color .3s ease;
 }

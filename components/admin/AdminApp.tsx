@@ -17,7 +17,7 @@ import {
   services,
 } from './types';
 
-type View = 'dashboard' | 'clientes' | 'pacotes' | 'pagamentos' | 'acompanhamento';
+type View = 'dashboard' | 'agendamento' | 'acessos' | 'clientes' | 'pacotes' | 'pagamentos' | 'acompanhamento';
 
 const storageKey = 'stujhu_admin_preview_v1';
 const userKey = 'stujhu_admin_user_preview';
@@ -685,7 +685,9 @@ export default function AdminApp() {
 
   const isJhulliano = currentAccount.access === 'barbearia';
   const isOriginalJhulliano = currentAccount.id === 'jhulliano';
-  const nav: Array<[View, string]> = isJhulliano
+  const nav: Array<[View, string]> = isOriginalJhulliano
+    ? [['dashboard', 'Calendário'], ['agendamento', 'Agendamento'], ['acessos', 'Acessos']]
+    : isJhulliano
     ? [['dashboard', 'Calendário']]
     : [
       ['dashboard', 'Visão geral'], ['clientes', 'Sessões'], ['pacotes', 'Cadastros'],
@@ -811,6 +813,26 @@ export default function AdminApp() {
               </div>
   );
 
+  const appointmentPanel = (
+            <section className="adm-panel">
+              <div className="adm-panel-head"><div><p className="adm-eyebrow">Agenda</p><h2>Agendar atendimento</h2></div></div>
+              <div className="adm-agenda-layout">
+                <form className="adm-form" onSubmit={saveAppointment}>
+                  <label>Tipo<select value={appointmentForm.kind ?? 'agendamento'} onChange={(event) => setAppointmentForm({ ...appointmentForm, kind: event.target.value as Appointment['kind'] })}><option value="agendamento">Agendamento</option><option value="retorno">Retorno</option></select></label>
+                  <label>Cliente<select required value={appointmentForm.clientId ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, clientId: event.target.value })}><option value="">Selecione</option><option value="__new__">+ Novo cliente (não cadastrado)</option>{state.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>{appointmentForm.clientId === '__new__' && <div className="adm-fields-2"><label>Nome do novo cliente<input required value={appointmentNewClient.name} onChange={(event) => setAppointmentNewClient({ ...appointmentNewClient, name: event.target.value })} /></label><label>Telefone / WhatsApp<input required type="tel" value={appointmentNewClient.phone} onChange={(event) => setAppointmentNewClient({ ...appointmentNewClient, phone: event.target.value })} /></label></div>}
+                  <label>Serviço<select value={appointmentForm.serviceId} onChange={(event) => setAppointmentForm({ ...appointmentForm, serviceId: event.target.value as ServiceId })}>{allServices.map((service) => <option key={service.id} value={service.id}>{service.shortName} · {service.duration} min{service.price ? ` · ${money(service.price)}` : ''}</option>)}</select></label>
+                  <div className="adm-fields-2"><label>Data<input required type="date" value={appointmentForm.date ?? selectedDate} onChange={(event) => selectCalendarDate(event.target.value)} /></label><label>Horário<input required type="time" value={appointmentForm.time ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, time: event.target.value })} /></label></div>
+                  <label>Observações<textarea value={appointmentForm.notes ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, notes: event.target.value })} /></label>
+                  <button className="adm-primary">Salvar agendamento</button>
+                </form>
+
+                {calendarPanel}
+              </div>
+
+              {renderDayList(false)}
+            </section>
+  );
+
   const renderClientForm = () => clientForm ? (
               <form className="adm-panel adm-form" onSubmit={saveClient}>
                 <div className="adm-panel-head"><div><p className="adm-eyebrow">01 · Identificação</p><h2>{state.clients.some((client) => client.id === clientForm.id) ? 'Editar ficha' : 'Novo cliente'}</h2></div><button type="button" className="adm-secondary" onClick={() => setClientForm(null)}>Fechar</button></div>
@@ -855,7 +877,7 @@ export default function AdminApp() {
 
       <section className="adm-content">
         <header className="adm-topbar">
-          <div><p className="adm-eyebrow">Procedimentos estéticos · Barbara Liecheski</p><h1>{nav.find(([id]) => id === view)?.[1]}</h1></div>
+          <div><p className="adm-eyebrow">{isJhulliano ? 'StuJhu · Barbearia' : 'Procedimentos estéticos · Barbara Liecheski'}</p><h1>{nav.find(([id]) => id === view)?.[1]}</h1></div>
           {!isJhulliano && <div className="adm-top-actions">
             <button className="adm-secondary" onClick={() => { const simulation = generateSimulationState(state.procedures ?? []); setState((current) => ({ procedures: current.procedures ?? [], clients: [...current.clients.filter((item) => !item.id.startsWith('sim-')), ...simulation.clients], sessions: [...current.sessions.filter((item) => !item.id.startsWith('sim-')), ...simulation.sessions], appointments: [...current.appointments.filter((item) => !item.id.startsWith('sim-')), ...simulation.appointments], packages: [...current.packages.filter((item) => !item.id.startsWith('sim-')), ...simulation.packages], payments: [...current.payments.filter((item) => !item.id.startsWith('sim-')), ...simulation.payments] })); showNotice('Simulação carregada: 100 clientes fictícios.'); }}>Simular 100 clientes</button>
             {state.clients.some((client) => client.id.startsWith('sim-')) && <button className="adm-secondary" onClick={() => { setState((current) => ({ ...current, clients: current.clients.filter((item) => !item.id.startsWith('sim-')), sessions: current.sessions.filter((item) => !item.id.startsWith('sim-')), appointments: current.appointments.filter((item) => !item.id.startsWith('sim-')), packages: current.packages.filter((item) => !item.id.startsWith('sim-')), payments: current.payments.filter((item) => !item.id.startsWith('sim-')) })); showNotice('Simulação removida.'); }}>Limpar simulação</button>}
@@ -877,7 +899,9 @@ export default function AdminApp() {
           </section>
         )}
 
-        {view === 'dashboard' && isOriginalJhulliano && (
+        {view === 'agendamento' && isOriginalJhulliano && appointmentPanel}
+
+        {view === 'acessos' && isOriginalJhulliano && (
           <section className="adm-panel">
             <div className="adm-panel-head"><div><p className="adm-eyebrow">Profissionais da barbearia</p><h2>Acessos</h2><p className="adm-muted">Crie acessos para outros profissionais e remova contas quando necessário.</p></div></div>
             <form className="adm-form" onSubmit={createAccount}>
@@ -926,23 +950,7 @@ export default function AdminApp() {
                 {!todaySchedule.length && <p className="adm-empty">Nenhum agendamento ou retorno para hoje.</p>}
               </section>
             </div>
-            <section className="adm-panel">
-              <div className="adm-panel-head"><div><p className="adm-eyebrow">Agenda</p><h2>Agendar atendimento</h2></div></div>
-              <div className="adm-agenda-layout">
-                <form className="adm-form" onSubmit={saveAppointment}>
-                  <label>Tipo<select value={appointmentForm.kind ?? 'agendamento'} onChange={(event) => setAppointmentForm({ ...appointmentForm, kind: event.target.value as Appointment['kind'] })}><option value="agendamento">Agendamento</option><option value="retorno">Retorno</option></select></label>
-                  <label>Cliente<select required value={appointmentForm.clientId ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, clientId: event.target.value })}><option value="">Selecione</option><option value="__new__">+ Novo cliente (não cadastrado)</option>{state.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>{appointmentForm.clientId === '__new__' && <div className="adm-fields-2"><label>Nome do novo cliente<input required value={appointmentNewClient.name} onChange={(event) => setAppointmentNewClient({ ...appointmentNewClient, name: event.target.value })} /></label><label>Telefone / WhatsApp<input required type="tel" value={appointmentNewClient.phone} onChange={(event) => setAppointmentNewClient({ ...appointmentNewClient, phone: event.target.value })} /></label></div>}
-                  <label>Serviço<select value={appointmentForm.serviceId} onChange={(event) => setAppointmentForm({ ...appointmentForm, serviceId: event.target.value as ServiceId })}>{allServices.map((service) => <option key={service.id} value={service.id}>{service.shortName} · {service.duration} min{service.price ? ` · ${money(service.price)}` : ''}</option>)}</select></label>
-                  <div className="adm-fields-2"><label>Data<input required type="date" value={appointmentForm.date ?? selectedDate} onChange={(event) => selectCalendarDate(event.target.value)} /></label><label>Horário<input required type="time" value={appointmentForm.time ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, time: event.target.value })} /></label></div>
-                  <label>Observações<textarea value={appointmentForm.notes ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, notes: event.target.value })} /></label>
-                  <button className="adm-primary">Salvar agendamento</button>
-                </form>
-
-                {calendarPanel}
-              </div>
-
-              {renderDayList(false)}
-            </section>
+            {appointmentPanel}
             <section className="adm-panel">
               <div className="adm-panel-head"><div><p className="adm-eyebrow">Serviços da Barbara</p><h2>Procedimentos estéticos</h2></div></div>
               <div className="adm-services">{allServices.map((service) => <article key={service.id}><strong>{service.name}</strong><span>{service.duration} min</span><b>{service.price ? money(service.price) : 'Valor a definir'}</b></article>)}</div>

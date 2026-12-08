@@ -366,3 +366,14 @@
     align-content: center;
   }
 }
+
+@media (min-width: 1100px) {
+  .estetica-clients {
+    min-height: calc(100vh - 76px);
+    align-content: center;
+  }
+  .estetica-clients .story-image-block {
+    width: clamp(340px, 26vw, 440px);
+    max-width: 440px;
+  }
+}

@@ -40,7 +40,7 @@ export default function EsteticaPage() {
                     </div>
                 </section>
 
-                <section id="clientes" className="stories section light" aria-labelledby="estetica-clients-title">
+                <section id="clientes" className="stories section light estetica-clients" aria-labelledby="estetica-clients-title">
                     <div className="stories-heading">
                         <p className="eyebrow">Clientes</p>
                         <h2 id="estetica-clients-title">

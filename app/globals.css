@@ -2589,3 +2589,41 @@ main {
   height: 100%;
   display: block;
 }
+
+/* Estetica: foto da Barbara e preenchimento de tela */
+@media (min-width: 1100px) {
+  .estetica-professional {
+    min-height: calc(100vh - 76px);
+    align-content: center;
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+  .estetica-professional .professional-photo {
+    width: clamp(340px, 30vw, 520px);
+    max-width: 520px;
+    max-height: calc(100vh - 172px);
+    justify-self: end;
+  }
+}
+@media (min-width: 1600px) {
+  .professional {
+    grid-template-columns: auto minmax(0, 640px);
+    justify-content: start;
+    gap: clamp(48px, 4vw, 76px);
+  }
+  .professional-copy {
+    align-self: center;
+    padding-top: 0;
+  }
+}
+@media (max-width: 1099px) {
+  .estetica-professional .professional-photo {
+    width: min(88vw, 400px);
+    max-width: 400px;
+  }
+  .estetica-clients .story-image-block {
+    width: min(88vw, 400px);
+    max-width: 400px;
+    margin-inline: auto;
+  }
+}

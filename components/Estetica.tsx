@@ -28,7 +28,7 @@ export default function Estetica() {
                 </div>
             </section>
 
-            <section id="estetica-clientes" className="stories section light" aria-labelledby="estetica-clients-title">
+            <section id="estetica-clientes" className="stories section light estetica-clients" aria-labelledby="estetica-clients-title">
                 <div className="stories-heading">
                     <p className="eyebrow">Clientes</p>
                     <h2 id="estetica-clients-title" data-reveal>

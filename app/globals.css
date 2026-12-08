@@ -2627,3 +2627,10 @@ main {
     margin-inline: auto;
   }
 }
+
+@media (min-width: 1600px) {
+  .professional {
+    justify-content: center;
+    gap: clamp(96px, 8vw, 160px);
+  }
+}

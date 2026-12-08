@@ -1064,6 +1064,58 @@ section, [id] {
   font-size: 12px;
   color: #d8c9b3;
 }
+
+.podcorte-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 36px);
+  margin-left: auto;
+}
+.podcorte-reserve-button {
+  min-height: 48px;
+  padding: 14px 22px;
+  border-color: rgba(197, 185, 159, .55);
+  color: #f1eee6;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.podcorte-page {
+  background: #0b0c0a;
+}
+.podcorte-page-section {
+  padding-top: calc(var(--header-height) + clamp(48px, 8vh, 88px));
+}
+.podcorte-page-inner {
+  width: min(100%, 960px);
+  margin-inline: auto;
+}
+.podcorte-page .podcorte-offer {
+  margin-top: clamp(40px, 7vh, 72px);
+}
+.podcorte-back-link {
+  color: #b8bbae;
+}
+@media (max-width: 768px) {
+  .podcorte-bottom {
+    flex-wrap: wrap;
+  }
+  .podcorte-actions {
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+  .podcorte-reserve-button {
+    min-height: 44px;
+  }
+  .podcorte-page-section {
+    padding-top: calc(var(--header-height-mobile) + 40px);
+  }
+}
+
 .podcorte-offer {
   width: min(100%, 960px);
   margin: clamp(64px, 9vh, 104px) auto 0;
@@ -1072,6 +1124,8 @@ section, [id] {
   color: #b7c29a;
   margin-bottom: 22px;
 }
+.podcorte-offer h1,
+.podcorte-offer h2,
 .podcorte-offer h3 {
   font-family: var(--font-editorial), Georgia, serif;
   font-size: clamp(42px, 5.4vw, 72px);
@@ -1119,6 +1173,7 @@ section, [id] {
   letter-spacing: .18em;
   margin-bottom: 28px;
 }
+.podcorte-deliveries h2,
 .podcorte-deliveries h4 {
   margin: 0 0 16px;
   font-size: 15px;
@@ -1190,7 +1245,9 @@ section, [id] {
     grid-template-columns: 1fr;
     row-gap: 26px;
   }
-  .podcorte-offer h3 {
+  .podcorte-offer h1,
+.podcorte-offer h2,
+.podcorte-offer h3 {
     font-size: clamp(38px, 11vw, 52px);
   }
   .podcorte-deliveries {
@@ -1209,7 +1266,8 @@ section, [id] {
     margin-bottom: 0;
     padding-top: 3px;
   }
-  .podcorte-deliveries h4 {
+  .podcorte-deliveries h2,
+.podcorte-deliveries h4 {
     margin-bottom: 10px;
   }
   .podcorte-network {

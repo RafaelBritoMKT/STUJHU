@@ -1,5 +1,6 @@
 'use client';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { assets, navigation } from '@/lib/assets';
 import { BookingLink } from './ui';
@@ -44,9 +45,9 @@ export default function Header() {
     return (
       <>
         <header className={`header ${scrolled ? 'is-scrolled' : ''}`}>
-          <a className="header-logo" href="#inicio" aria-label="STUJHU — início">
+          <Link className="header-logo" href="/#inicio" aria-label="STUJHU — início">
             <Image src={assets.logo} alt="STUJHU" width={96} height={53} priority />
-          </a>
+          </Link>
           <nav className="desktop-nav" aria-label="Navegação principal">
             {navigation.map(([label, href]) => (
               <a href={href} key={href}>

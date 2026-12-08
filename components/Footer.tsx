@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { assets, navigation, whatsappUrl } from '@/lib/assets';
 import { ArrowUp } from './ui';
 import ExternalArrow from './ExternalArrow';
@@ -8,9 +9,9 @@ export default function Footer() {
     <footer id="contato" className="footer">
       <div className="footer-inner">
         {/* ESQUERDA: Logo STUJHU */}
-        <a href="#inicio" className="footer-logo" aria-label="STUJHU — início">
+        <Link href="/#inicio" className="footer-logo" aria-label="STUJHU — início">
           <Image src={assets.logo} width={116} height={64} alt="STUJHU" priority={false} />
-        </a>
+        </Link>
 
         {/* CENTRO: Menu Horizontal */}
         <nav className="footer-nav" aria-label="Navegação do rodapé">
@@ -67,9 +68,9 @@ export default function Footer() {
       {/* LINHA INFERIOR COMPACTA: Copyright & Voltar ao topo */}
       <div className="footer-bottom-bar">
         <span className="footer-copy">STUJHU © 2026</span>
-        <a href="#inicio" className="footer-top-link" aria-label="Voltar ao início">
+        <Link href="/#inicio" className="footer-top-link" aria-label="Voltar ao início">
           Voltar ao topo <ArrowUp />
-        </a>
+        </Link>
       </div>
     </footer>
   );

@@ -359,3 +359,10 @@
     font-size: 124px;
   }
 }
+
+@media (min-width: 1920px) {
+  .stories {
+    min-height: calc(100vh - 76px);
+    align-content: center;
+  }
+}

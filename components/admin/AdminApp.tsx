@@ -223,19 +223,22 @@ export default function AdminApp() {
       ...(client?.returnDate && (!serviceId || client.serviceId === serviceId) ? [client.returnDate] : []),
     ].filter(Boolean).sort();
   };
-  const nextUpcomingDate = (clientId: string, serviceId?: ServiceId) => relevantDates(clientId, serviceId).find((date) => date >= today()) ?? '';
+  const referenceDate = (clientId: string, serviceId?: ServiceId) => {
+    const dates = relevantDates(clientId, serviceId);
+    return dates.find((date) => date >= today()) ?? dates[dates.length - 1] ?? '';
+  };
   const compareByDateMode = (mode: string, aClientId: string, bClientId: string, aServiceId?: ServiceId, bServiceId?: ServiceId) => {
-    if (mode === 'data-antiga') {
-      const aDate = relevantDates(aClientId, aServiceId)[0] ?? '9999-12-31';
-      const bDate = relevantDates(bClientId, bServiceId)[0] ?? '9999-12-31';
-      return aDate.localeCompare(bDate);
-    }
-    const aDate = nextUpcomingDate(aClientId, aServiceId);
-    const bDate = nextUpcomingDate(bClientId, bServiceId);
+    const aDate = referenceDate(aClientId, aServiceId);
+    const bDate = referenceDate(bClientId, bServiceId);
     if (!aDate && !bDate) return 0;
     if (!aDate) return 1;
     if (!bDate) return -1;
-    return aDate.localeCompare(bDate);
+    if (mode === 'data-antiga') return aDate.localeCompare(bDate);
+    const aFuture = aDate >= today();
+    const bFuture = bDate >= today();
+    if (aFuture && bFuture) return aDate.localeCompare(bDate);
+    if (!aFuture && !bFuture) return bDate.localeCompare(aDate);
+    return aFuture ? -1 : 1;
   };
 
   const dashboard = useMemo(() => {
@@ -913,15 +916,15 @@ export default function AdminApp() {
               if (!client) return null;
               const service = findService(pack.serviceId);
               const remaining = Math.max(0, pack.totalSessions - pack.usedSessions);
-              const nextAppointment = state.appointments
-                .filter((item) => item.clientId === client.id && item.serviceId === pack.serviceId && item.status === 'agendado' && item.date >= today())
-                .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0];
-              const sessionReturnRecord = state.sessions
-                .filter((session) => session.clientId === client.id && session.serviceId === pack.serviceId && session.nextReturn)
-                .sort((a, b) => b.nextReturn.localeCompare(a.nextReturn))[0];
-              const sessionReturn = sessionReturnRecord?.nextReturn;
-              const returnTime = nextAppointment?.time || sessionReturnRecord?.nextReturnTime || client.returnTime || '';
-              const returnDate = nextAppointment?.date || sessionReturn || client.returnDate;
+              const candidates = [
+                ...state.appointments.filter((item) => item.clientId === client.id && item.serviceId === pack.serviceId && item.status === 'agendado').map((item) => ({ date: item.date, time: item.time, appointment: item })),
+                ...state.sessions.filter((session) => session.clientId === client.id && session.serviceId === pack.serviceId && session.nextReturn).map((session) => ({ date: session.nextReturn, time: session.nextReturnTime || '', appointment: undefined })),
+                ...(client.returnDate && client.serviceId === pack.serviceId ? [{ date: client.returnDate, time: client.returnTime || '', appointment: undefined }] : []),
+              ].sort((a, b) => `${a.date}${a.time || '99:99'}`.localeCompare(`${b.date}${b.time || '99:99'}`));
+              const selectedCandidate = candidates.find((item) => item.date >= today()) ?? candidates[candidates.length - 1];
+              const nextAppointment = selectedCandidate?.appointment && selectedCandidate.date >= today() ? selectedCandidate.appointment : undefined;
+              const returnTime = selectedCandidate?.time || '';
+              const returnDate = selectedCandidate?.date || '';
               const days = returnDate ? daysBetween(today(), returnDate) : null;
               const firstName = client.name.split(' ')[0];
               let messageText = '';
@@ -966,7 +969,7 @@ export default function AdminApp() {
               const phone = client.phone.replace(/\D/g, '');
               const whatsappPhone = phone.length === 10 || phone.length === 11 ? `55${phone}` : phone;
               const message = encodeURIComponent(`Olá, ${client.name.split(' ')[0]}! Tudo bem? Aqui é do StuJhu. Gostaríamos de saber como você está desde o último atendimento e como tem sido sua evolução. Podemos ajudar em algo?`);
-              return <div className="adm-row adm-row-actions" key={client.id}><div><strong>{client.name}</strong><small>{findService(client.serviceId).shortName}</small><small>{!client.contactConsent ? 'Contato não autorizado' : pending ? `Contato pendente desde ${formatDate(due)}` : `Próximo contato: ${formatDate(due)}`}</small><small>Último contato: {client.lastContact ? formatDate(client.lastContact) : 'Não registrado'} · Retorno: {formatDate(client.returnDate)}</small></div>{client.contactConsent && <div className="adm-actions"><a href={`https://wa.me/${whatsappPhone}?text=${message}`} target="_blank" rel="noreferrer">Abrir WhatsApp</a><button onClick={() => { if (window.confirm('Confirma que a mensagem foi enviada?')) setState((current) => ({ ...current, clients: current.clients.map((item) => item.id === client.id ? { ...item, lastContact: today() } : item) })); }}>Confirmar envio</button></div>}</div>;
+              const clientReferenceDate = referenceDate(client.id); return <div className="adm-row adm-row-actions" key={client.id}><div><strong>{client.name}</strong><small>{findService(client.serviceId).shortName}</small><small>{clientReferenceDate ? `${clientReferenceDate >= today() ? 'Próximo agendamento/retorno' : 'Agendamento/retorno vencido'}: ${formatDate(clientReferenceDate)}` : 'Sem agendamento ou retorno'}</small><small>{!client.contactConsent ? 'Contato não autorizado' : pending ? `Contato pendente desde ${formatDate(due)}` : `Próximo contato: ${formatDate(due)}`}</small><small>Último contato: {client.lastContact ? formatDate(client.lastContact) : 'Não registrado'} · Retorno: {formatDate(client.returnDate)}</small></div>{client.contactConsent && <div className="adm-actions"><a href={`https://wa.me/${whatsappPhone}?text=${message}`} target="_blank" rel="noreferrer">Abrir WhatsApp</a><button onClick={() => { if (window.confirm('Confirma que a mensagem foi enviada?')) setState((current) => ({ ...current, clients: current.clients.map((item) => item.id === client.id ? { ...item, lastContact: today() } : item) })); }}>Confirmar envio</button></div>}</div>;
             })}
             {!followReminders.length && <p className="adm-empty">Nenhum cliente encontrado.</p>}
           </section>

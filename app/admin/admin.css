@@ -127,3 +127,22 @@
 .adm-gear-menu button{padding:10px 12px;border:0;border-radius:8px;background:transparent;text-align:left;font:inherit;cursor:pointer}
 .adm-gear-menu button:hover{background:#f1f4ea}
 .adm-gear-menu button:last-child{color:#a33b32}
+.adm-sidebar-actions{display:contents}
+@media(max-width:700px){
+  .adm-sidebar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand user" "nav actions";align-items:start;gap:16px 14px;padding:20px 16px}
+  .adm-brand{grid-area:brand}
+  .adm-logo-sidebar{width:138px}
+  .adm-sidebar nav{grid-area:nav;align-self:start}
+  .adm-user{grid-area:user;justify-self:end;align-self:start;margin:0;padding:0;border:0;gap:8px}
+  .adm-user>div{display:none}
+  .adm-user>img,.adm-user>.adm-account-initial-small{width:52px;height:52px}
+  .adm-sidebar-actions{grid-area:actions;display:grid;justify-items:end;align-self:start;gap:2px}
+  .adm-sidebar-actions .adm-ghost,.adm-sidebar-actions .adm-site-link{padding:6px 0;text-align:right;white-space:nowrap}
+}
+.adm-gear-menu .adm-gear-mobile-only{display:none}
+@media(max-width:700px){
+  .adm-sidebar{grid-template-areas:"brand user" "nav nav"}
+  .adm-sidebar-actions{display:none}
+  .adm-gear-menu .adm-gear-mobile-only{display:block;padding:10px 12px;border-radius:8px;color:#20231d;text-decoration:none}
+  .adm-gear-menu a.adm-gear-mobile-only:hover{background:#f1f4ea}
+}

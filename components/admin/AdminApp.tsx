@@ -380,6 +380,8 @@ export default function AdminApp() {
         <span className="adm-gear-menu">
           <button type="button" onClick={() => { setGearMenuAccountId(''); openSettings(account); }}>Editar</button>
           <button type="button" onClick={() => removeAccount(account)}>Remover</button>
+          {account.id === currentAccountId && <button type="button" className="adm-gear-mobile-only" onClick={logout}>Sair</button>}
+          {account.id === currentAccountId && <Link className="adm-gear-mobile-only" href="/">Voltar ao site</Link>}
         </span>
       )}
     </span>
@@ -898,8 +900,7 @@ export default function AdminApp() {
         <div className="adm-brand"><img className="adm-logo adm-logo-sidebar" src="/assets/logo-stujhu-preta.svg" alt="StuJhu" /></div>
         <nav>{nav.map(([id, label]) => <button key={id} className={view === id ? 'active' : ''} onClick={() => setView(id)}>{label}</button>)}</nav>
         <div className="adm-user">{currentAccount.photo ? <img src={currentAccount.photo} alt={user} /> : <span className="adm-account-initial adm-account-initial-small">{user.slice(0, 1).toUpperCase()}</span>}<div><strong>{user}</strong><small>{currentAccount.role}</small></div>{gearMenu(currentAccount)}</div>
-        <button className="adm-ghost" onClick={logout}>Sair</button>
-        <Link className="adm-site-link" href="/">Voltar ao site</Link>
+        <div className="adm-sidebar-actions"><button className="adm-ghost" onClick={logout}>Sair</button><Link className="adm-site-link" href="/">Voltar ao site</Link></div>
       </aside>
 
       <section className="adm-content">

@@ -16,7 +16,7 @@ export default function EsteticaPage() {
             <Header />
             <main id="conteudo" tabIndex={-1}>
                 <section className="professional section estetica-professional" id="profissional" aria-labelledby="estetica-professional-title">
-                    <div className="photo professional-photo reveal-image">
+                    <div className="photo professional-photo estetica-photo reveal-image">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={esteticaProfessionalPhoto} alt="Bárbara, profissional de estética do StuJhu, em atendimento" />
                     </div>
@@ -57,7 +57,7 @@ export default function EsteticaPage() {
                         </div>
                     </div>
                     <div className="story-image-block">
-                        <div className="photo story-photo reveal-image">
+                        <div className="photo story-photo estetica-photo reveal-image">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={esteticaClientPhoto} alt="Cliente em atendimento de estética com Bárbara no StuJhu" />
                         </div>

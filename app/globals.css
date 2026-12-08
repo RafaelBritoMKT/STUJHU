@@ -508,7 +508,7 @@ section, [id] {
   font-size: 10.5px;
   letter-spacing: .26em;
   text-transform: uppercase;
-  color: #2a3e22;
+  color: #b7c29a;
   font-weight: 600;
   margin-bottom: 24px;
 }
@@ -516,7 +516,7 @@ section, [id] {
   display: inline-block;
   width: 32px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #2a3e22);
+  background: linear-gradient(90deg, transparent, #b7c29a);
 }
 .hero h1 {
   font-family: var(--font-editorial), Georgia, serif;
@@ -614,7 +614,8 @@ section, [id] {
 .hero-scroll-indicator {
   position: absolute;
   bottom: 36px;
-  right: var(--gutter);
+  /* Keep clear of the fixed WhatsApp button in the bottom-right corner. */
+  right: calc(clamp(24px, 3.5vw, 36px) + 94px);
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -1166,6 +1167,8 @@ section, [id] {
 .footer-inner {
   max-width: 1500px;
   margin: 0 auto;
+  /* Reserve room for the fixed WhatsApp button so it never covers the signature. */
+  padding-right: clamp(28px, 4vw, 56px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1286,6 +1289,7 @@ section, [id] {
   max-width: 1500px;
   margin: 20px auto 0;
   padding-top: 12px;
+  padding-right: clamp(28px, 4vw, 56px);
   border-top: 1px solid rgba(170, 154, 128, 0.12);
   display: flex;
   justify-content: space-between;
@@ -1908,7 +1912,12 @@ section, [id] {
     right: 12px;
     bottom: 12px;
     left: auto;
+    top: auto;
+    transform: none;
     font-size: 10px;
+  }
+  .video-play:hover {
+    transform: scale(1.05);
   }
   .video-play > span {
     font-size: 18px;
@@ -1976,6 +1985,7 @@ section, [id] {
     flex-direction: column;
     gap: 22px;
     align-items: flex-start;
+    padding-right: 0;
   }
   .footer-logo img {
     width: 90px;
@@ -2038,6 +2048,8 @@ section, [id] {
     width: 100%;
     border-top: 1px solid rgba(197, 185, 159, 0.1);
     padding-top: 16px;
+    /* Keep "Voltar ao topo" clear of the fixed WhatsApp button. */
+    padding-right: 76px;
     margin-top: 14px;
     font-size: 11px;
   }

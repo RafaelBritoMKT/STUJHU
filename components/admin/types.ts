@@ -1,4 +1,4 @@
-export type ServiceId = 'massagem' | 'limpeza-costas' | 'limpeza-rosto' | 'combinado';
+export type ServiceId = string;
 export type UserName = 'Barbara Liecheski' | 'Jhulliano';
 export type AppointmentStatus = 'agendado' | 'concluido' | 'cancelado';
 export type PaymentStatus = 'pago' | 'pendente';
@@ -89,6 +89,7 @@ export interface Payment {
 }
 
 export interface AdminState {
+  procedures: Service[];
   clients: Client[];
   sessions: Session[];
   appointments: Appointment[];
@@ -97,6 +98,7 @@ export interface AdminState {
 }
 
 export const emptyState: AdminState = {
+  procedures: [],
   clients: [],
   sessions: [],
   appointments: [],
@@ -131,7 +133,7 @@ export const services: Service[] = [
     name: 'Protocolos Estéticos Combinados | Limpeza de Pele - Rosto e Costas',
     shortName: 'Limpeza de Pele - Rosto e Costas',
     duration: 180,
-    price: null,
+    price: 320,
   },
 ];
 

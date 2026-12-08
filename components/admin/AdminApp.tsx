@@ -187,7 +187,7 @@ export default function AdminApp() {
     if (typeof window === 'undefined') return defaultAccounts();
     try {
       const saved = JSON.parse(localStorage.getItem(accountsKey) || '[]') as AccessAccount[];
-      return saved.length ? saved : defaultAccounts();
+      return saved.length ? saved.map((account) => account.original ? account : { ...account, access: 'estetica' as const }) : defaultAccounts();
     } catch { return defaultAccounts(); }
   });
   const [currentAccountId, setCurrentAccountId] = useState<string | null>(() => {
@@ -347,7 +347,7 @@ export default function AdminApp() {
     const id = uid();
     const account: AccessAccount = {
       id, name: newAccountForm.name.trim(), role: newAccountForm.role.trim() || 'Barbeiro', photo: newAccountForm.photo,
-      passwordHash: newAccountForm.password ? await passwordHash(id, newAccountForm.password) : '', access: 'barbearia',
+      passwordHash: newAccountForm.password ? await passwordHash(id, newAccountForm.password) : '', access: 'estetica',
     };
     setAccounts((current) => [...current, account]);
     setNewAccountForm({ name: '', role: 'Barbeiro', photo: '', password: '' });
@@ -894,7 +894,7 @@ export default function AdminApp() {
 
       <section className="adm-content">
         <header className="adm-topbar">
-          <div><p className="adm-eyebrow">{isJhulliano ? 'StuJhu · Barbearia' : 'Procedimentos estéticos · Barbara Liecheski'}</p><h1>{nav.find(([id]) => id === view)?.[1]}</h1></div>
+          <div><p className="adm-eyebrow">{isJhulliano ? 'StuJhu · Barbearia' : `Procedimentos estéticos · ${user}`}</p><h1>{nav.find(([id]) => id === view)?.[1]}</h1></div>
           {!isJhulliano && <div className="adm-top-actions">
             <button className="adm-secondary" onClick={() => { const simulation = generateSimulationState(state.procedures ?? []); setState((current) => ({ procedures: current.procedures ?? [], clients: [...current.clients.filter((item) => !item.id.startsWith('sim-')), ...simulation.clients], sessions: [...current.sessions.filter((item) => !item.id.startsWith('sim-')), ...simulation.sessions], appointments: [...current.appointments.filter((item) => !item.id.startsWith('sim-')), ...simulation.appointments], packages: [...current.packages.filter((item) => !item.id.startsWith('sim-')), ...simulation.packages], payments: [...current.payments.filter((item) => !item.id.startsWith('sim-')), ...simulation.payments] })); showNotice('Simulação carregada: 100 clientes fictícios.'); }}>Simular 100 clientes</button>
             {state.clients.some((client) => client.id.startsWith('sim-')) && <button className="adm-secondary" onClick={() => { setState((current) => ({ ...current, clients: current.clients.filter((item) => !item.id.startsWith('sim-')), sessions: current.sessions.filter((item) => !item.id.startsWith('sim-')), appointments: current.appointments.filter((item) => !item.id.startsWith('sim-')), packages: current.packages.filter((item) => !item.id.startsWith('sim-')), payments: current.payments.filter((item) => !item.id.startsWith('sim-')) })); showNotice('Simulação removida.'); }}>Limpar simulação</button>}

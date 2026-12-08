@@ -6,7 +6,7 @@ import { esteticaClientPhoto, esteticaProfessionalPhoto } from '@/lib/esteticaPh
 
 export const metadata: Metadata = {
     title: 'Estética | StuJhu',
-    description: 'Estética no StuJhu com a profissional Bárbara: cuidado, técnica e presença.',
+    description: 'Estética no StuJhu com a Barbara Liecheski, esteticista: cuidado que vai além da pele.',
 };
 
 export default function EsteticaPage() {
@@ -18,7 +18,7 @@ export default function EsteticaPage() {
                 <section className="professional section estetica-professional" id="profissional" aria-labelledby="estetica-professional-title">
                     <div className="photo professional-photo estetica-photo reveal-image">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={esteticaProfessionalPhoto} alt="Bárbara, profissional de estética do StuJhu, em atendimento" />
+                        <img src={esteticaProfessionalPhoto} alt="Barbara Liecheski, esteticista do StuJhu" />
                     </div>
                     <div className="professional-copy">
                         <div className="editorial-header">
@@ -31,7 +31,7 @@ export default function EsteticaPage() {
                             </h1>
                         </div>
                         <p className="professional-description">
-                            Cuidado, técnica e presença<br />para transformar mais que o visual.
+                            Cuidado que vai além da pele.
                         </p>
                         <div className="professional-signature">
                             <span>Esteticista</span>
@@ -59,7 +59,7 @@ export default function EsteticaPage() {
                     <div className="story-image-block">
                         <div className="photo story-photo estetica-photo reveal-image">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={esteticaClientPhoto} alt="Cliente em atendimento de estética com Bárbara no StuJhu" />
+                            <img src={esteticaClientPhoto} alt="Cliente em atendimento de estética com Barbara Liecheski no StuJhu" />
                         </div>
                     </div>
                     <div className="rating" role="img" aria-label="5,0 de 5, em 92 avaliações no Google">

@@ -25,7 +25,9 @@ export default function FichaPage() {
   const state: AdminState = (() => {
     if (typeof window === 'undefined') return emptyState;
     try {
-      const saved = localStorage.getItem('stujhu_admin_preview_v1');
+      const accountId = sessionStorage.getItem('stujhu_admin_user_preview');
+      const key = !accountId || accountId === 'barbara' || accountId === 'jhulliano' || accountId === 'Barbara Liecheski' || accountId === 'Jhulliano' ? 'stujhu_admin_preview_v1' : `stujhu_admin_preview_v1_${accountId}`;
+      const saved = localStorage.getItem(key);
       return saved ? { ...emptyState, ...JSON.parse(saved) } : emptyState;
     } catch {
       return emptyState;

@@ -173,6 +173,19 @@ function generateSimulationState(procedures: Service[] = []): AdminState {
 }
 
 
+const accountStorageKey = (account: AccessAccount) => account.original ? storageKey : `${storageKey}_${account.id}`;
+function loadAccountState(account: AccessAccount | null): AdminState {
+  if (!account || typeof window === 'undefined') return emptyState;
+  try {
+    const saved = localStorage.getItem(accountStorageKey(account));
+    const parsed = saved ? { ...emptyState, ...JSON.parse(saved) } : emptyState;
+    if (account.original && new URLSearchParams(window.location.search).get('simulacao') === '1') return generateSimulationState(parsed.procedures ?? []);
+    return parsed;
+  } catch {
+    return emptyState;
+  }
+}
+
 function newClient(user: UserName): Client {
   return {
     id: uid(), name: '', birthDate: '', phone: '', email: '', serviceId: 'massagem', symptoms: '', painLevel: '', extra: '',
@@ -199,17 +212,8 @@ export default function AdminApp() {
   });
   const currentAccount = accounts.find((account) => account.id === currentAccountId) ?? null;
   const user = currentAccount?.name ?? null;
-  const [state, setState] = useState<AdminState>(() => {
-    if (typeof window === 'undefined') return emptyState;
-    try {
-      const saved = localStorage.getItem(storageKey);
-      const parsed = saved ? { ...emptyState, ...JSON.parse(saved) } : emptyState;
-      if (new URLSearchParams(window.location.search).get('simulacao') === '1') return generateSimulationState(parsed.procedures ?? []);
-      return parsed;
-    } catch {
-      return emptyState;
-    }
-  });
+  const [state, setState] = useState<AdminState>(() => loadAccountState(currentAccount));
+  const [stateOwnerId, setStateOwnerId] = useState<string | null>(currentAccountId);
   const [view, setView] = useState<View>('dashboard');
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
@@ -239,8 +243,8 @@ export default function AdminApp() {
   const [newAccountForm, setNewAccountForm] = useState({ name: '', role: 'Barbeiro', photo: '', password: '' });
 
   useEffect(() => {
-    if (loaded) localStorage.setItem(storageKey, JSON.stringify(state));
-  }, [loaded, state]);
+    if (loaded && currentAccount && stateOwnerId === currentAccount.id) localStorage.setItem(accountStorageKey(currentAccount), JSON.stringify(state));
+  }, [loaded, state, currentAccount, stateOwnerId]);
   useEffect(() => {
     if (loaded) localStorage.setItem(accountsKey, JSON.stringify(accounts));
   }, [loaded, accounts]);
@@ -306,6 +310,8 @@ export default function AdminApp() {
       setAccessNotice('Senha incorreta.');
       return;
     }
+    setState(loadAccountState(account));
+    setStateOwnerId(account.id);
     setCurrentAccountId(account.id);
     sessionStorage.setItem(userKey, account.id);
     setLoginAccountId('');

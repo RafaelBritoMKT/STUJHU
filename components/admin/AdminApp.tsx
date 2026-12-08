@@ -657,7 +657,6 @@ export default function AdminApp() {
           <div className="adm-login-users">
             {accounts.map((account) => (
               <div className="adm-login-account" key={account.id}>
-                <button type="button" className="adm-gear" aria-label={`Configurações de ${account.name}`} title="Configurações" onClick={() => openSettings(account)}>⚙</button>
                 <button type="button" onClick={() => account.passwordHash ? setLoginAccountId(account.id) : enter(account)}>
                   {account.photo ? <img src={account.photo} alt={account.name} /> : <span className="adm-account-initial">{account.name.slice(0, 1).toUpperCase()}</span>}
                   <strong>{account.name}</strong><small>{account.role}</small>

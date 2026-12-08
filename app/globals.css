@@ -13,7 +13,7 @@
   --gutter: clamp(24px,5.6vw,100px);
   --header-height: 76px;
   --header-height-mobile: 68px;
-  --header-offset: calc(var(--header-height) + 28px);
+  --header-offset: var(--header-height);
   --metal-champagne: #c5b99f;
   --metal-bronze: #8e806b;
   --metal-graphite: #1a1b18;
@@ -1766,7 +1766,7 @@ main {
 
 @media (max-width: 1023px) {
   :root {
-    --header-offset: calc(var(--header-height-mobile) + 16px);
+    --header-offset: var(--header-height-mobile);
   }
   html {
     scroll-padding-top: var(--header-offset);

@@ -1,0 +1,589 @@
+'use client';
+
+import Link from 'next/link';
+import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  AdminState,
+  Appointment,
+  Client,
+  ClientPackage,
+  Payment,
+  ServiceId,
+  Session,
+  UserName,
+  emptyState,
+  serviceById,
+  services,
+} from './types';
+
+type View = 'dashboard' | 'agenda' | 'clientes' | 'pacotes' | 'pagamentos' | 'lembretes';
+
+const storageKey = 'stujhu_admin_preview_v1';
+const userKey = 'stujhu_admin_user_preview';
+
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
+const today = () => {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+};
+const addDays = (value: string, days: number) => {
+  const date = new Date(`${value}T12:00:00`);
+  date.setDate(date.getDate() + days);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+};
+const formatDate = (value?: string) => {
+  if (!value) return 'Não definido';
+  const [year, month, day] = value.split('-');
+  return `${day}/${month}/${year}`;
+};
+const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const ageFrom = (birthDate: string) => {
+  if (!birthDate) return '';
+  const birth = new Date(`${birthDate}T12:00:00`);
+  const now = new Date();
+  let age = now.getFullYear() - birth.getFullYear();
+  if (now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())) age -= 1;
+  return age >= 0 ? String(age) : '';
+};
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char);
+
+function newClient(user: UserName): Client {
+  return {
+    id: uid(), name: '', birthDate: '', phone: '', email: '', serviceId: 'massagem', symptoms: '', painLevel: '', extra: '',
+    objective: '', health: '', assessment: '', initialPhoto: '', photoConsent: false, contactConsent: false,
+    evaluationDate: today(), returnDays: '', returnDate: '', lastContact: '', createdAt: today(), updatedAt: today(), createdBy: user,
+  };
+}
+
+export default function AdminApp() {
+  const loaded = useSyncExternalStore(() => () => undefined, () => true, () => false);
+  const [user, setUser] = useState<UserName | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const savedUser = sessionStorage.getItem(userKey);
+    return savedUser === 'Barbara Liecheski' || savedUser === 'Jhulliano' ? savedUser : null;
+  });
+  const [state, setState] = useState<AdminState>(() => {
+    if (typeof window === 'undefined') return emptyState;
+    try {
+      const saved = localStorage.getItem(storageKey);
+      return saved ? { ...emptyState, ...JSON.parse(saved) } : emptyState;
+    } catch {
+      return emptyState;
+    }
+  });
+  const [view, setView] = useState<View>('dashboard');
+  const [notice, setNotice] = useState('');
+  const [search, setSearch] = useState('');
+  const [clientForm, setClientForm] = useState<Client | null>(null);
+  const [selectedClientId, setSelectedClientId] = useState('');
+  const [sessionForm, setSessionForm] = useState<Partial<Session>>({});
+  const [appointmentForm, setAppointmentForm] = useState<Partial<Appointment>>({ date: today(), time: '09:00', serviceId: 'massagem', status: 'agendado' });
+  const [packageForm, setPackageForm] = useState<Partial<ClientPackage>>({ serviceId: 'massagem', totalSessions: 4, usedSessions: 0, startsAt: today() });
+  const [paymentForm, setPaymentForm] = useState<Partial<Payment>>({ serviceId: 'massagem', amount: 130, dueDate: today(), status: 'pendente', method: 'Pix' });
+  const [paymentFilter, setPaymentFilter] = useState<'todos' | 'pago' | 'pendente' | 'vencido'>('todos');
+  const importRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (loaded) localStorage.setItem(storageKey, JSON.stringify(state));
+  }, [loaded, state]);
+
+  const selectedClient = state.clients.find((client) => client.id === selectedClientId) ?? null;
+  const clientName = (id: string) => state.clients.find((client) => client.id === id)?.name ?? 'Cliente removido';
+
+  const dashboard = useMemo(() => {
+    const month = today().slice(0, 7);
+    const receivedMonth = state.payments.filter((payment) => payment.status === 'pago' && payment.paidDate.startsWith(month)).reduce((sum, payment) => sum + payment.amount, 0);
+    const receivedTotal = state.payments.filter((payment) => payment.status === 'pago').reduce((sum, payment) => sum + payment.amount, 0);
+    const pending = state.payments.filter((payment) => payment.status === 'pendente').reduce((sum, payment) => sum + payment.amount, 0);
+    const overdue = state.payments.filter((payment) => payment.status === 'pendente' && payment.dueDate < today()).reduce((sum, payment) => sum + payment.amount, 0);
+    const months = Array.from({ length: 6 }, (_, index) => {
+      const date = new Date();
+      date.setMonth(date.getMonth() - (5 - index));
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      return {
+        key,
+        label: date.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''),
+        value: state.payments.filter((payment) => payment.status === 'pago' && payment.paidDate.startsWith(key)).reduce((sum, payment) => sum + payment.amount, 0),
+      };
+    });
+    return { receivedMonth, receivedTotal, pending, overdue, months, maxMonth: Math.max(1, ...months.map((item) => item.value)) };
+  }, [state.payments]);
+
+  const reminders = useMemo(() => state.clients.map((client) => {
+    const lastSession = state.sessions.filter((session) => session.clientId === client.id).sort((a, b) => b.date.localeCompare(a.date))[0];
+    const base = client.lastContact || lastSession?.date || client.evaluationDate || client.createdAt;
+    return { client, due: addDays(base, 7), lastSession };
+  }).sort((a, b) => a.due.localeCompare(b.due)), [state.clients, state.sessions]);
+
+  const pendingReminders = reminders.filter((item) => item.client.contactConsent && item.due <= today()).length;
+
+  function enter(nextUser: UserName) {
+    setUser(nextUser);
+    sessionStorage.setItem(userKey, nextUser);
+  }
+
+  function logout() {
+    setUser(null);
+    sessionStorage.removeItem(userKey);
+  }
+
+  function showNotice(message: string) {
+    setNotice(message);
+    window.setTimeout(() => setNotice(''), 4200);
+  }
+
+  async function readPhoto(event: ChangeEvent<HTMLInputElement>, apply: (photo: string) => void) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    const image = new Image();
+    image.src = dataUrl;
+    await image.decode();
+    const scale = Math.min(1, 1000 / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
+    apply(canvas.toDataURL('image/jpeg', 0.78));
+  }
+
+  function saveClient(event: FormEvent) {
+    event.preventDefault();
+    if (!clientForm || !user) return;
+    if (!clientForm.name.trim() || !clientForm.phone.trim()) return showNotice('Preencha nome e telefone.');
+    if (clientForm.initialPhoto && !clientForm.photoConsent) return showNotice('Registre a autorização da foto ou remova a imagem.');
+    const saved = { ...clientForm, updatedAt: today() };
+    setState((current) => ({
+      ...current,
+      clients: current.clients.some((client) => client.id === saved.id)
+        ? current.clients.map((client) => client.id === saved.id ? saved : client)
+        : [...current.clients, saved],
+    }));
+    setSelectedClientId(saved.id);
+    setClientForm(null);
+    showNotice('Ficha salva.');
+  }
+
+  function deleteClient(client: Client) {
+    if (!window.confirm(`Excluir ${client.name} e todo o histórico?`)) return;
+    setState((current) => ({
+      clients: current.clients.filter((item) => item.id !== client.id),
+      sessions: current.sessions.filter((item) => item.clientId !== client.id),
+      appointments: current.appointments.filter((item) => item.clientId !== client.id),
+      packages: current.packages.filter((item) => item.clientId !== client.id),
+      payments: current.payments.filter((item) => item.clientId !== client.id),
+    }));
+    setSelectedClientId('');
+    showNotice('Cliente excluído.');
+  }
+
+  function saveSession(event: FormEvent) {
+    event.preventDefault();
+    if (!selectedClient || !user) return;
+    if (!sessionForm.date || !sessionForm.notes?.trim()) return showNotice('Preencha data e evolução da sessão.');
+    if ((sessionForm.beforePhoto || sessionForm.afterPhoto) && !selectedClient.photoConsent) return showNotice('A ficha precisa ter autorização registrada para fotos.');
+    const session: Session = {
+      id: uid(), clientId: selectedClient.id, date: sessionForm.date, serviceId: sessionForm.serviceId ?? selectedClient.serviceId,
+      notes: sessionForm.notes, beforePhoto: sessionForm.beforePhoto ?? '', afterPhoto: sessionForm.afterPhoto ?? '',
+      nextReturn: sessionForm.nextReturn ?? '', createdBy: user,
+    };
+    setState((current) => ({ ...current, sessions: [session, ...current.sessions] }));
+    setSessionForm({ date: today(), serviceId: selectedClient.serviceId });
+    showNotice('Sessão registrada.');
+  }
+
+  function saveAppointment(event: FormEvent) {
+    event.preventDefault();
+    if (!user || !appointmentForm.clientId || !appointmentForm.date || !appointmentForm.time) return showNotice('Escolha cliente, data e horário.');
+    const appointment: Appointment = {
+      id: appointmentForm.id ?? uid(), clientId: appointmentForm.clientId, serviceId: appointmentForm.serviceId ?? 'massagem',
+      date: appointmentForm.date, time: appointmentForm.time, status: appointmentForm.status ?? 'agendado',
+      notes: appointmentForm.notes ?? '', paymentId: appointmentForm.paymentId ?? '', createdBy: user,
+    };
+    setState((current) => ({
+      ...current,
+      appointments: current.appointments.some((item) => item.id === appointment.id)
+        ? current.appointments.map((item) => item.id === appointment.id ? appointment : item)
+        : [...current.appointments, appointment],
+    }));
+    setAppointmentForm({ date: today(), time: '09:00', serviceId: 'massagem', status: 'agendado' });
+    showNotice('Agendamento salvo.');
+  }
+
+  function completeAppointment(appointment: Appointment) {
+    if (!user) return;
+    const service = serviceById(appointment.serviceId);
+    const payment: Payment = {
+      id: uid(), clientId: appointment.clientId, serviceId: appointment.serviceId, description: service.shortName,
+      amount: service.price ?? 0, dueDate: appointment.date, paidDate: '', method: 'Pix', status: 'pendente',
+      packageId: '', appointmentId: appointment.id, createdBy: user,
+    };
+    setState((current) => ({
+      ...current,
+      appointments: current.appointments.map((item) => item.id === appointment.id ? { ...item, status: 'concluido', paymentId: item.paymentId || payment.id } : item),
+      payments: appointment.paymentId ? current.payments : [payment, ...current.payments],
+    }));
+    showNotice(service.price ? 'Atendimento concluído e cobrança pendente criada.' : 'Atendimento concluído. Informe o valor na cobrança pendente.');
+  }
+
+  function savePackage(event: FormEvent) {
+    event.preventDefault();
+    if (!user || !packageForm.clientId) return showNotice('Escolha o cliente do pacote.');
+    const item: ClientPackage = {
+      id: packageForm.id ?? uid(), clientId: packageForm.clientId, serviceId: packageForm.serviceId ?? 'massagem',
+      totalSessions: Number(packageForm.totalSessions || 1), usedSessions: Number(packageForm.usedSessions || 0),
+      price: Number(packageForm.price || 0), startsAt: packageForm.startsAt || today(), expiresAt: packageForm.expiresAt ?? '',
+      notes: packageForm.notes ?? '', createdBy: user,
+    };
+    setState((current) => ({
+      ...current,
+      packages: current.packages.some((pack) => pack.id === item.id)
+        ? current.packages.map((pack) => pack.id === item.id ? item : pack)
+        : [item, ...current.packages],
+    }));
+    setPackageForm({ serviceId: 'massagem', totalSessions: 4, usedSessions: 0, startsAt: today() });
+    showNotice('Pacote salvo.');
+  }
+
+  function savePayment(event: FormEvent) {
+    event.preventDefault();
+    if (!user || !paymentForm.clientId) return showNotice('Escolha o cliente do pagamento.');
+    const payment: Payment = {
+      id: paymentForm.id ?? uid(), clientId: paymentForm.clientId, serviceId: paymentForm.serviceId ?? 'massagem',
+      description: paymentForm.description || serviceById(paymentForm.serviceId ?? 'massagem').shortName,
+      amount: Number(paymentForm.amount || 0), dueDate: paymentForm.dueDate || today(),
+      paidDate: paymentForm.status === 'pago' ? paymentForm.paidDate || today() : '', method: paymentForm.method || 'Pix',
+      status: paymentForm.status ?? 'pendente', packageId: paymentForm.packageId ?? '', appointmentId: paymentForm.appointmentId ?? '', createdBy: user,
+    };
+    setState((current) => ({
+      ...current,
+      payments: current.payments.some((item) => item.id === payment.id)
+        ? current.payments.map((item) => item.id === payment.id ? payment : item)
+        : [payment, ...current.payments],
+    }));
+    setPaymentForm({ serviceId: 'massagem', amount: 130, dueDate: today(), status: 'pendente', method: 'Pix' });
+    showNotice('Pagamento salvo.');
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `stujhu-admin-backup-${today()}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  async function importBackup(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!Array.isArray(parsed.clients) || !Array.isArray(parsed.payments)) throw new Error('invalid');
+      if (window.confirm('Substituir os registros atuais pelo backup?')) {
+        setState({ ...emptyState, ...parsed });
+        showNotice('Backup restaurado.');
+      }
+    } catch {
+      showNotice('Backup inválido.');
+    }
+    event.target.value = '';
+  }
+
+  function downloadPdf(client: Client) {
+    const sessions = state.sessions.filter((session) => session.clientId === client.id);
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return showNotice('Permita pop-ups para gerar o PDF.');
+    const rows = [
+      ['Nome', client.name], ['Nascimento', `${formatDate(client.birthDate)} · ${ageFrom(client.birthDate)} anos`],
+      ['Telefone', client.phone], ['E-mail', client.email], ['Serviço', serviceById(client.serviceId).name],
+      ['Queixas e sintomas', client.symptoms], ['Intensidade da dor', client.painLevel], ['Avaliação complementar', client.extra],
+      ['Objetivo', client.objective], ['Saúde, medicamentos e alergias', client.health],
+      ['Avaliação profissional e conduta', client.assessment], ['Avaliação', formatDate(client.evaluationDate)],
+      ['Retorno sugerido', formatDate(client.returnDate)],
+    ];
+    printWindow.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ficha - ${escapeHtml(client.name)}</title><style>body{font-family:Arial,sans-serif;color:#171914;margin:42px}h1{font-family:Georgia,serif;font-size:38px;margin:0}.brand{letter-spacing:.22em;font-size:11px;color:#5b6a4c}table{width:100%;border-collapse:collapse;margin-top:28px}td{border-bottom:1px solid #ddd;padding:11px;vertical-align:top}td:first-child{width:230px;font-weight:bold}img{max-width:240px;max-height:300px;object-fit:cover;margin:18px 12px 0 0}.session{border-top:1px solid #bbb;margin-top:24px;padding-top:16px}small{color:#666}@media print{button{display:none}}</style></head><body><div class="brand">STUJHU · ESTÉTICA</div><h1>Ficha clínica</h1><p>Barbara Liecheski · Esteticista</p>${client.initialPhoto ? `<img src="${client.initialPhoto}" alt="Foto inicial">` : ''}<table>${rows.map(([label, value]) => `<tr><td>${escapeHtml(label)}</td><td>${escapeHtml(value || 'Não informado')}</td></tr>`).join('')}</table><h2>Histórico de sessões</h2>${sessions.length ? sessions.map((session) => `<div class="session"><strong>${formatDate(session.date)} · ${escapeHtml(serviceById(session.serviceId).shortName)}</strong><p>${escapeHtml(session.notes)}</p>${session.beforePhoto ? `<img src="${session.beforePhoto}" alt="Antes">` : ''}${session.afterPhoto ? `<img src="${session.afterPhoto}" alt="Depois">` : ''}</div>`).join('') : '<p>Nenhuma sessão registrada.</p>'}<p><small>Documento gerado em ${formatDate(today())}. Dados sensíveis de uso interno.</small></p><script>window.onload=()=>window.print()</script></body></html>`);
+    printWindow.document.close();
+  }
+
+  if (!loaded) return <div className="adm-loading">Carregando Admin StuJhu...</div>;
+
+  if (!user) {
+    return (
+      <main className="adm-login">
+        <section className="adm-login-card">
+          <p className="adm-eyebrow">StuJhu · Estética</p>
+          <h1>Admin</h1>
+          <p>Ficha clínica, agenda, pacotes, pagamentos e faturamento em um só lugar.</p>
+          <div className="adm-login-users">
+            <button onClick={() => enter('Barbara Liecheski')}><span>BL</span><strong>Barbara Liecheski</strong><small>Esteticista</small></button>
+            <button onClick={() => enter('Jhulliano')}><span>JH</span><strong>Jhulliano</strong><small>Administração</small></button>
+          </div>
+          <div className="adm-cloud-note">
+            <strong>Prévia para aprovação.</strong> Os logins individuais e a nuvem serão ativados na conexão do banco. Não cadastre clientes reais nesta prévia.
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  const nav: Array<[View, string]> = [
+    ['dashboard', 'Visão geral'], ['agenda', 'Agenda'], ['clientes', 'Clientes e fichas'],
+    ['pacotes', 'Pacotes'], ['pagamentos', 'Pagamentos'], ['lembretes', `Lembretes${pendingReminders ? ` (${pendingReminders})` : ''}`],
+  ];
+  const filteredClients = state.clients.filter((client) => `${client.name} ${client.phone}`.toLowerCase().includes(search.toLowerCase()));
+  const upcoming = state.appointments.filter((item) => item.date >= today() && item.status === 'agendado').sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
+  const filteredPayments = state.payments.filter((payment) => {
+    if (paymentFilter === 'todos') return true;
+    if (paymentFilter === 'vencido') return payment.status === 'pendente' && payment.dueDate < today();
+    return payment.status === paymentFilter;
+  }).sort((a, b) => b.dueDate.localeCompare(a.dueDate));
+
+  return (
+    <main className="adm-shell">
+      <aside className="adm-sidebar">
+        <div className="adm-brand"><strong>StuJhu</strong><span>Estética · Admin</span></div>
+        <nav>{nav.map(([id, label]) => <button key={id} className={view === id ? 'active' : ''} onClick={() => setView(id)}>{label}</button>)}</nav>
+        <div className="adm-user"><span>{user === 'Barbara Liecheski' ? 'BL' : 'JH'}</span><div><strong>{user}</strong><small>{user === 'Barbara Liecheski' ? 'Esteticista' : 'Administração'}</small></div></div>
+        <button className="adm-ghost" onClick={logout}>Sair</button>
+        <Link className="adm-site-link" href="/">Voltar ao site</Link>
+      </aside>
+
+      <section className="adm-content">
+        <header className="adm-topbar">
+          <div><p className="adm-eyebrow">Procedimentos estéticos · Barbara Liecheski</p><h1>{nav.find(([id]) => id === view)?.[1]}</h1></div>
+          <div className="adm-top-actions">
+            <button className="adm-secondary" onClick={exportBackup}>Exportar backup</button>
+            <button className="adm-secondary" onClick={() => importRef.current?.click()}>Restaurar</button>
+            <input ref={importRef} hidden type="file" accept=".json" onChange={importBackup} />
+            <button className="adm-primary" onClick={() => { setView('clientes'); setClientForm(newClient(user)); }}>+ Novo cliente</button>
+          </div>
+        </header>
+        <div className="adm-preview-banner">Prévia funcional neste aparelho. Login real e sincronização em nuvem entram na ativação do banco.</div>
+        {notice && <div className="adm-notice" role="status">{notice}</div>}
+
+        {view === 'dashboard' && (
+          <>
+            <div className="adm-metrics">
+              <article><span>Recebido no mês</span><strong>{money(dashboard.receivedMonth)}</strong><small>{money(dashboard.receivedTotal)} no total</small></article>
+              <article><span>A receber</span><strong>{money(dashboard.pending)}</strong><small>{money(dashboard.overdue)} vencido</small></article>
+              <article><span>Clientes</span><strong>{state.clients.length}</strong><small>{state.sessions.length} sessões registradas</small></article>
+              <article><span>Próximos atendimentos</span><strong>{upcoming.length}</strong><small>{pendingReminders} lembrete(s) pendente(s)</small></article>
+            </div>
+            <div className="adm-grid-2">
+              <section className="adm-panel">
+                <div className="adm-panel-head"><div><p className="adm-eyebrow">Mini dash</p><h2>Faturamento recebido</h2></div><strong>{money(dashboard.receivedMonth)}</strong></div>
+                <div className="adm-chart">
+                  {dashboard.months.map((month) => <div key={month.key}><span>{money(month.value)}</span><i style={{ height: `${Math.max(4, (month.value / dashboard.maxMonth) * 150)}px` }} /><small>{month.label}</small></div>)}
+                </div>
+              </section>
+              <section className="adm-panel">
+                <div className="adm-panel-head"><div><p className="adm-eyebrow">Agenda</p><h2>Próximos horários</h2></div><button className="adm-text" onClick={() => setView('agenda')}>Abrir agenda</button></div>
+                {upcoming.slice(0, 6).map((item) => <div className="adm-row" key={item.id}><div><strong>{clientName(item.clientId)}</strong><small>{serviceById(item.serviceId).shortName}</small></div><span>{formatDate(item.date)} · {item.time}</span></div>)}
+                {!upcoming.length && <p className="adm-empty">Nenhum atendimento agendado.</p>}
+              </section>
+            </div>
+            <section className="adm-panel">
+              <div className="adm-panel-head"><div><p className="adm-eyebrow">Serviços da Barbara</p><h2>Procedimentos estéticos</h2></div></div>
+              <div className="adm-services">{services.map((service) => <article key={service.id}><strong>{service.name}</strong><span>{service.duration} min</span><b>{service.price ? money(service.price) : 'Valor a definir'}</b></article>)}</div>
+            </section>
+          </>
+        )}
+
+        {view === 'agenda' && (
+          <div className="adm-grid-side">
+            <form className="adm-panel adm-form" onSubmit={saveAppointment}>
+              <p className="adm-eyebrow">Novo horário</p><h2>Agendar atendimento</h2>
+              <label>Cliente<select required value={appointmentForm.clientId ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, clientId: event.target.value })}><option value="">Selecione</option>{state.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>
+              <label>Serviço<select value={appointmentForm.serviceId} onChange={(event) => setAppointmentForm({ ...appointmentForm, serviceId: event.target.value as ServiceId })}>{services.map((service) => <option key={service.id} value={service.id}>{service.shortName} · {service.duration} min{service.price ? ` · ${money(service.price)}` : ''}</option>)}</select></label>
+              <div className="adm-fields-2"><label>Data<input required type="date" value={appointmentForm.date ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, date: event.target.value })} /></label><label>Horário<input required type="time" value={appointmentForm.time ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, time: event.target.value })} /></label></div>
+              <label>Observações<textarea value={appointmentForm.notes ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, notes: event.target.value })} /></label>
+              <button className="adm-primary">Salvar agendamento</button>
+              {!state.clients.length && <p className="adm-empty">Cadastre um cliente antes de agendar.</p>}
+            </form>
+            <section className="adm-panel">
+              <p className="adm-eyebrow">Compromissos</p><h2>Agenda</h2>
+              {state.appointments.slice().sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`)).map((item) => (
+                <div className="adm-row adm-row-actions" key={item.id}>
+                  <div><strong>{clientName(item.clientId)}</strong><small>{serviceById(item.serviceId).shortName} · {serviceById(item.serviceId).duration} min</small><small>{formatDate(item.date)} às {item.time} · {item.status}</small></div>
+                  <div className="adm-actions">
+                    {item.status === 'agendado' && <button onClick={() => completeAppointment(item)}>Concluir</button>}
+                    {item.status === 'agendado' && <button onClick={() => setState((current) => ({ ...current, appointments: current.appointments.map((entry) => entry.id === item.id ? { ...entry, status: 'cancelado' } : entry) }))}>Cancelar</button>}
+                    <button onClick={() => setState((current) => ({ ...current, appointments: current.appointments.filter((entry) => entry.id !== item.id) }))}>Excluir</button>
+                  </div>
+                </div>
+              ))}
+              {!state.appointments.length && <p className="adm-empty">Agenda vazia.</p>}
+            </section>
+          </div>
+        )}
+
+        {view === 'clientes' && (
+          <>
+            {!clientForm && (
+              <section className="adm-panel">
+                <div className="adm-panel-head"><div><p className="adm-eyebrow">Gestão</p><h2>Meus clientes · {state.clients.length}</h2></div><button className="adm-primary" onClick={() => setClientForm(newClient(user))}>+ Novo cliente</button></div>
+                <input className="adm-search" placeholder="Buscar por nome ou telefone" value={search} onChange={(event) => setSearch(event.target.value)} />
+                {filteredClients.map((client) => (
+                  <div className="adm-row adm-row-actions" key={client.id}>
+                    <div><strong>{client.name}</strong><small>{serviceById(client.serviceId).shortName} · {client.phone}</small><small>Retorno: {formatDate(client.returnDate)}</small></div>
+                    <div className="adm-actions">
+                      <button onClick={() => { setSelectedClientId(client.id); setSessionForm({ date: today(), serviceId: client.serviceId }); }}>Abrir ficha</button>
+                      <button onClick={() => setClientForm(client)}>Editar</button>
+                      <button onClick={() => downloadPdf(client)}>PDF</button>
+                      <button onClick={() => deleteClient(client)}>Excluir</button>
+                    </div>
+                  </div>
+                ))}
+                {!filteredClients.length && <p className="adm-empty">Nenhum cliente cadastrado.</p>}
+              </section>
+            )}
+
+            {clientForm && (
+              <form className="adm-panel adm-form" onSubmit={saveClient}>
+                <div className="adm-panel-head"><div><p className="adm-eyebrow">01 · Identificação</p><h2>{state.clients.some((client) => client.id === clientForm.id) ? 'Editar ficha' : 'Novo cliente'}</h2></div><button type="button" className="adm-secondary" onClick={() => setClientForm(null)}>Fechar</button></div>
+                <label>Nome completo<input required value={clientForm.name} onChange={(event) => setClientForm({ ...clientForm, name: event.target.value })} /></label>
+                <div className="adm-fields-3">
+                  <label>Data de nascimento<input type="date" max={today()} value={clientForm.birthDate} onChange={(event) => setClientForm({ ...clientForm, birthDate: event.target.value })} /></label>
+                  <label>Idade<input readOnly value={ageFrom(clientForm.birthDate)} /></label>
+                  <label>Telefone / WhatsApp<input required type="tel" value={clientForm.phone} onChange={(event) => setClientForm({ ...clientForm, phone: event.target.value })} /></label>
+                </div>
+                <label>E-mail<input type="email" value={clientForm.email} onChange={(event) => setClientForm({ ...clientForm, email: event.target.value })} /></label>
+                <label>Serviço<select value={clientForm.serviceId} onChange={(event) => setClientForm({ ...clientForm, serviceId: event.target.value as ServiceId })}>{services.map((service) => <option key={service.id} value={service.id}>{service.name} · {service.duration} min{service.price ? ` · ${money(service.price)}` : ''}</option>)}</select></label>
+                <p className="adm-eyebrow adm-section-label">02 · Anamnese</p>
+                <label>{clientForm.serviceId === 'massagem' ? 'Quais sintomas sente? Onde e há quanto tempo?' : 'Quais queixas apresenta? Acne, cravos, oleosidade, ressecamento ou sensibilidade?'}<textarea value={clientForm.symptoms} onChange={(event) => setClientForm({ ...clientForm, symptoms: event.target.value })} /></label>
+                {clientForm.serviceId === 'massagem' && <label>Intensidade da dor (0 a 10)<input type="number" min="0" max="10" value={clientForm.painLevel} onChange={(event) => setClientForm({ ...clientForm, painLevel: event.target.value })} /></label>}
+                <label>{clientForm.serviceId === 'massagem' ? 'O que piora ou melhora? Há lesão, febre, suspeita de trombose ou uso de anticoagulantes?' : 'Como é sua pele? Usa ácidos, retinoides ou fez procedimentos recentes? Há feridas, herpes ou irritação?'}<textarea value={clientForm.extra} onChange={(event) => setClientForm({ ...clientForm, extra: event.target.value })} /></label>
+                <label>Principal objetivo<textarea value={clientForm.objective} onChange={(event) => setClientForm({ ...clientForm, objective: event.target.value })} /></label>
+                <label>Doenças, alergias, medicamentos ou cirurgia recente<textarea value={clientForm.health} onChange={(event) => setClientForm({ ...clientForm, health: event.target.value })} /></label>
+                <label>Avaliação profissional, contraindicações e conduta<textarea value={clientForm.assessment} onChange={(event) => setClientForm({ ...clientForm, assessment: event.target.value })} /></label>
+                <label>Foto inicial<input type="file" accept="image/*" onChange={(event) => readPhoto(event, (photo) => setClientForm((current) => current ? { ...current, initialPhoto: photo } : current))} /></label>
+                {clientForm.initialPhoto && <div className="adm-photo-preview"><img src={clientForm.initialPhoto} alt="Foto inicial" /><button type="button" onClick={() => setClientForm({ ...clientForm, initialPhoto: '' })}>Remover foto</button></div>}
+                <label className="adm-check"><input type="checkbox" checked={clientForm.photoConsent} onChange={(event) => setClientForm({ ...clientForm, photoConsent: event.target.checked })} /> Autorização registrada para fotos de acompanhamento</label>
+                <label className="adm-check"><input type="checkbox" checked={clientForm.contactConsent} onChange={(event) => setClientForm({ ...clientForm, contactConsent: event.target.checked })} /> Autoriza contato para retorno</label>
+                <p className="adm-eyebrow adm-section-label">03 · Acompanhamento</p>
+                <div className="adm-fields-3">
+                  <label>Data da avaliação<input type="date" value={clientForm.evaluationDate} onChange={(event) => setClientForm({ ...clientForm, evaluationDate: event.target.value, returnDate: clientForm.returnDays ? addDays(event.target.value, Number(clientForm.returnDays)) : clientForm.returnDate })} /></label>
+                  <label>Retorno em quantos dias?<input type="number" min="1" value={clientForm.returnDays} onChange={(event) => setClientForm({ ...clientForm, returnDays: event.target.value, returnDate: event.target.value ? addDays(clientForm.evaluationDate, Number(event.target.value)) : '' })} /></label>
+                  <label>Próxima data sugerida<input type="date" value={clientForm.returnDate} onChange={(event) => setClientForm({ ...clientForm, returnDate: event.target.value })} /></label>
+                </div>
+                <button className="adm-primary">Salvar ficha</button>
+              </form>
+            )}
+
+            {selectedClient && !clientForm && (
+              <section className="adm-panel">
+                <div className="adm-panel-head"><div><p className="adm-eyebrow">Ficha aberta</p><h2>{selectedClient.name}</h2><small>{serviceById(selectedClient.serviceId).shortName} · {selectedClient.phone}</small></div><div className="adm-actions"><button onClick={() => downloadPdf(selectedClient)}>Baixar PDF</button><button onClick={() => setClientForm(selectedClient)}>Editar ficha</button></div></div>
+                {selectedClient.initialPhoto && <img className="adm-client-photo" src={selectedClient.initialPhoto} alt={`Foto inicial de ${selectedClient.name}`} />}
+                <div className="adm-detail-grid">
+                  <p><span>Objetivo</span>{selectedClient.objective || 'Não informado'}</p>
+                  <p><span>Queixas</span>{selectedClient.symptoms || 'Não informado'}</p>
+                  <p><span>Saúde e alergias</span>{selectedClient.health || 'Não informado'}</p>
+                  <p><span>Conduta</span>{selectedClient.assessment || 'Não informado'}</p>
+                </div>
+                <h3>Histórico de sessões</h3>
+                {state.sessions.filter((session) => session.clientId === selectedClient.id).map((session) => (
+                  <article className="adm-session" key={session.id}>
+                    <strong>{formatDate(session.date)} · {serviceById(session.serviceId).shortName}</strong>
+                    <p>{session.notes}</p>
+                    <div className="adm-session-photos">{session.beforePhoto && <figure><img src={session.beforePhoto} alt="Antes" /><figcaption>Antes</figcaption></figure>}{session.afterPhoto && <figure><img src={session.afterPhoto} alt="Depois" /><figcaption>Depois</figcaption></figure>}</div>
+                  </article>
+                ))}
+                {!state.sessions.some((session) => session.clientId === selectedClient.id) && <p className="adm-empty">Nenhuma sessão registrada.</p>}
+                <form className="adm-form adm-session-form" onSubmit={saveSession}>
+                  <h3>Registrar sessão</h3>
+                  <div className="adm-fields-2">
+                    <label>Data<input required type="date" value={sessionForm.date ?? today()} onChange={(event) => setSessionForm({ ...sessionForm, date: event.target.value })} /></label>
+                    <label>Serviço<select value={sessionForm.serviceId ?? selectedClient.serviceId} onChange={(event) => setSessionForm({ ...sessionForm, serviceId: event.target.value as ServiceId })}>{services.map((service) => <option key={service.id} value={service.id}>{service.shortName}</option>)}</select></label>
+                  </div>
+                  <label>Procedimento, evolução, sintomas e orientações<textarea required value={sessionForm.notes ?? ''} onChange={(event) => setSessionForm({ ...sessionForm, notes: event.target.value })} /></label>
+                  <div className="adm-fields-2">
+                    <label>Foto antes<input type="file" accept="image/*" onChange={(event) => readPhoto(event, (photo) => setSessionForm((current) => ({ ...current, beforePhoto: photo })))} /></label>
+                    <label>Foto depois<input type="file" accept="image/*" onChange={(event) => readPhoto(event, (photo) => setSessionForm((current) => ({ ...current, afterPhoto: photo })))} /></label>
+                  </div>
+                  {(sessionForm.beforePhoto || sessionForm.afterPhoto) && <div className="adm-session-photos">{sessionForm.beforePhoto && <img src={sessionForm.beforePhoto} alt="Prévia antes" />}{sessionForm.afterPhoto && <img src={sessionForm.afterPhoto} alt="Prévia depois" />}</div>}
+                  <label>Próximo retorno<input type="date" value={sessionForm.nextReturn ?? ''} onChange={(event) => setSessionForm({ ...sessionForm, nextReturn: event.target.value })} /></label>
+                  <button className="adm-primary">+ Registrar sessão</button>
+                </form>
+              </section>
+            )}
+          </>
+        )}
+
+        {view === 'pacotes' && (
+          <div className="adm-grid-side">
+            <form className="adm-panel adm-form" onSubmit={savePackage}>
+              <p className="adm-eyebrow">Novo pacote</p><h2>Cadastrar pacote</h2>
+              <label>Cliente<select required value={packageForm.clientId ?? ''} onChange={(event) => setPackageForm({ ...packageForm, clientId: event.target.value })}><option value="">Selecione</option>{state.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>
+              <label>Serviço<select value={packageForm.serviceId} onChange={(event) => { const serviceId = event.target.value as ServiceId; setPackageForm({ ...packageForm, serviceId, price: serviceById(serviceId).price ? Number(serviceById(serviceId).price) * Number(packageForm.totalSessions || 1) : packageForm.price }); }}>{services.map((service) => <option key={service.id} value={service.id}>{service.shortName}</option>)}</select></label>
+              <div className="adm-fields-2"><label>Total de sessões<input type="number" min="1" value={packageForm.totalSessions ?? 1} onChange={(event) => setPackageForm({ ...packageForm, totalSessions: Number(event.target.value) })} /></label><label>Sessões usadas<input type="number" min="0" value={packageForm.usedSessions ?? 0} onChange={(event) => setPackageForm({ ...packageForm, usedSessions: Number(event.target.value) })} /></label></div>
+              <label>Valor total<input type="number" min="0" step="0.01" value={packageForm.price ?? ''} onChange={(event) => setPackageForm({ ...packageForm, price: Number(event.target.value) })} /></label>
+              <div className="adm-fields-2"><label>Início<input type="date" value={packageForm.startsAt ?? today()} onChange={(event) => setPackageForm({ ...packageForm, startsAt: event.target.value })} /></label><label>Validade<input type="date" value={packageForm.expiresAt ?? ''} onChange={(event) => setPackageForm({ ...packageForm, expiresAt: event.target.value })} /></label></div>
+              <label>Observações<textarea value={packageForm.notes ?? ''} onChange={(event) => setPackageForm({ ...packageForm, notes: event.target.value })} /></label>
+              <button className="adm-primary">Salvar pacote</button>
+            </form>
+            <section className="adm-panel">
+              <p className="adm-eyebrow">Controle</p><h2>Pacotes ativos e concluídos</h2>
+              {state.packages.map((pack) => {
+                const remaining = Math.max(0, pack.totalSessions - pack.usedSessions);
+                return <div className="adm-row adm-row-actions" key={pack.id}><div><strong>{clientName(pack.clientId)}</strong><small>{serviceById(pack.serviceId).shortName} · {money(pack.price)}</small><small>{pack.usedSessions}/{pack.totalSessions} sessões usadas · {remaining} restante(s){pack.expiresAt ? ` · validade ${formatDate(pack.expiresAt)}` : ''}</small><div className="adm-progress"><i style={{ width: `${Math.min(100, (pack.usedSessions / Math.max(1, pack.totalSessions)) * 100)}%` }} /></div></div><div className="adm-actions">{remaining > 0 && <button onClick={() => setState((current) => ({ ...current, packages: current.packages.map((item) => item.id === pack.id ? { ...item, usedSessions: item.usedSessions + 1 } : item) }))}>Usar sessão</button>}<button onClick={() => setPackageForm(pack)}>Editar</button><button onClick={() => setState((current) => ({ ...current, packages: current.packages.filter((item) => item.id !== pack.id) }))}>Excluir</button></div></div>;
+              })}
+              {!state.packages.length && <p className="adm-empty">Nenhum pacote cadastrado.</p>}
+            </section>
+          </div>
+        )}
+
+        {view === 'pagamentos' && (
+          <>
+            <div className="adm-metrics adm-metrics-3">
+              <article><span>Recebido no mês</span><strong>{money(dashboard.receivedMonth)}</strong></article>
+              <article><span>Pendente</span><strong>{money(dashboard.pending)}</strong></article>
+              <article><span>Vencido</span><strong>{money(dashboard.overdue)}</strong></article>
+            </div>
+            <div className="adm-grid-side">
+              <form className="adm-panel adm-form" onSubmit={savePayment}>
+                <p className="adm-eyebrow">Financeiro</p><h2>{paymentForm.id ? 'Editar pagamento' : 'Novo pagamento'}</h2>
+                <label>Cliente<select required value={paymentForm.clientId ?? ''} onChange={(event) => setPaymentForm({ ...paymentForm, clientId: event.target.value })}><option value="">Selecione</option>{state.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>
+                <label>Serviço<select value={paymentForm.serviceId} onChange={(event) => { const serviceId = event.target.value as ServiceId; setPaymentForm({ ...paymentForm, serviceId, amount: serviceById(serviceId).price ?? paymentForm.amount, description: serviceById(serviceId).shortName }); }}>{services.map((service) => <option key={service.id} value={service.id}>{service.shortName}</option>)}</select></label>
+                <label>Descrição<input value={paymentForm.description ?? ''} onChange={(event) => setPaymentForm({ ...paymentForm, description: event.target.value })} /></label>
+                <div className="adm-fields-2"><label>Valor<input required type="number" min="0" step="0.01" value={paymentForm.amount ?? ''} onChange={(event) => setPaymentForm({ ...paymentForm, amount: Number(event.target.value) })} /></label><label>Vencimento<input type="date" value={paymentForm.dueDate ?? today()} onChange={(event) => setPaymentForm({ ...paymentForm, dueDate: event.target.value })} /></label></div>
+                <div className="adm-fields-2"><label>Status<select value={paymentForm.status} onChange={(event) => setPaymentForm({ ...paymentForm, status: event.target.value as Payment['status'] })}><option value="pendente">Não pago</option><option value="pago">Pago</option></select></label><label>Forma<select value={paymentForm.method} onChange={(event) => setPaymentForm({ ...paymentForm, method: event.target.value })}><option>Pix</option><option>Cartão de crédito</option><option>Cartão de débito</option><option>Dinheiro</option><option>Transferência</option></select></label></div>
+                {paymentForm.status === 'pago' && <label>Data do pagamento<input type="date" value={paymentForm.paidDate || today()} onChange={(event) => setPaymentForm({ ...paymentForm, paidDate: event.target.value })} /></label>}
+                <button className="adm-primary">Salvar pagamento</button>
+              </form>
+              <section className="adm-panel">
+                <div className="adm-panel-head"><div><p className="adm-eyebrow">Recebimentos</p><h2>Pagamentos</h2></div></div>
+                <div className="adm-filters">{([['todos', 'Todos'], ['pago', 'Pagos'], ['pendente', 'Não pagos'], ['vencido', 'Vencidos']] as const).map(([id, label]) => <button key={id} className={paymentFilter === id ? 'active' : ''} onClick={() => setPaymentFilter(id)}>{label}</button>)}</div>
+                {filteredPayments.map((payment) => {
+                  const overdue = payment.status === 'pendente' && payment.dueDate < today();
+                  return <div className="adm-row adm-row-actions" key={payment.id}><div><strong>{clientName(payment.clientId)} · {money(payment.amount)}</strong><small>{payment.description} · {payment.method}</small><small className={overdue ? 'adm-danger' : ''}>{payment.status === 'pago' ? `Pago em ${formatDate(payment.paidDate)}` : `${overdue ? 'Vencido' : 'Vence'} em ${formatDate(payment.dueDate)}`}</small></div><div className="adm-actions">{payment.status === 'pendente' && <button onClick={() => setState((current) => ({ ...current, payments: current.payments.map((item) => item.id === payment.id ? { ...item, status: 'pago', paidDate: today() } : item) }))}>Marcar pago</button>}<button onClick={() => setPaymentForm(payment)}>Editar</button><button onClick={() => setState((current) => ({ ...current, payments: current.payments.filter((item) => item.id !== payment.id) }))}>Excluir</button></div></div>;
+                })}
+                {!filteredPayments.length && <p className="adm-empty">Nenhum pagamento neste filtro.</p>}
+              </section>
+            </div>
+          </>
+        )}
+
+        {view === 'lembretes' && (
+          <section className="adm-panel">
+            <p className="adm-eyebrow">Relacionamento · 7 dias</p><h2>Lembretes de acompanhamento</h2>
+            <p className="adm-muted">Após enviar a mensagem, confirme o contato para iniciar um novo ciclo de sete dias.</p>
+            {reminders.map(({ client, due }) => {
+              const pending = client.contactConsent && due <= today();
+              const phone = client.phone.replace(/\D/g, '');
+              const whatsappPhone = phone.length === 10 || phone.length === 11 ? `55${phone}` : phone;
+              const message = encodeURIComponent(`Olá, ${client.name.split(' ')[0]}! Tudo bem? Aqui é do StuJhu. Gostaríamos de saber como você está desde o último atendimento e como tem sido sua evolução. Podemos ajudar em algo?`);
+              return <div className="adm-row adm-row-actions" key={client.id}><div><strong>{client.name}</strong><small>{serviceById(client.serviceId).shortName}</small><small>{!client.contactConsent ? 'Contato não autorizado' : pending ? `Contato pendente desde ${formatDate(due)}` : `Próximo contato: ${formatDate(due)}`}</small><small>Último contato: {client.lastContact ? formatDate(client.lastContact) : 'Não registrado'} · Retorno: {formatDate(client.returnDate)}</small></div>{client.contactConsent && <div className="adm-actions"><a href={`https://wa.me/${whatsappPhone}?text=${message}`} target="_blank" rel="noreferrer">Abrir WhatsApp</a><button onClick={() => { if (window.confirm('Confirma que a mensagem foi enviada?')) setState((current) => ({ ...current, clients: current.clients.map((item) => item.id === client.id ? { ...item, lastContact: today() } : item) })); }}>Confirmar envio</button></div>}</div>;
+            })}
+            {!reminders.length && <p className="adm-empty">Nenhum cliente cadastrado.</p>}
+          </section>
+        )}
+      </section>
+    </main>
+  );
+}

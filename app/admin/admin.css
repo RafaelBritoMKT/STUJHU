@@ -101,3 +101,9 @@
 .adm-login-users small{margin-bottom:20px}
 .adm-user>img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:center 25%;border:1px solid #cbd5bd}
 @media(max-width:620px){.adm-login-users img{height:340px}}
+.adm-login-users button{padding:24px;justify-items:center;text-align:center}
+.adm-login-users img{width:118px;height:118px;border-radius:50%;object-fit:cover;object-position:center 25%}
+.adm-login-users strong,.adm-login-users small{margin-left:0}
+.adm-login-users small{margin-bottom:0}
+.adm-toolbar{grid-template-columns:minmax(220px,1fr) auto minmax(190px,280px)}
+@media(max-width:700px){.adm-toolbar{grid-template-columns:1fr}.adm-login-users img{width:118px;height:118px}}

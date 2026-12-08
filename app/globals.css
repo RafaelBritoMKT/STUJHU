@@ -2517,3 +2517,46 @@ main {
     height: 50px;
   }
 }
+
+/* Responsive calibration: notebook, monitor and mobile */
+@media (min-width: 1100px) {
+  .podcorte {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+  .podcorte-heading {
+    width: min(100%, clamp(720px, 56vw, 900px));
+    margin-bottom: 24px;
+  }
+  .podcorte h2 {
+    font-size: clamp(72px, 7vw, 112px);
+  }
+  .video-shell {
+    width: min(100%, clamp(720px, 56vw, 900px));
+  }
+  .podcorte-bottom {
+    width: min(100%, clamp(720px, 56vw, 900px));
+  }
+}
+@media (max-width: 768px) {
+  .services {
+    padding-top: 64px;
+  }
+  .service-list li {
+    padding: 14px 0;
+  }
+}
+@media (min-width: 1100px) and (max-height: 800px) {
+  .podcorte {
+    padding-top: 36px;
+    padding-bottom: 36px;
+  }
+  .podcorte h2 {
+    font-size: clamp(64px, 6vw, 88px);
+  }
+  .podcorte-heading,
+  .video-shell,
+  .podcorte-bottom {
+    width: min(100%, 680px);
+  }
+}

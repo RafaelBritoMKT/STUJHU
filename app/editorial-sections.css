@@ -301,3 +301,10 @@
   .stories .story-navigation button { transition: none; }
   .services .service-list li:hover .service-illustration { transform: none; }
 }
+
+@media (max-width: 768px) {
+  .services { padding-top: 48px; }
+  .services .service-list { margin-top: 20px; gap: 10px 16px; }
+  .services .service-list li { padding: 12px 8px 16px; gap: 8px; }
+  .services .service-list .service-illustration { width: 40px; height: 40px; }
+}

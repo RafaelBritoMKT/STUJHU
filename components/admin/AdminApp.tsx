@@ -31,6 +31,7 @@ const addDays = (value: string, days: number) => {
   date.setDate(date.getDate() + days);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 };
+const daysBetween = (from: string, to: string) => Math.round((new Date(`${to}T12:00:00`).getTime() - new Date(`${from}T12:00:00`).getTime()) / 86400000);
 const formatDate = (value?: string) => {
   if (!value) return 'Não definido';
   const [year, month, day] = value.split('-');
@@ -254,6 +255,24 @@ export default function AdminApp() {
     showNotice('Pacote salvo.');
   }
 
+  function consumePackageSession(pack: ClientPackage) {
+    if (!user || pack.usedSessions >= pack.totalSessions) return;
+    const nextUsed = pack.usedSessions + 1;
+    const sessionValue = pack.totalSessions ? pack.price / pack.totalSessions : 0;
+    const payment: Payment = {
+      id: uid(), clientId: pack.clientId, serviceId: pack.serviceId,
+      description: `Pacote ${serviceById(pack.serviceId).shortName} · sessão ${nextUsed}/${pack.totalSessions}`,
+      amount: Math.round(sessionValue * 100) / 100, dueDate: today(), paidDate: today(), method: 'Pacote',
+      status: 'pago', packageId: pack.id, appointmentId: '', createdBy: user,
+    };
+    setState((current) => ({
+      ...current,
+      packages: current.packages.map((item) => item.id === pack.id ? { ...item, usedSessions: nextUsed } : item),
+      payments: [payment, ...current.payments],
+    }));
+    showNotice(`Sessão usada. ${money(payment.amount)} entrou em Pagamentos e no faturamento.`);
+  }
+
   function savePayment(event: FormEvent) {
     event.preventDefault();
     if (!user || !paymentForm.clientId) return showNotice('Escolha o cliente do pagamento.');
@@ -336,10 +355,13 @@ export default function AdminApp() {
     );
   }
 
-  const nav: Array<[View, string]> = [
-    ['dashboard', 'Visão geral'], ['clientes', 'Cliente'], ['pacotes', 'Cadastro (Pacotes)'],
-    ['pagamentos', 'Pagamentos'], ['acompanhamento', `Acompanhamento${pendingReminders ? ` (${pendingReminders})` : ''}`],
-  ];
+  const isJhulliano = user === 'Jhulliano';
+  const nav: Array<[View, string]> = isJhulliano
+    ? [['dashboard', 'Calendário']]
+    : [
+      ['dashboard', 'Visão geral'], ['clientes', 'Cliente'], ['pacotes', 'Cadastro (Pacotes)'],
+      ['pagamentos', 'Pagamentos'], ['acompanhamento', `Acompanhamento${pendingReminders ? ` (${pendingReminders})` : ''}`],
+    ];
   const filteredClients = state.clients.filter((client) => `${client.name} ${client.phone}`.toLowerCase().includes(search.toLowerCase()));
   const upcoming = state.appointments.filter((item) => item.date >= today() && item.status === 'agendado').sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
   const filteredPayments = state.payments.filter((payment) => {
@@ -369,6 +391,59 @@ export default function AdminApp() {
     setAppointmentForm((current) => ({ ...current, date: value }));
   };
 
+  const calendarPanel = (
+                <div className="adm-calendar" aria-label="Calendário da agenda">
+                  <div className="adm-calendar-head">
+                    <button type="button" onClick={() => moveCalendar(-1)} aria-label="Mês anterior">‹</button>
+                    <strong>{calendarFirstDay.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</strong>
+                    <button type="button" onClick={() => moveCalendar(1)} aria-label="Próximo mês">›</button>
+                  </div>
+                  <div className="adm-calendar-week">{['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => <span key={day}>{day}</span>)}</div>
+                  <div className="adm-calendar-days">
+                    {calendarDays.map((day) => {
+                      const appointmentCount = state.appointments.filter((item) => item.date === day.value && item.status !== 'cancelado').length;
+                      const returnCount = state.clients.filter((client) => client.returnDate === day.value).length + state.sessions.filter((session) => session.nextReturn === day.value).length;
+                      return (
+                        <button
+                          type="button"
+                          key={day.value}
+                          className={`${day.currentMonth ? '' : 'outside'} ${day.value === selectedDate ? 'selected' : ''} ${day.value === today() ? 'today' : ''}`}
+                          onClick={() => selectCalendarDate(day.value)}
+                          aria-label={`${formatDate(day.value)}: ${appointmentCount} agendamento(s), ${returnCount} retorno(s)`}
+                        >
+                          <span>{day.day}</span>
+                          {(appointmentCount > 0 || returnCount > 0) && <small>{appointmentCount ? `${appointmentCount} agenda` : ''}{appointmentCount && returnCount ? ' · ' : ''}{returnCount ? `${returnCount} retorno` : ''}</small>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button type="button" className="adm-secondary adm-calendar-today" onClick={() => selectCalendarDate(today())}>Hoje</button>
+                </div>
+  );
+  const renderDayList = (readOnly: boolean) => (
+              <div className="adm-day-list">
+                <h3>{formatDate(selectedDate)}</h3>
+                <p className="adm-eyebrow">Agendamentos do dia</p>
+                {selectedAppointments.map((item) => (
+                  <div className="adm-row adm-row-actions" key={item.id}>
+                    <div><strong>{item.time} · {clientName(item.clientId)}</strong><small>{serviceById(item.serviceId).shortName} · {serviceById(item.serviceId).duration} min · {item.status}</small>{item.notes && <small>{item.notes}</small>}</div>
+                    {!readOnly && <div className="adm-actions">
+                      {item.status === 'agendado' && <button onClick={() => completeAppointment(item)}>Concluir</button>}
+                      {item.status === 'agendado' && <button onClick={() => setState((current) => ({ ...current, appointments: current.appointments.map((entry) => entry.id === item.id ? { ...entry, status: 'cancelado' } : entry) }))}>Cancelar</button>}
+                      <button onClick={() => setState((current) => ({ ...current, appointments: current.appointments.filter((entry) => entry.id !== item.id) }))}>Excluir</button>
+                    </div>}
+                  </div>
+                ))}
+                {!selectedAppointments.length && <p className="adm-empty">Nenhum agendamento neste dia.</p>}
+                <p className="adm-eyebrow adm-section-label">Retornos do dia</p>
+                {selectedReturns.map((item) => <div className="adm-row" key={item.id}><div><strong>{clientName(item.clientId)}</strong><small>{item.label}</small></div>{!readOnly && <button className="adm-secondary" onClick={() => { setSelectedClientId(item.clientId); setView('clientes'); }}>Abrir ficha</button>}</div>)}
+                {!selectedReturns.length && <p className="adm-empty">Nenhum retorno neste dia.</p>}
+                <p className="adm-eyebrow adm-section-label">Sessões registradas no dia</p>
+                {state.sessions.filter((session) => session.date === selectedDate).map((session) => <div className="adm-row" key={session.id}><div><strong>{clientName(session.clientId)}</strong><small>{serviceById(session.serviceId).shortName}</small><small>{session.notes}</small></div></div>)}
+                {!state.sessions.some((session) => session.date === selectedDate) && <p className="adm-empty">Nenhuma sessão registrada neste dia.</p>}
+              </div>
+  );
+
   return (
     <main className="adm-shell">
       <aside className="adm-sidebar">
@@ -382,17 +457,25 @@ export default function AdminApp() {
       <section className="adm-content">
         <header className="adm-topbar">
           <div><p className="adm-eyebrow">Procedimentos estéticos · Barbara Liecheski</p><h1>{nav.find(([id]) => id === view)?.[1]}</h1></div>
-          <div className="adm-top-actions">
+          {!isJhulliano && <div className="adm-top-actions">
             <button className="adm-secondary" onClick={exportBackup}>Exportar backup</button>
             <button className="adm-secondary" onClick={() => importRef.current?.click()}>Restaurar</button>
             <input ref={importRef} hidden type="file" accept=".json" onChange={importBackup} />
             <button className="adm-primary" onClick={() => { setView('clientes'); setClientForm(newClient(user)); }}>+ Novo cliente</button>
-          </div>
+          </div>}
         </header>
         <div className="adm-preview-banner">Prévia funcional neste aparelho. Login real e sincronização em nuvem entram na ativação do banco.</div>
         {notice && <div className="adm-notice" role="status">{notice}</div>}
 
-        {view === 'dashboard' && (
+        {view === 'dashboard' && isJhulliano && (
+          <section className="adm-panel">
+            <div className="adm-panel-head"><div><p className="adm-eyebrow">StuJhu · Estética</p><h2>Calendário</h2><p className="adm-muted">Clique em uma data para ver horários marcados, retornos e sessões.</p></div></div>
+            {calendarPanel}
+            {renderDayList(true)}
+          </section>
+        )}
+
+        {view === 'dashboard' && !isJhulliano && (
           <>
             <div className="adm-metrics">
               <article><span>Recebido no mês</span><strong>{money(dashboard.receivedMonth)}</strong><small>{money(dashboard.receivedTotal)} no total</small></article>
@@ -425,53 +508,10 @@ export default function AdminApp() {
                   {!state.clients.length && <p className="adm-empty">Cadastre um cliente antes de agendar.</p>}
                 </form>
 
-                <div className="adm-calendar" aria-label="Calendário da agenda">
-                  <div className="adm-calendar-head">
-                    <button type="button" onClick={() => moveCalendar(-1)} aria-label="Mês anterior">‹</button>
-                    <strong>{calendarFirstDay.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</strong>
-                    <button type="button" onClick={() => moveCalendar(1)} aria-label="Próximo mês">›</button>
-                  </div>
-                  <div className="adm-calendar-week">{['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => <span key={day}>{day}</span>)}</div>
-                  <div className="adm-calendar-days">
-                    {calendarDays.map((day) => {
-                      const appointmentCount = state.appointments.filter((item) => item.date === day.value && item.status !== 'cancelado').length;
-                      const returnCount = state.clients.filter((client) => client.returnDate === day.value).length + state.sessions.filter((session) => session.nextReturn === day.value).length;
-                      return (
-                        <button
-                          type="button"
-                          key={day.value}
-                          className={`${day.currentMonth ? '' : 'outside'} ${day.value === selectedDate ? 'selected' : ''} ${day.value === today() ? 'today' : ''}`}
-                          onClick={() => selectCalendarDate(day.value)}
-                          aria-label={`${formatDate(day.value)}: ${appointmentCount} agendamento(s), ${returnCount} retorno(s)`}
-                        >
-                          <span>{day.day}</span>
-                          {(appointmentCount > 0 || returnCount > 0) && <small>{appointmentCount ? `${appointmentCount} agenda` : ''}{appointmentCount && returnCount ? ' · ' : ''}{returnCount ? `${returnCount} retorno` : ''}</small>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <button type="button" className="adm-secondary adm-calendar-today" onClick={() => selectCalendarDate(today())}>Hoje</button>
-                </div>
+                {calendarPanel}
               </div>
 
-              <div className="adm-day-list">
-                <h3>{formatDate(selectedDate)}</h3>
-                <p className="adm-eyebrow">Agendamentos do dia</p>
-                {selectedAppointments.map((item) => (
-                  <div className="adm-row adm-row-actions" key={item.id}>
-                    <div><strong>{item.time} · {clientName(item.clientId)}</strong><small>{serviceById(item.serviceId).shortName} · {serviceById(item.serviceId).duration} min · {item.status}</small>{item.notes && <small>{item.notes}</small>}</div>
-                    <div className="adm-actions">
-                      {item.status === 'agendado' && <button onClick={() => completeAppointment(item)}>Concluir</button>}
-                      {item.status === 'agendado' && <button onClick={() => setState((current) => ({ ...current, appointments: current.appointments.map((entry) => entry.id === item.id ? { ...entry, status: 'cancelado' } : entry) }))}>Cancelar</button>}
-                      <button onClick={() => setState((current) => ({ ...current, appointments: current.appointments.filter((entry) => entry.id !== item.id) }))}>Excluir</button>
-                    </div>
-                  </div>
-                ))}
-                {!selectedAppointments.length && <p className="adm-empty">Nenhum agendamento neste dia.</p>}
-                <p className="adm-eyebrow adm-section-label">Retornos do dia</p>
-                {selectedReturns.map((item) => <div className="adm-row" key={item.id}><div><strong>{clientName(item.clientId)}</strong><small>{item.label}</small></div><button className="adm-secondary" onClick={() => { setSelectedClientId(item.clientId); setView('clientes'); }}>Abrir ficha</button></div>)}
-                {!selectedReturns.length && <p className="adm-empty">Nenhum retorno neste dia.</p>}
-              </div>
+              {renderDayList(false)}
             </section>
             <section className="adm-panel">
               <div className="adm-panel-head"><div><p className="adm-eyebrow">Serviços da Barbara</p><h2>Procedimentos estéticos</h2></div></div>
@@ -588,7 +628,7 @@ export default function AdminApp() {
               <p className="adm-eyebrow">Controle</p><h2>Pacotes ativos e concluídos</h2>
               {state.packages.map((pack) => {
                 const remaining = Math.max(0, pack.totalSessions - pack.usedSessions);
-                return <div className="adm-row adm-row-actions" key={pack.id}><div><strong>{clientName(pack.clientId)}</strong><small>{serviceById(pack.serviceId).shortName} · {money(pack.price)}</small><small>{pack.usedSessions}/{pack.totalSessions} sessões usadas · {remaining} restante(s){pack.expiresAt ? ` · validade ${formatDate(pack.expiresAt)}` : ''}</small><div className="adm-progress"><i style={{ width: `${Math.min(100, (pack.usedSessions / Math.max(1, pack.totalSessions)) * 100)}%` }} /></div></div><div className="adm-actions">{remaining > 0 && <button onClick={() => setState((current) => ({ ...current, packages: current.packages.map((item) => item.id === pack.id ? { ...item, usedSessions: item.usedSessions + 1 } : item) }))}>Usar sessão</button>}<button onClick={() => setPackageForm(pack)}>Editar</button><button onClick={() => setState((current) => ({ ...current, packages: current.packages.filter((item) => item.id !== pack.id) }))}>Excluir</button></div></div>;
+                return <div className="adm-row adm-row-actions" key={pack.id}><div><strong>{clientName(pack.clientId)}</strong><small>{serviceById(pack.serviceId).shortName} · {money(pack.price)}</small><small>{pack.usedSessions}/{pack.totalSessions} sessões usadas · {remaining} restante(s){pack.expiresAt ? ` · validade ${formatDate(pack.expiresAt)}` : ''}</small><div className="adm-progress"><i style={{ width: `${Math.min(100, (pack.usedSessions / Math.max(1, pack.totalSessions)) * 100)}%` }} /></div></div><div className="adm-actions">{remaining > 0 && <button onClick={() => consumePackageSession(pack)}>Usar sessão</button>}<button onClick={() => setPackageForm(pack)}>Editar</button><button onClick={() => setState((current) => ({ ...current, packages: current.packages.filter((item) => item.id !== pack.id) }))}>Excluir</button></div></div>;
               })}
               {!state.packages.length && <p className="adm-empty">Nenhum pacote cadastrado.</p>}
             </section>
@@ -630,6 +670,59 @@ export default function AdminApp() {
           <section className="adm-panel">
             <p className="adm-eyebrow">Relacionamento · 7 dias</p><h2>Acompanhamento</h2>
             <p className="adm-muted">Após enviar a mensagem, confirme o contato para iniciar um novo ciclo de sete dias.</p>
+
+            <p className="adm-eyebrow adm-section-label">Mensagens por pacote</p>
+            {state.packages.map((pack) => {
+              const client = state.clients.find((item) => item.id === pack.clientId);
+              if (!client) return null;
+              const service = serviceById(pack.serviceId);
+              const remaining = Math.max(0, pack.totalSessions - pack.usedSessions);
+              const nextAppointment = state.appointments
+                .filter((item) => item.clientId === client.id && item.serviceId === pack.serviceId && item.status === 'agendado' && item.date >= today())
+                .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0];
+              const sessionReturn = state.sessions
+                .filter((session) => session.clientId === client.id && session.serviceId === pack.serviceId && session.nextReturn)
+                .sort((a, b) => b.nextReturn.localeCompare(a.nextReturn))[0]?.nextReturn;
+              const returnDate = nextAppointment?.date || sessionReturn || client.returnDate;
+              const days = returnDate ? daysBetween(today(), returnDate) : null;
+              const firstName = client.name.split(' ')[0];
+              let messageText = '';
+              let statusText = '';
+              if (nextAppointment && days === 0) {
+                messageText = `Olá, ${firstName}! Tudo bem? Sua sessão de ${service.shortName} é hoje às ${nextAppointment.time} na StuJhu. Você ainda tem ${remaining} sessão(ões) no seu pacote. Podemos confirmar sua presença?`;
+                statusText = `Sessão hoje às ${nextAppointment.time}`;
+              } else if (nextAppointment && days !== null && days > 0) {
+                messageText = `Olá, ${firstName}! Tudo bem? Faltam ${days} dia(s) para sua próxima sessão de ${service.shortName}, no dia ${formatDate(nextAppointment.date)} às ${nextAppointment.time}, na StuJhu. Você ainda tem ${remaining} sessão(ões) no seu pacote. Como você está se sentindo desde o último atendimento?`;
+                statusText = `Faltam ${days} dia(s) · ${formatDate(nextAppointment.date)} às ${nextAppointment.time}`;
+              } else if (returnDate && days === 0) {
+                messageText = `Olá, ${firstName}! Tudo bem? Seu retorno de ${service.shortName} é hoje na StuJhu. Você ainda tem ${remaining} sessão(ões) no seu pacote. Podemos confirmar o melhor horário para você?`;
+                statusText = 'Retorno hoje';
+              } else if (returnDate && days !== null && days > 0) {
+                messageText = `Olá, ${firstName}! Tudo bem? Faltam ${days} dia(s) para seu próximo retorno de ${service.shortName}, previsto para ${formatDate(returnDate)}. Você ainda tem ${remaining} sessão(ões) no seu pacote. Como você está se sentindo desde o último atendimento?`;
+                statusText = `Faltam ${days} dia(s) para o retorno · ${formatDate(returnDate)}`;
+              } else if (returnDate && days !== null && days < 0) {
+                messageText = `Olá, ${firstName}! Tudo bem? Seu retorno de ${service.shortName} estava previsto para ${formatDate(returnDate)}. Você ainda tem ${remaining} sessão(ões) no seu pacote. Quer que a gente remarque para um novo dia?`;
+                statusText = `Retorno previsto para ${formatDate(returnDate)}`;
+              } else {
+                messageText = `Olá, ${firstName}! Tudo bem? Como você está se sentindo desde o último atendimento de ${service.shortName}? Você ainda tem ${remaining} sessão(ões) no seu pacote. Quer agendar seu próximo retorno?`;
+                statusText = 'Sem retorno agendado';
+              }
+              const phone = client.phone.replace(/\D/g, '');
+              const whatsappPhone = phone.length === 10 || phone.length === 11 ? `55${phone}` : phone;
+              return (
+                <div className="adm-row adm-row-actions" key={pack.id}>
+                  <div>
+                    <strong>{client.name} · {service.shortName}</strong>
+                    <small>{pack.usedSessions}/{pack.totalSessions} sessões usadas · {remaining} restante(s)</small>
+                    <small>{statusText}</small>
+                    <small>{client.contactConsent ? messageText : 'Contato não autorizado na ficha.'}</small>
+                  </div>
+                  {client.contactConsent && <div className="adm-actions"><a href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(messageText)}`} target="_blank" rel="noreferrer">Enviar WhatsApp</a></div>}
+                </div>
+              );
+            })}
+            {!state.packages.length && <p className="adm-empty">Nenhum pacote cadastrado.</p>}
+            <p className="adm-eyebrow adm-section-label">Acompanhamento geral · 7 dias</p>
             {reminders.map(({ client, due }) => {
               const pending = client.contactConsent && due <= today();
               const phone = client.phone.replace(/\D/g, '');

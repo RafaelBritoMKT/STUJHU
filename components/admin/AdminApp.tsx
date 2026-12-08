@@ -79,11 +79,12 @@ export default function AdminApp() {
   const [selectedClientId, setSelectedClientId] = useState('');
   const [sessionForm, setSessionForm] = useState<Partial<Session>>({});
   const [appointmentForm, setAppointmentForm] = useState<Partial<Appointment>>({ date: today(), time: '09:00', serviceId: 'massagem', status: 'agendado' });
-  const [packageForm, setPackageForm] = useState<Partial<ClientPackage>>({ serviceId: 'massagem', totalSessions: 4, usedSessions: 0, startsAt: today() });
   const [paymentForm, setPaymentForm] = useState<Partial<Payment>>({ serviceId: 'massagem', amount: 130, dueDate: today(), status: 'pendente', method: 'Pix' });
   const [paymentFilter, setPaymentFilter] = useState<'todos' | 'pago' | 'pendente' | 'vencido'>('todos');
   const [procedureForm, setProcedureForm] = useState<Partial<Service>>({ duration: 60, price: 0 });
-  const [assignPackageId, setAssignPackageId] = useState('');
+  const [showNewSession, setShowNewSession] = useState(false);
+  const [newSessionForm, setNewSessionForm] = useState({ clientId: '', newName: '', newPhone: '', serviceId: 'massagem' as ServiceId, date: today(), notes: '', nextReturn: '', packageMode: 'none', packageId: '', totalSessions: 4, packagePrice: 520 });
+  const [paymentNewClient, setPaymentNewClient] = useState({ name: '', phone: '' });
   const [selectedDate, setSelectedDate] = useState(today());
   const [calendarMonth, setCalendarMonth] = useState(today().slice(0, 7));
   const importRef = useRef<HTMLInputElement>(null);
@@ -206,6 +207,59 @@ export default function AdminApp() {
     showNotice('Sessão registrada.');
   }
 
+  function saveNewSession(event: FormEvent) {
+    event.preventDefault();
+    if (!user) return;
+    let client = state.clients.find((item) => item.id === newSessionForm.clientId);
+    if (newSessionForm.clientId === '__new__') {
+      if (!newSessionForm.newName.trim() || !newSessionForm.newPhone.trim()) return showNotice('Informe nome e telefone do novo cliente.');
+      client = { ...newClient(user), name: newSessionForm.newName.trim(), phone: newSessionForm.newPhone.trim(), serviceId: newSessionForm.serviceId, evaluationDate: newSessionForm.date, returnDate: newSessionForm.nextReturn };
+    }
+    if (!client) return showNotice('Selecione um cliente ou cadastre um novo.');
+    const session: Session = {
+      id: uid(), clientId: client.id, date: newSessionForm.date, serviceId: newSessionForm.serviceId,
+      notes: newSessionForm.notes.trim() || 'Sessão registrada.', beforePhoto: '', afterPhoto: '',
+      nextReturn: newSessionForm.nextReturn, createdBy: user,
+    };
+    let createdPackage: ClientPackage | null = null;
+    let usedPackage: ClientPackage | null = null;
+    if (newSessionForm.packageMode === 'new') {
+      createdPackage = {
+        id: uid(), clientId: client.id, serviceId: newSessionForm.serviceId,
+        totalSessions: Math.max(1, Number(newSessionForm.totalSessions || 1)), usedSessions: 1,
+        price: Number(newSessionForm.packagePrice || 0), startsAt: newSessionForm.date, expiresAt: '', notes: '', createdBy: user,
+      };
+    } else if (newSessionForm.packageMode === 'existing') {
+      usedPackage = state.packages.find((pack) => pack.id === newSessionForm.packageId && pack.clientId === client?.id) ?? null;
+      if (!usedPackage) return showNotice('Selecione o pacote do cliente.');
+      if (usedPackage.usedSessions >= usedPackage.totalSessions) return showNotice('Este pacote já foi concluído.');
+    }
+    const packageForPayment = createdPackage ?? usedPackage;
+    const payment: Payment | null = packageForPayment ? {
+      id: uid(), clientId: client.id, serviceId: packageForPayment.serviceId,
+      description: `Pacote ${findService(packageForPayment.serviceId).shortName} · sessão ${(createdPackage ? 1 : (usedPackage?.usedSessions ?? 0) + 1)}/${packageForPayment.totalSessions}`,
+      amount: Math.round((packageForPayment.price / Math.max(1, packageForPayment.totalSessions)) * 100) / 100,
+      dueDate: newSessionForm.date, paidDate: newSessionForm.date, method: 'Pacote', status: 'pago',
+      packageId: packageForPayment.id, appointmentId: '', createdBy: user,
+    } : null;
+    const savedClient = client;
+    setState((current) => ({
+      ...current,
+      clients: current.clients.some((item) => item.id === savedClient.id) ? current.clients : [...current.clients, savedClient],
+      sessions: [session, ...current.sessions],
+      packages: createdPackage
+        ? [createdPackage, ...current.packages]
+        : usedPackage
+          ? current.packages.map((pack) => pack.id === usedPackage.id ? { ...pack, usedSessions: pack.usedSessions + 1 } : pack)
+          : current.packages,
+      payments: payment ? [payment, ...current.payments] : current.payments,
+    }));
+    setSelectedClientId(savedClient.id);
+    setShowNewSession(false);
+    setNewSessionForm({ clientId: '', newName: '', newPhone: '', serviceId: 'massagem', date: today(), notes: '', nextReturn: '', packageMode: 'none', packageId: '', totalSessions: 4, packagePrice: 520 });
+    showNotice(payment ? `Sessão salva. ${money(payment.amount)} entrou no faturamento.` : 'Sessão salva.');
+  }
+
   function saveAppointment(event: FormEvent) {
     event.preventDefault();
     if (!user || !appointmentForm.clientId || !appointmentForm.date || !appointmentForm.time) return showNotice('Escolha cliente, data e horário.');
@@ -262,25 +316,6 @@ export default function AdminApp() {
     showNotice('Procedimento cadastrado.');
   }
 
-  function savePackage(event: FormEvent) {
-    event.preventDefault();
-    if (!user) return;
-    const item: ClientPackage = {
-      id: packageForm.id ?? uid(), clientId: packageForm.clientId ?? '', serviceId: packageForm.serviceId ?? 'massagem',
-      totalSessions: Number(packageForm.totalSessions || 1), usedSessions: Number(packageForm.usedSessions || 0),
-      price: Number(packageForm.price || 0), startsAt: packageForm.startsAt || today(), expiresAt: packageForm.expiresAt ?? '',
-      notes: packageForm.notes ?? '', createdBy: user,
-    };
-    setState((current) => ({
-      ...current,
-      packages: current.packages.some((pack) => pack.id === item.id)
-        ? current.packages.map((pack) => pack.id === item.id ? item : pack)
-        : [item, ...current.packages],
-    }));
-    setPackageForm({ serviceId: 'massagem', totalSessions: 4, usedSessions: 0, startsAt: today() });
-    showNotice('Pacote salvo.');
-  }
-
   function consumePackageSession(pack: ClientPackage) {
     if (!user || pack.usedSessions >= pack.totalSessions) return;
     const nextUsed = pack.usedSessions + 1;
@@ -302,20 +337,29 @@ export default function AdminApp() {
   function savePayment(event: FormEvent) {
     event.preventDefault();
     if (!user || !paymentForm.clientId) return showNotice('Escolha o cliente do pagamento.');
+    let paymentClient = state.clients.find((item) => item.id === paymentForm.clientId);
+    if (paymentForm.clientId === '__new__') {
+      if (!paymentNewClient.name.trim() || !paymentNewClient.phone.trim()) return showNotice('Informe nome e telefone do novo cliente.');
+      paymentClient = { ...newClient(user), name: paymentNewClient.name.trim(), phone: paymentNewClient.phone.trim(), serviceId: paymentForm.serviceId ?? 'massagem' };
+    }
+    if (!paymentClient) return showNotice('Escolha o cliente do pagamento.');
     const payment: Payment = {
-      id: paymentForm.id ?? uid(), clientId: paymentForm.clientId, serviceId: paymentForm.serviceId ?? 'massagem',
+      id: paymentForm.id ?? uid(), clientId: paymentClient.id, serviceId: paymentForm.serviceId ?? 'massagem',
       description: paymentForm.description || findService(paymentForm.serviceId ?? 'massagem').shortName,
       amount: Number(paymentForm.amount || 0), dueDate: paymentForm.dueDate || today(),
       paidDate: paymentForm.status === 'pago' ? paymentForm.paidDate || today() : '', method: paymentForm.method || 'Pix',
       status: paymentForm.status ?? 'pendente', packageId: paymentForm.packageId ?? '', appointmentId: paymentForm.appointmentId ?? '', createdBy: user,
     };
+    const savedPaymentClient = paymentClient;
     setState((current) => ({
       ...current,
+      clients: current.clients.some((item) => item.id === savedPaymentClient.id) ? current.clients : [...current.clients, savedPaymentClient],
       payments: current.payments.some((item) => item.id === payment.id)
         ? current.payments.map((item) => item.id === payment.id ? payment : item)
         : [payment, ...current.payments],
     }));
     setPaymentForm({ serviceId: 'massagem', amount: 130, dueDate: today(), status: 'pendente', method: 'Pix' });
+    setPaymentNewClient({ name: '', phone: '' });
     showNotice('Pagamento salvo.');
   }
 
@@ -582,8 +626,25 @@ export default function AdminApp() {
           <>
             {(!clientForm || !state.clients.some((client) => client.id === clientForm.id)) && (
               <section className="adm-panel">
-                <div className="adm-panel-head"><div><p className="adm-eyebrow">Clientes e fichas</p><h2>Sessões · {state.clients.length} cliente(s)</h2></div></div>
+                <div className="adm-panel-head"><div><p className="adm-eyebrow">Clientes e fichas</p><h2>Sessões · {state.clients.length} cliente(s)</h2></div><button className="adm-primary" onClick={() => setShowNewSession((current) => !current)}>+ Nova Sessão</button></div>
                 <input className="adm-search" placeholder="Buscar por nome ou telefone" value={search} onChange={(event) => setSearch(event.target.value)} />
+                {showNewSession && (
+                  <form className="adm-form adm-session-form" onSubmit={saveNewSession}>
+                    <h3>Nova Sessão</h3>
+                    <label>Cliente<select required value={newSessionForm.clientId} onChange={(event) => setNewSessionForm({ ...newSessionForm, clientId: event.target.value, packageId: '' })}><option value="">Selecione</option><option value="__new__">+ Novo cliente (não cadastrado)</option>{state.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>
+                    {newSessionForm.clientId === '__new__' && <div className="adm-fields-2"><label>Nome do novo cliente<input required value={newSessionForm.newName} onChange={(event) => setNewSessionForm({ ...newSessionForm, newName: event.target.value })} /></label><label>Telefone / WhatsApp<input required type="tel" value={newSessionForm.newPhone} onChange={(event) => setNewSessionForm({ ...newSessionForm, newPhone: event.target.value })} /></label></div>}
+                    <div className="adm-fields-2">
+                      <label>Procedimento<select value={newSessionForm.serviceId} onChange={(event) => { const serviceId = event.target.value as ServiceId; setNewSessionForm({ ...newSessionForm, serviceId, packagePrice: (findService(serviceId).price ?? 0) * Number(newSessionForm.totalSessions || 1) }); }}>{allServices.map((service) => <option key={service.id} value={service.id}>{service.shortName} · {service.duration} min{service.price ? ` · ${money(service.price)}` : ''}</option>)}</select></label>
+                      <label>Data da sessão<input required type="date" value={newSessionForm.date} onChange={(event) => setNewSessionForm({ ...newSessionForm, date: event.target.value })} /></label>
+                    </div>
+                    <label>Pacote<select value={newSessionForm.packageMode} onChange={(event) => setNewSessionForm({ ...newSessionForm, packageMode: event.target.value })}><option value="none">Sem pacote</option><option value="new">Criar pacote para este cliente</option>{newSessionForm.clientId && newSessionForm.clientId !== '__new__' && <option value="existing">Usar pacote existente do cliente</option>}</select></label>
+                    {newSessionForm.packageMode === 'new' && <div className="adm-fields-2"><label>Total de sessões do pacote<input type="number" min="1" value={newSessionForm.totalSessions} onChange={(event) => setNewSessionForm({ ...newSessionForm, totalSessions: Number(event.target.value), packagePrice: (findService(newSessionForm.serviceId).price ?? 0) * Number(event.target.value || 1) })} /></label><label>Valor total do pacote<input type="number" min="0" step="0.01" value={newSessionForm.packagePrice} onChange={(event) => setNewSessionForm({ ...newSessionForm, packagePrice: Number(event.target.value) })} /></label></div>}
+                    {newSessionForm.packageMode === 'existing' && <label>Pacote do cliente<select required value={newSessionForm.packageId} onChange={(event) => setNewSessionForm({ ...newSessionForm, packageId: event.target.value })}><option value="">Selecione</option>{state.packages.filter((pack) => pack.clientId === newSessionForm.clientId && pack.usedSessions < pack.totalSessions).map((pack) => <option key={pack.id} value={pack.id}>{findService(pack.serviceId).shortName} · {pack.usedSessions}/{pack.totalSessions} usadas</option>)}</select></label>}
+                    <label>Procedimento, evolução e orientações<textarea value={newSessionForm.notes} onChange={(event) => setNewSessionForm({ ...newSessionForm, notes: event.target.value })} /></label>
+                    <label>Próximo retorno<input type="date" value={newSessionForm.nextReturn} onChange={(event) => setNewSessionForm({ ...newSessionForm, nextReturn: event.target.value })} /></label>
+                    <button className="adm-primary">Salvar sessão</button>
+                  </form>
+                )}
                 {filteredClients.map((client) => (
                   <div className="adm-row adm-row-actions" key={client.id}>
                     <div><strong>{client.name}</strong><small>{findService(client.serviceId).shortName} · {client.phone}</small><small>Retorno: {formatDate(client.returnDate)}</small></div>
@@ -614,10 +675,6 @@ export default function AdminApp() {
                 <h3>Pacotes do cliente</h3>
                 {state.packages.filter((pack) => pack.clientId === selectedClient.id).map((pack) => <div className="adm-row" key={pack.id}><div><strong>{findService(pack.serviceId).shortName}</strong><small>{pack.usedSessions}/{pack.totalSessions} sessões usadas · {Math.max(0, pack.totalSessions - pack.usedSessions)} restante(s)</small></div>{pack.usedSessions < pack.totalSessions && <button className="adm-secondary" onClick={() => consumePackageSession(pack)}>Usar sessão</button>}</div>)}
                 {!state.packages.some((pack) => pack.clientId === selectedClient.id) && <p className="adm-empty">Nenhum pacote vinculado.</p>}
-                <div className="adm-fields-2">
-                  <label>Vincular pacote cadastrado<select value={assignPackageId} onChange={(event) => setAssignPackageId(event.target.value)}><option value="">Selecione um pacote sem cliente</option>{state.packages.filter((pack) => !pack.clientId).map((pack) => <option key={pack.id} value={pack.id}>{findService(pack.serviceId).shortName} · {pack.totalSessions} sessões · {money(pack.price)}</option>)}</select></label>
-                  <label>&nbsp;<button type="button" className="adm-primary" onClick={() => { if (!assignPackageId) return showNotice('Selecione um pacote.'); setState((current) => ({ ...current, packages: current.packages.map((pack) => pack.id === assignPackageId ? { ...pack, clientId: selectedClient.id } : pack) })); setAssignPackageId(''); showNotice('Pacote vinculado ao cliente.'); }}>Vincular pacote</button></label>
-                </div>
                 <h3>Histórico de sessões</h3>
                 {state.sessions.filter((session) => session.clientId === selectedClient.id).map((session) => (
                   <article className="adm-session" key={session.id}>
@@ -670,26 +727,6 @@ export default function AdminApp() {
               </section>
             </div>
 
-            <div className="adm-grid-side">
-              <form className="adm-panel adm-form" onSubmit={savePackage}>
-                <p className="adm-eyebrow">Cadastros</p><h2>{packageForm.id ? 'Editar pacote' : 'Novo pacote'}</h2>
-                <label>Procedimento<select value={packageForm.serviceId} onChange={(event) => { const serviceId = event.target.value as ServiceId; setPackageForm({ ...packageForm, serviceId, price: findService(serviceId).price ? Number(findService(serviceId).price) * Number(packageForm.totalSessions || 1) : packageForm.price }); }}>{allServices.map((service) => <option key={service.id} value={service.id}>{service.shortName}</option>)}</select></label>
-                <div className="adm-fields-2"><label>Total de sessões<input type="number" min="1" value={packageForm.totalSessions ?? 1} onChange={(event) => setPackageForm({ ...packageForm, totalSessions: Number(event.target.value) })} /></label><label>Sessões usadas<input type="number" min="0" value={packageForm.usedSessions ?? 0} onChange={(event) => setPackageForm({ ...packageForm, usedSessions: Number(event.target.value) })} /></label></div>
-                <label>Valor total<input type="number" min="0" step="0.01" value={packageForm.price ?? ''} onChange={(event) => setPackageForm({ ...packageForm, price: Number(event.target.value) })} /></label>
-                <div className="adm-fields-2"><label>Início<input type="date" value={packageForm.startsAt ?? today()} onChange={(event) => setPackageForm({ ...packageForm, startsAt: event.target.value })} /></label><label>Validade<input type="date" value={packageForm.expiresAt ?? ''} onChange={(event) => setPackageForm({ ...packageForm, expiresAt: event.target.value })} /></label></div>
-                <label>Observações<textarea value={packageForm.notes ?? ''} onChange={(event) => setPackageForm({ ...packageForm, notes: event.target.value })} /></label>
-                <button className="adm-primary">Salvar pacote</button>
-                <p className="adm-empty">Pacote cadastrado sem cliente. O vínculo é feito depois, na aba Sessões.</p>
-              </form>
-              <section className="adm-panel">
-                <p className="adm-eyebrow">Pacotes</p><h2>Pacotes cadastrados</h2>
-                {state.packages.map((pack) => {
-                  const remaining = Math.max(0, pack.totalSessions - pack.usedSessions);
-                  return <div className="adm-row adm-row-actions" key={pack.id}><div><strong>{findService(pack.serviceId).shortName} · {money(pack.price)}</strong><small>{pack.clientId ? `Cliente: ${clientName(pack.clientId)}` : 'Sem cliente vinculado'}</small><small>{pack.usedSessions}/{pack.totalSessions} sessões usadas · {remaining} restante(s){pack.expiresAt ? ` · validade ${formatDate(pack.expiresAt)}` : ''}</small><div className="adm-progress"><i style={{ width: `${Math.min(100, (pack.usedSessions / Math.max(1, pack.totalSessions)) * 100)}%` }} /></div></div><div className="adm-actions">{pack.clientId && remaining > 0 && <button onClick={() => consumePackageSession(pack)}>Usar sessão</button>}<button onClick={() => setPackageForm(pack)}>Editar</button><button onClick={() => setState((current) => ({ ...current, packages: current.packages.filter((item) => item.id !== pack.id) }))}>Excluir</button></div></div>;
-                })}
-                {!state.packages.length && <p className="adm-empty">Nenhum pacote cadastrado.</p>}
-              </section>
-            </div>
           </>
         )}
 
@@ -703,7 +740,7 @@ export default function AdminApp() {
             <div className="adm-grid-side">
               <form className="adm-panel adm-form" onSubmit={savePayment}>
                 <p className="adm-eyebrow">Financeiro</p><h2>{paymentForm.id ? 'Editar pagamento' : 'Novo pagamento'}</h2>
-                <label>Cliente<select required value={paymentForm.clientId ?? ''} onChange={(event) => setPaymentForm({ ...paymentForm, clientId: event.target.value })}><option value="">Selecione</option>{state.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>
+                <label>Cliente<select required value={paymentForm.clientId ?? ''} onChange={(event) => setPaymentForm({ ...paymentForm, clientId: event.target.value })}><option value="">Selecione</option><option value="__new__">+ Novo cliente (não cadastrado)</option>{state.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>{paymentForm.clientId === '__new__' && <div className="adm-fields-2"><label>Nome do novo cliente<input required value={paymentNewClient.name} onChange={(event) => setPaymentNewClient({ ...paymentNewClient, name: event.target.value })} /></label><label>Telefone / WhatsApp<input required type="tel" value={paymentNewClient.phone} onChange={(event) => setPaymentNewClient({ ...paymentNewClient, phone: event.target.value })} /></label></div>}
                 <label>Serviço<select value={paymentForm.serviceId} onChange={(event) => { const serviceId = event.target.value as ServiceId; setPaymentForm({ ...paymentForm, serviceId, amount: findService(serviceId).price ?? paymentForm.amount, description: findService(serviceId).shortName }); }}>{allServices.map((service) => <option key={service.id} value={service.id}>{service.shortName}</option>)}</select></label>
                 <label>Descrição<input value={paymentForm.description ?? ''} onChange={(event) => setPaymentForm({ ...paymentForm, description: event.target.value })} /></label>
                 <div className="adm-fields-2"><label>Valor<input required type="number" min="0" step="0.01" value={paymentForm.amount ?? ''} onChange={(event) => setPaymentForm({ ...paymentForm, amount: Number(event.target.value) })} /></label><label>Vencimento<input type="date" value={paymentForm.dueDate ?? today()} onChange={(event) => setPaymentForm({ ...paymentForm, dueDate: event.target.value })} /></label></div>

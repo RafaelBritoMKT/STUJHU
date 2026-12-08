@@ -9,6 +9,24 @@ export default function Motion() {
     const introduced = useRef(false);
     const lenis = useLenis();
 
+
+    useEffect(() => {
+        if (!window.location.hash) return;
+        const alignHash = () => {
+            const target = document.querySelector<HTMLElement>(window.location.hash);
+            if (!target) return;
+            const top = target.getBoundingClientRect().top + window.scrollY - 100;
+            if (lenis.current) lenis.current.scrollTo(top, { immediate: true });
+            else window.scrollTo({ top, behavior: 'instant' });
+        };
+        const timers = [120, 650, 1400].map((delay) => window.setTimeout(alignHash, delay));
+        window.addEventListener('load', alignHash, { once: true });
+        return () => {
+            timers.forEach((timer) => window.clearTimeout(timer));
+            window.removeEventListener('load', alignHash);
+        };
+    }, [lenis]);
+
     useEffect(() => {
         gsap.registerPlugin(ScrollTrigger);
         const media = gsap.matchMedia();

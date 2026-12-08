@@ -1,10 +1,12 @@
 'use client';
 import Image from 'next/image';
-import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { assets, navigation } from '@/lib/assets';
 import { BookingLink } from './ui';
 export default function Header() {
+    const pathname = usePathname();
+    const navHref = (href: string) => href.startsWith('#') && pathname !== '/' ? `/${href}` : href;
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const dialog = useRef<HTMLDialogElement>(null);
@@ -45,12 +47,12 @@ export default function Header() {
     return (
       <>
         <header className={`header ${scrolled ? 'is-scrolled' : ''}`}>
-          <Link className="header-logo" href="/#inicio" aria-label="STUJHU — início">
+          <a className="header-logo" href={navHref('#inicio')} aria-label="STUJHU — início">
             <Image src={assets.logo} alt="STUJHU" width={96} height={53} priority />
-          </Link>
+          </a>
           <nav className="desktop-nav" aria-label="Navegação principal">
             {navigation.map(([label, href]) => (
-              <a href={href} key={href}>
+              <a href={navHref(href)} key={href}>
                 {label}
               </a>
             ))}
@@ -99,7 +101,7 @@ export default function Header() {
             </div>
             <nav aria-label="Navegação mobile" className="mobile-menu-nav">
               {navigation.map(([label, href], i) => (
-                <a href={href} onClick={() => setOpen(false)} key={href} className="mobile-nav-link">
+                <a href={navHref(href)} onClick={() => setOpen(false)} key={href} className="mobile-nav-link">
                   <span className="mobile-nav-num">0{i + 1}</span>
                   <span className="mobile-nav-label">{label}</span>
                 </a>

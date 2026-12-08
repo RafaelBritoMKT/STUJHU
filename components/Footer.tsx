@@ -1,22 +1,25 @@
+'use client';
 import Image from 'next/image';
-import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { assets, navigation, whatsappUrl } from '@/lib/assets';
 import { ArrowUp } from './ui';
 import ExternalArrow from './ExternalArrow';
 
 export default function Footer() {
+  const pathname = usePathname();
+  const navHref = (href: string) => href.startsWith('#') && pathname !== '/' ? `/${href}` : href;
   return (
     <footer id="contato" className="footer">
       <div className="footer-inner">
         {/* ESQUERDA: Logo STUJHU */}
-        <Link href="/#inicio" className="footer-logo" aria-label="STUJHU — início">
+        <a href={navHref('#inicio')} className="footer-logo" aria-label="STUJHU — início">
           <Image src={assets.logo} width={116} height={64} alt="STUJHU" priority={false} />
-        </Link>
+        </a>
 
         {/* CENTRO: Menu Horizontal */}
         <nav className="footer-nav" aria-label="Navegação do rodapé">
           {navigation.map(([label, href]) => (
-            <a key={href} href={href} className="footer-link">
+            <a key={href} href={navHref(href)} className="footer-link">
               {label}
             </a>
           ))}
@@ -68,9 +71,9 @@ export default function Footer() {
       {/* LINHA INFERIOR COMPACTA: Copyright & Voltar ao topo */}
       <div className="footer-bottom-bar">
         <span className="footer-copy">STUJHU © 2026</span>
-        <Link href="/#inicio" className="footer-top-link" aria-label="Voltar ao início">
+        <a href={navHref('#inicio')} className="footer-top-link" aria-label="Voltar ao início">
           Voltar ao topo <ArrowUp />
-        </Link>
+        </a>
       </div>
     </footer>
   );

@@ -950,6 +950,29 @@ main {
   font-size: 9px;
   color: #a2a691;
 }
+
+@media (min-width: 1100px) {
+  .experience {
+    padding: 36px 0 28px;
+  }
+  .experience-heading {
+    margin-bottom: 24px;
+  }
+  .experience h2 {
+    font-size: clamp(54px, 5.2vw, 84px);
+  }
+  .experience-frame {
+    width: clamp(300px, 22vw, 400px);
+  }
+  .experience-frame .photo {
+    height: clamp(340px, 42vh, 460px);
+  }
+  .experience-frame figcaption {
+    font-size: 24px;
+    padding: 12px 0;
+  }
+}
+
 .podcorte {
   padding-top: 135px;
   background: #0b0c0a;

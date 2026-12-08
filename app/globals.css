@@ -2560,3 +2560,20 @@ main {
     width: min(100%, 680px);
   }
 }
+
+@media (min-width: 1600px) {
+  .section {
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+  }
+  .footer-inner,
+  .podcorte-page-inner {
+    max-width: 1720px;
+  }
+  .experience-frame {
+    width: clamp(400px, 24vw, 460px);
+  }
+  .experience-frame .photo {
+    height: clamp(400px, 46vh, 520px);
+  }
+}

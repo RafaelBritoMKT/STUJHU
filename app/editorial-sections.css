@@ -308,3 +308,13 @@
   .services .service-list li { padding: 12px 8px 16px; gap: 8px; }
   .services .service-list .service-illustration { width: 40px; height: 40px; }
 }
+
+@media (min-width: 1600px) {
+  .services .services-heading,
+  .services .service-list {
+    max-width: 1720px;
+  }
+  .services h2 {
+    font-size: clamp(96px, 6.2vw, 120px);
+  }
+}

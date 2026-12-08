@@ -30,6 +30,7 @@ export interface Client {
   evaluationDate: string;
   returnDays: string;
   returnDate: string;
+  returnTime: string;
   lastContact: string;
   createdAt: string;
   updatedAt: string;
@@ -45,6 +46,7 @@ export interface Session {
   beforePhoto: string;
   afterPhoto: string;
   nextReturn: string;
+  nextReturnTime: string;
   createdBy: UserName;
 }
 
@@ -55,6 +57,7 @@ export interface Appointment {
   date: string;
   time: string;
   status: AppointmentStatus;
+  kind: 'agendamento' | 'retorno';
   notes: string;
   paymentId: string;
   createdBy: UserName;

@@ -71,3 +71,33 @@
 .adm-loading{min-height:100vh;display:grid;place-items:center;background:#f7f7f4;color:#20231d}
 @media(max-width:1050px){.adm-shell{grid-template-columns:1fr}.adm-sidebar{position:static;height:auto}.adm-sidebar nav{display:flex;overflow-x:auto}.adm-sidebar nav button{white-space:nowrap}.adm-user{margin-top:0}.adm-metrics,.adm-services{grid-template-columns:1fr 1fr}.adm-grid-2,.adm-grid-side,.adm-agenda-layout{grid-template-columns:1fr}.adm-topbar{align-items:flex-start;flex-direction:column}}
 @media(max-width:620px){.adm-content{padding:22px 14px 48px}.adm-metrics,.adm-metrics-3,.adm-services,.adm-fields-2,.adm-fields-3,.adm-detail-grid,.adm-login-users{grid-template-columns:1fr}.adm-row{flex-direction:column}.adm-chart{gap:6px}.adm-chart span{font-size:9px}.adm-top-actions .adm-secondary{display:none}.adm-panel{padding:18px}.adm-session-photos img{width:100%;height:auto;max-height:360px}.adm-calendar{padding:10px}.adm-calendar-days button{min-height:52px}.adm-calendar-days button small{display:none}}
+
+/* Fontes maiores e controles de busca/ordenação */
+.adm-shell,.adm-login,.adm-ficha-page{font-size:16px}
+.adm-brand span,.adm-eyebrow{font-size:11px}
+.adm-sidebar nav button,.adm-ghost,.adm-site-link{font-size:15px}
+.adm-user small,.adm-muted,.adm-metrics span,.adm-metrics small,.adm-row small,.adm-empty,.adm-services span{font-size:14px}
+.adm-primary,.adm-secondary,.adm-actions button,.adm-actions a,.adm-filters button,.adm-text{font-size:14px}
+.adm-form label{font-size:15px}
+.adm-form input,.adm-form select,.adm-form textarea,.adm-search{font-size:16px}
+.adm-chart span,.adm-chart small{font-size:12px}
+.adm-calendar-week span{font-size:12px}
+.adm-calendar-days button span{font-size:16px}
+.adm-calendar-days button small{font-size:10px}
+.adm-detail-grid p{font-size:15px}
+.adm-detail-grid span{font-size:11px}
+.adm-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) minmax(210px,320px);gap:10px;margin:16px 0 10px}
+.adm-toolbar .adm-search{margin:0}
+.adm-toolbar select{width:100%;padding:12px 13px;background:#fff;color:#20231d;border:1px solid #cfd3c8;border-radius:8px;font:inherit;font-size:15px}
+.adm-ficha-page{min-height:100vh;background:#f7f7f4;color:#20231d;padding:34px clamp(18px,5vw,72px) 70px;font-family:var(--font-body),sans-serif}
+.adm-ficha-head{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:20px}
+.adm-ficha-head h1{font-size:clamp(40px,5vw,64px);line-height:1.05;letter-spacing:-.04em;margin:8px 0}
+.adm-ficha-head p{color:#5f6558;font-size:16px}
+.adm-ficha-back{display:inline-block;margin-top:18px}
+@media(max-width:700px){.adm-toolbar{grid-template-columns:1fr}.adm-ficha-head{align-items:flex-start;flex-direction:column}}
+.adm-login-users button{padding:0;overflow:hidden}
+.adm-login-users img{width:100%;height:300px;object-fit:cover;object-position:center 28%;display:block}
+.adm-login-users strong,.adm-login-users small{margin-left:20px}
+.adm-login-users small{margin-bottom:20px}
+.adm-user>img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:center 25%;border:1px solid #cbd5bd}
+@media(max-width:620px){.adm-login-users img{height:340px}}

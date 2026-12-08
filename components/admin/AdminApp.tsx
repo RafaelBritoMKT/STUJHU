@@ -16,7 +16,7 @@ import {
   services,
 } from './types';
 
-type View = 'dashboard' | 'agenda' | 'clientes' | 'pacotes' | 'pagamentos' | 'lembretes';
+type View = 'dashboard' | 'clientes' | 'pacotes' | 'pagamentos' | 'acompanhamento';
 
 const storageKey = 'stujhu_admin_preview_v1';
 const userKey = 'stujhu_admin_user_preview';
@@ -81,6 +81,8 @@ export default function AdminApp() {
   const [packageForm, setPackageForm] = useState<Partial<ClientPackage>>({ serviceId: 'massagem', totalSessions: 4, usedSessions: 0, startsAt: today() });
   const [paymentForm, setPaymentForm] = useState<Partial<Payment>>({ serviceId: 'massagem', amount: 130, dueDate: today(), status: 'pendente', method: 'Pix' });
   const [paymentFilter, setPaymentFilter] = useState<'todos' | 'pago' | 'pendente' | 'vencido'>('todos');
+  const [selectedDate, setSelectedDate] = useState(today());
+  const [calendarMonth, setCalendarMonth] = useState(today().slice(0, 7));
   const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -211,7 +213,9 @@ export default function AdminApp() {
         ? current.appointments.map((item) => item.id === appointment.id ? appointment : item)
         : [...current.appointments, appointment],
     }));
-    setAppointmentForm({ date: today(), time: '09:00', serviceId: 'massagem', status: 'agendado' });
+    setSelectedDate(appointment.date);
+    setCalendarMonth(appointment.date.slice(0, 7));
+    setAppointmentForm({ date: appointment.date, time: '09:00', serviceId: 'massagem', status: 'agendado' });
     showNotice('Agendamento salvo.');
   }
 
@@ -333,8 +337,8 @@ export default function AdminApp() {
   }
 
   const nav: Array<[View, string]> = [
-    ['dashboard', 'Visão geral'], ['agenda', 'Agenda'], ['clientes', 'Clientes e fichas'],
-    ['pacotes', 'Pacotes'], ['pagamentos', 'Pagamentos'], ['lembretes', `Lembretes${pendingReminders ? ` (${pendingReminders})` : ''}`],
+    ['dashboard', 'Visão geral'], ['clientes', 'Cliente'], ['pacotes', 'Cadastro (Pacotes)'],
+    ['pagamentos', 'Pagamentos'], ['acompanhamento', `Acompanhamento${pendingReminders ? ` (${pendingReminders})` : ''}`],
   ];
   const filteredClients = state.clients.filter((client) => `${client.name} ${client.phone}`.toLowerCase().includes(search.toLowerCase()));
   const upcoming = state.appointments.filter((item) => item.date >= today() && item.status === 'agendado').sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
@@ -343,6 +347,27 @@ export default function AdminApp() {
     if (paymentFilter === 'vencido') return payment.status === 'pendente' && payment.dueDate < today();
     return payment.status === paymentFilter;
   }).sort((a, b) => b.dueDate.localeCompare(a.dueDate));
+  const [calendarYear, calendarMonthNumber] = calendarMonth.split('-').map(Number);
+  const calendarFirstDay = new Date(calendarYear, calendarMonthNumber - 1, 1);
+  const calendarDays = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(calendarYear, calendarMonthNumber - 1, index - calendarFirstDay.getDay() + 1);
+    const value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    return { value, day: date.getDate(), currentMonth: date.getMonth() === calendarMonthNumber - 1 };
+  });
+  const selectedAppointments = state.appointments.filter((item) => item.date === selectedDate).sort((a, b) => a.time.localeCompare(b.time));
+  const selectedReturns = [
+    ...state.clients.filter((client) => client.returnDate === selectedDate).map((client) => ({ id: `client-${client.id}`, clientId: client.id, label: 'Retorno da ficha' })),
+    ...state.sessions.filter((session) => session.nextReturn === selectedDate).map((session) => ({ id: `session-${session.id}`, clientId: session.clientId, label: `Retorno após sessão de ${formatDate(session.date)}` })),
+  ];
+  const moveCalendar = (months: number) => {
+    const date = new Date(calendarYear, calendarMonthNumber - 1 + months, 1);
+    setCalendarMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`);
+  };
+  const selectCalendarDate = (value: string) => {
+    setSelectedDate(value);
+    setCalendarMonth(value.slice(0, 7));
+    setAppointmentForm((current) => ({ ...current, date: value }));
+  };
 
   return (
     <main className="adm-shell">
@@ -373,7 +398,7 @@ export default function AdminApp() {
               <article><span>Recebido no mês</span><strong>{money(dashboard.receivedMonth)}</strong><small>{money(dashboard.receivedTotal)} no total</small></article>
               <article><span>A receber</span><strong>{money(dashboard.pending)}</strong><small>{money(dashboard.overdue)} vencido</small></article>
               <article><span>Clientes</span><strong>{state.clients.length}</strong><small>{state.sessions.length} sessões registradas</small></article>
-              <article><span>Próximos atendimentos</span><strong>{upcoming.length}</strong><small>{pendingReminders} lembrete(s) pendente(s)</small></article>
+              <article><span>Próximos atendimentos</span><strong>{upcoming.length}</strong><small>{pendingReminders} acompanhamento(s) pendente(s)</small></article>
             </div>
             <div className="adm-grid-2">
               <section className="adm-panel">
@@ -383,44 +408,76 @@ export default function AdminApp() {
                 </div>
               </section>
               <section className="adm-panel">
-                <div className="adm-panel-head"><div><p className="adm-eyebrow">Agenda</p><h2>Próximos horários</h2></div><button className="adm-text" onClick={() => setView('agenda')}>Abrir agenda</button></div>
+                <div className="adm-panel-head"><div><p className="adm-eyebrow">Agenda</p><h2>Próximos horários</h2></div><span className="adm-muted">Clique em uma data no calendário abaixo</span></div>
                 {upcoming.slice(0, 6).map((item) => <div className="adm-row" key={item.id}><div><strong>{clientName(item.clientId)}</strong><small>{serviceById(item.serviceId).shortName}</small></div><span>{formatDate(item.date)} · {item.time}</span></div>)}
                 {!upcoming.length && <p className="adm-empty">Nenhum atendimento agendado.</p>}
               </section>
             </div>
             <section className="adm-panel">
+              <div className="adm-panel-head"><div><p className="adm-eyebrow">Agenda</p><h2>Agendar atendimento</h2></div></div>
+              <div className="adm-agenda-layout">
+                <form className="adm-form" onSubmit={saveAppointment}>
+                  <label>Cliente<select required value={appointmentForm.clientId ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, clientId: event.target.value })}><option value="">Selecione</option>{state.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>
+                  <label>Serviço<select value={appointmentForm.serviceId} onChange={(event) => setAppointmentForm({ ...appointmentForm, serviceId: event.target.value as ServiceId })}>{services.map((service) => <option key={service.id} value={service.id}>{service.shortName} · {service.duration} min{service.price ? ` · ${money(service.price)}` : ''}</option>)}</select></label>
+                  <div className="adm-fields-2"><label>Data<input required type="date" value={appointmentForm.date ?? selectedDate} onChange={(event) => selectCalendarDate(event.target.value)} /></label><label>Horário<input required type="time" value={appointmentForm.time ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, time: event.target.value })} /></label></div>
+                  <label>Observações<textarea value={appointmentForm.notes ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, notes: event.target.value })} /></label>
+                  <button className="adm-primary">Salvar agendamento</button>
+                  {!state.clients.length && <p className="adm-empty">Cadastre um cliente antes de agendar.</p>}
+                </form>
+
+                <div className="adm-calendar" aria-label="Calendário da agenda">
+                  <div className="adm-calendar-head">
+                    <button type="button" onClick={() => moveCalendar(-1)} aria-label="Mês anterior">‹</button>
+                    <strong>{calendarFirstDay.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</strong>
+                    <button type="button" onClick={() => moveCalendar(1)} aria-label="Próximo mês">›</button>
+                  </div>
+                  <div className="adm-calendar-week">{['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => <span key={day}>{day}</span>)}</div>
+                  <div className="adm-calendar-days">
+                    {calendarDays.map((day) => {
+                      const appointmentCount = state.appointments.filter((item) => item.date === day.value && item.status !== 'cancelado').length;
+                      const returnCount = state.clients.filter((client) => client.returnDate === day.value).length + state.sessions.filter((session) => session.nextReturn === day.value).length;
+                      return (
+                        <button
+                          type="button"
+                          key={day.value}
+                          className={`${day.currentMonth ? '' : 'outside'} ${day.value === selectedDate ? 'selected' : ''} ${day.value === today() ? 'today' : ''}`}
+                          onClick={() => selectCalendarDate(day.value)}
+                          aria-label={`${formatDate(day.value)}: ${appointmentCount} agendamento(s), ${returnCount} retorno(s)`}
+                        >
+                          <span>{day.day}</span>
+                          {(appointmentCount > 0 || returnCount > 0) && <small>{appointmentCount ? `${appointmentCount} agenda` : ''}{appointmentCount && returnCount ? ' · ' : ''}{returnCount ? `${returnCount} retorno` : ''}</small>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button type="button" className="adm-secondary adm-calendar-today" onClick={() => selectCalendarDate(today())}>Hoje</button>
+                </div>
+              </div>
+
+              <div className="adm-day-list">
+                <h3>{formatDate(selectedDate)}</h3>
+                <p className="adm-eyebrow">Agendamentos do dia</p>
+                {selectedAppointments.map((item) => (
+                  <div className="adm-row adm-row-actions" key={item.id}>
+                    <div><strong>{item.time} · {clientName(item.clientId)}</strong><small>{serviceById(item.serviceId).shortName} · {serviceById(item.serviceId).duration} min · {item.status}</small>{item.notes && <small>{item.notes}</small>}</div>
+                    <div className="adm-actions">
+                      {item.status === 'agendado' && <button onClick={() => completeAppointment(item)}>Concluir</button>}
+                      {item.status === 'agendado' && <button onClick={() => setState((current) => ({ ...current, appointments: current.appointments.map((entry) => entry.id === item.id ? { ...entry, status: 'cancelado' } : entry) }))}>Cancelar</button>}
+                      <button onClick={() => setState((current) => ({ ...current, appointments: current.appointments.filter((entry) => entry.id !== item.id) }))}>Excluir</button>
+                    </div>
+                  </div>
+                ))}
+                {!selectedAppointments.length && <p className="adm-empty">Nenhum agendamento neste dia.</p>}
+                <p className="adm-eyebrow adm-section-label">Retornos do dia</p>
+                {selectedReturns.map((item) => <div className="adm-row" key={item.id}><div><strong>{clientName(item.clientId)}</strong><small>{item.label}</small></div><button className="adm-secondary" onClick={() => { setSelectedClientId(item.clientId); setView('clientes'); }}>Abrir ficha</button></div>)}
+                {!selectedReturns.length && <p className="adm-empty">Nenhum retorno neste dia.</p>}
+              </div>
+            </section>
+            <section className="adm-panel">
               <div className="adm-panel-head"><div><p className="adm-eyebrow">Serviços da Barbara</p><h2>Procedimentos estéticos</h2></div></div>
               <div className="adm-services">{services.map((service) => <article key={service.id}><strong>{service.name}</strong><span>{service.duration} min</span><b>{service.price ? money(service.price) : 'Valor a definir'}</b></article>)}</div>
             </section>
           </>
-        )}
-
-        {view === 'agenda' && (
-          <div className="adm-grid-side">
-            <form className="adm-panel adm-form" onSubmit={saveAppointment}>
-              <p className="adm-eyebrow">Novo horário</p><h2>Agendar atendimento</h2>
-              <label>Cliente<select required value={appointmentForm.clientId ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, clientId: event.target.value })}><option value="">Selecione</option>{state.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>
-              <label>Serviço<select value={appointmentForm.serviceId} onChange={(event) => setAppointmentForm({ ...appointmentForm, serviceId: event.target.value as ServiceId })}>{services.map((service) => <option key={service.id} value={service.id}>{service.shortName} · {service.duration} min{service.price ? ` · ${money(service.price)}` : ''}</option>)}</select></label>
-              <div className="adm-fields-2"><label>Data<input required type="date" value={appointmentForm.date ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, date: event.target.value })} /></label><label>Horário<input required type="time" value={appointmentForm.time ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, time: event.target.value })} /></label></div>
-              <label>Observações<textarea value={appointmentForm.notes ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, notes: event.target.value })} /></label>
-              <button className="adm-primary">Salvar agendamento</button>
-              {!state.clients.length && <p className="adm-empty">Cadastre um cliente antes de agendar.</p>}
-            </form>
-            <section className="adm-panel">
-              <p className="adm-eyebrow">Compromissos</p><h2>Agenda</h2>
-              {state.appointments.slice().sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`)).map((item) => (
-                <div className="adm-row adm-row-actions" key={item.id}>
-                  <div><strong>{clientName(item.clientId)}</strong><small>{serviceById(item.serviceId).shortName} · {serviceById(item.serviceId).duration} min</small><small>{formatDate(item.date)} às {item.time} · {item.status}</small></div>
-                  <div className="adm-actions">
-                    {item.status === 'agendado' && <button onClick={() => completeAppointment(item)}>Concluir</button>}
-                    {item.status === 'agendado' && <button onClick={() => setState((current) => ({ ...current, appointments: current.appointments.map((entry) => entry.id === item.id ? { ...entry, status: 'cancelado' } : entry) }))}>Cancelar</button>}
-                    <button onClick={() => setState((current) => ({ ...current, appointments: current.appointments.filter((entry) => entry.id !== item.id) }))}>Excluir</button>
-                  </div>
-                </div>
-              ))}
-              {!state.appointments.length && <p className="adm-empty">Agenda vazia.</p>}
-            </section>
-          </div>
         )}
 
         {view === 'clientes' && (
@@ -569,9 +626,9 @@ export default function AdminApp() {
           </>
         )}
 
-        {view === 'lembretes' && (
+        {view === 'acompanhamento' && (
           <section className="adm-panel">
-            <p className="adm-eyebrow">Relacionamento · 7 dias</p><h2>Lembretes de acompanhamento</h2>
+            <p className="adm-eyebrow">Relacionamento · 7 dias</p><h2>Acompanhamento</h2>
             <p className="adm-muted">Após enviar a mensagem, confirme o contato para iniciar um novo ciclo de sete dias.</p>
             {reminders.map(({ client, due }) => {
               const pending = client.contactConsent && due <= today();

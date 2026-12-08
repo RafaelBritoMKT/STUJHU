@@ -21,6 +21,17 @@ type View = 'dashboard' | 'clientes' | 'pacotes' | 'pagamentos' | 'acompanhament
 
 const storageKey = 'stujhu_admin_preview_v1';
 const userKey = 'stujhu_admin_user_preview';
+const accountsKey = 'stujhu_admin_accounts_preview_v1';
+type AccessAccount = { id: string; name: string; role: string; photo: string; passwordHash: string; access: 'estetica' | 'barbearia'; original?: boolean };
+const defaultAccounts = (): AccessAccount[] => [
+  { id: 'barbara', name: 'Barbara Liecheski', role: 'Esteticista', photo: barbaraPhoto, passwordHash: '', access: 'estetica', original: true },
+  { id: 'jhulliano', name: 'Jhulliano', role: 'Barbeiro', photo: jhullianoPhoto, passwordHash: '', access: 'barbearia', original: true },
+];
+async function passwordHash(accountId: string, password: string) {
+  const data = new TextEncoder().encode(`${accountId}:${password}`);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
 const today = () => {
@@ -172,11 +183,22 @@ function newClient(user: UserName): Client {
 
 export default function AdminApp() {
   const loaded = useSyncExternalStore(() => () => undefined, () => true, () => false);
-  const [user, setUser] = useState<UserName | null>(() => {
+  const [accounts, setAccounts] = useState<AccessAccount[]>(() => {
+    if (typeof window === 'undefined') return defaultAccounts();
+    try {
+      const saved = JSON.parse(localStorage.getItem(accountsKey) || '[]') as AccessAccount[];
+      return saved.length ? saved : defaultAccounts();
+    } catch { return defaultAccounts(); }
+  });
+  const [currentAccountId, setCurrentAccountId] = useState<string | null>(() => {
     if (typeof window === 'undefined') return null;
     const savedUser = sessionStorage.getItem(userKey);
-    return savedUser === 'Barbara Liecheski' || savedUser === 'Jhulliano' ? savedUser : null;
+    if (savedUser === 'Barbara Liecheski') return 'barbara';
+    if (savedUser === 'Jhulliano') return 'jhulliano';
+    return savedUser;
   });
+  const currentAccount = accounts.find((account) => account.id === currentAccountId) ?? null;
+  const user = currentAccount?.name ?? null;
   const [state, setState] = useState<AdminState>(() => {
     if (typeof window === 'undefined') return emptyState;
     try {
@@ -208,10 +230,19 @@ export default function AdminApp() {
   const [selectedDate, setSelectedDate] = useState(today());
   const [calendarMonth, setCalendarMonth] = useState(today().slice(0, 7));
   const importRef = useRef<HTMLInputElement>(null);
+  const [accessNotice, setAccessNotice] = useState('');
+  const [loginAccountId, setLoginAccountId] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [settingsAccountId, setSettingsAccountId] = useState('');
+  const [settingsForm, setSettingsForm] = useState({ name: '', photo: '', currentPassword: '', newPassword: '' });
+  const [newAccountForm, setNewAccountForm] = useState({ name: '', role: 'Barbeiro', photo: '', password: '' });
 
   useEffect(() => {
     if (loaded) localStorage.setItem(storageKey, JSON.stringify(state));
   }, [loaded, state]);
+  useEffect(() => {
+    if (loaded) localStorage.setItem(accountsKey, JSON.stringify(accounts));
+  }, [loaded, accounts]);
 
   const allServices = [...services, ...(state.procedures ?? [])];
   const findService = (id: ServiceId) => allServices.find((service) => service.id === id) ?? services[0];
@@ -269,14 +300,66 @@ export default function AdminApp() {
 
   const pendingReminders = reminders.filter((item) => item.client.contactConsent && item.due <= today()).length;
 
-  function enter(nextUser: UserName) {
-    setUser(nextUser);
-    sessionStorage.setItem(userKey, nextUser);
+  async function enter(account: AccessAccount, password = '') {
+    if (account.passwordHash && await passwordHash(account.id, password) !== account.passwordHash) {
+      setAccessNotice('Senha incorreta.');
+      return;
+    }
+    setCurrentAccountId(account.id);
+    sessionStorage.setItem(userKey, account.id);
+    setLoginAccountId('');
+    setLoginPassword('');
+    setAccessNotice('');
+    setView('dashboard');
   }
 
   function logout() {
-    setUser(null);
+    setCurrentAccountId(null);
     sessionStorage.removeItem(userKey);
+    setSettingsAccountId('');
+  }
+
+  function openSettings(account: AccessAccount) {
+    setSettingsAccountId(account.id);
+    setSettingsForm({ name: account.name, photo: account.photo, currentPassword: '', newPassword: '' });
+    setAccessNotice('');
+  }
+
+  async function saveSettings(event: FormEvent) {
+    event.preventDefault();
+    const account = accounts.find((item) => item.id === settingsAccountId);
+    if (!account) return;
+    if (!settingsForm.name.trim()) return setAccessNotice('Informe o nome.');
+    if (account.passwordHash && await passwordHash(account.id, settingsForm.currentPassword) !== account.passwordHash) return setAccessNotice('Informe a senha atual correta.');
+    if (settingsForm.newPassword && settingsForm.newPassword.length < 4) return setAccessNotice('A senha precisa ter pelo menos 4 caracteres.');
+    const nextHash = settingsForm.newPassword ? await passwordHash(account.id, settingsForm.newPassword) : account.passwordHash;
+    setAccounts((current) => current.map((item) => item.id === account.id ? { ...item, name: settingsForm.name.trim(), photo: settingsForm.photo || item.photo, passwordHash: nextHash } : item));
+    setSettingsAccountId('');
+    setAccessNotice(settingsForm.newPassword ? 'Senha salva.' : 'Acesso atualizado.');
+    showNotice(settingsForm.newPassword ? 'Senha salva.' : 'Acesso atualizado.');
+  }
+
+  async function createAccount(event: FormEvent) {
+    event.preventDefault();
+    if (!newAccountForm.name.trim()) return setAccessNotice('Informe o nome do profissional.');
+    if (newAccountForm.password && newAccountForm.password.length < 4) return setAccessNotice('A senha precisa ter pelo menos 4 caracteres.');
+    const id = uid();
+    const account: AccessAccount = {
+      id, name: newAccountForm.name.trim(), role: newAccountForm.role.trim() || 'Barbeiro', photo: newAccountForm.photo,
+      passwordHash: newAccountForm.password ? await passwordHash(id, newAccountForm.password) : '', access: 'barbearia',
+    };
+    setAccounts((current) => [...current, account]);
+    setNewAccountForm({ name: '', role: 'Barbeiro', photo: '', password: '' });
+    setAccessNotice(`Acesso criado para ${account.name}.`);
+    showNotice(`Acesso criado para ${account.name}.`);
+  }
+
+  function removeAccount(account: AccessAccount) {
+    if (account.original) return;
+    if (!window.confirm(`Remover o acesso de ${account.name}?`)) return;
+    setAccounts((current) => current.filter((item) => item.id !== account.id));
+    if (settingsAccountId === account.id) setSettingsAccountId('');
+    showNotice(`Acesso de ${account.name} removido.`);
   }
 
   function showNotice(message: string) {
@@ -549,28 +632,60 @@ export default function AdminApp() {
     printWindow.document.close();
   }
 
-  if (!loaded) return <div className="adm-loading">Carregando Admin StuJhu...</div>;
+  const settingsAccount = accounts.find((account) => account.id === settingsAccountId);
+  const settingsPanel = settingsAccount ? (
+    <form className="adm-panel adm-form adm-settings-panel" onSubmit={saveSettings}>
+      <div className="adm-panel-head"><div><p className="adm-eyebrow">Configurações do acesso</p><h2>{settingsAccount.name}</h2></div><button type="button" className="adm-secondary" onClick={() => setSettingsAccountId('')}>Fechar</button></div>
+      {settingsForm.photo && <img className="adm-settings-photo" src={settingsForm.photo} alt={settingsForm.name} />}
+      <label>Alterar foto<input type="file" accept="image/*" onChange={(event) => readPhoto(event, (photo) => setSettingsForm((current) => ({ ...current, photo })))} /></label>
+      <label>Alterar nome<input required value={settingsForm.name} onChange={(event) => setSettingsForm({ ...settingsForm, name: event.target.value })} /></label>
+      {settingsAccount.passwordHash && <label>Senha atual<input required type="password" value={settingsForm.currentPassword} onChange={(event) => setSettingsForm({ ...settingsForm, currentPassword: event.target.value })} /></label>}
+      <label>{settingsAccount.passwordHash ? 'Mudar senha' : 'Criar senha'}<input type="password" placeholder={settingsAccount.passwordHash ? 'Nova senha (opcional)' : 'Defina uma senha'} value={settingsForm.newPassword} onChange={(event) => setSettingsForm({ ...settingsForm, newPassword: event.target.value })} /></label>
+      {accessNotice && <p className="adm-notice">{accessNotice}</p>}
+      <button className="adm-primary">Salvar configurações</button>
+    </form>
+  ) : null;
 
-  if (!user) {
+  if (!loaded) return <div className="adm-loading">Carregando StuJhu...</div>;
+
+  if (!user || !currentAccount) {
     return (
       <main className="adm-login">
         <section className="adm-login-card">
-          <p className="adm-eyebrow">StuJhu · Estética</p>
-          <h1>Admin</h1>
+          <img className="adm-logo" src="/assets/logo-stujhu-preta.svg" alt="StuJhu" />
           <p>Ficha clínica, agenda, pacotes, pagamentos e faturamento em um só lugar.</p>
           <div className="adm-login-users">
-            <button onClick={() => enter('Barbara Liecheski')}><img src={barbaraPhoto} alt="Barbara Liecheski" /><strong>Barbara Liecheski</strong><small>Esteticista</small></button>
-            <button onClick={() => enter('Jhulliano')}><img src={jhullianoPhoto} alt="Jhulliano" /><strong>Jhulliano</strong><small>Barbeiro</small></button>
+            {accounts.map((account) => (
+              <div className="adm-login-account" key={account.id}>
+                <button type="button" className="adm-gear" aria-label={`Configurações de ${account.name}`} title="Configurações" onClick={() => openSettings(account)}>⚙</button>
+                <button type="button" onClick={() => account.passwordHash ? setLoginAccountId(account.id) : enter(account)}>
+                  {account.photo ? <img src={account.photo} alt={account.name} /> : <span className="adm-account-initial">{account.name.slice(0, 1).toUpperCase()}</span>}
+                  <strong>{account.name}</strong><small>{account.role}</small>
+                </button>
+              </div>
+            ))}
           </div>
+          {loginAccountId && (() => {
+            const account = accounts.find((item) => item.id === loginAccountId);
+            return account ? (
+              <form className="adm-form adm-login-password" onSubmit={(event) => { event.preventDefault(); enter(account, loginPassword); }}>
+                <label>Senha de {account.name}<input autoFocus required type="password" value={loginPassword} onChange={(event) => setLoginPassword(event.target.value)} /></label>
+                <button className="adm-primary">Entrar</button>
+              </form>
+            ) : null;
+          })()}
+          {accessNotice && !settingsPanel && <p className="adm-notice">{accessNotice}</p>}
+          {settingsPanel}
           <div className="adm-cloud-note">
-            <strong>Prévia para aprovação.</strong> Os logins individuais e a nuvem serão ativados na conexão do banco. Não cadastre clientes reais nesta prévia.
+            <strong>Prévia para aprovação.</strong> Os acessos e senhas desta prévia ficam neste aparelho. Não cadastre clientes reais nesta prévia.
           </div>
         </section>
       </main>
     );
   }
 
-  const isJhulliano = user === 'Jhulliano';
+  const isJhulliano = currentAccount.access === 'barbearia';
+  const isOriginalJhulliano = currentAccount.id === 'jhulliano';
   const nav: Array<[View, string]> = isJhulliano
     ? [['dashboard', 'Calendário']]
     : [
@@ -732,9 +847,9 @@ export default function AdminApp() {
   return (
     <main className="adm-shell">
       <aside className="adm-sidebar">
-        <div className="adm-brand"><strong>StuJhu</strong><span>Estética · Admin</span></div>
+        <div className="adm-brand"><img className="adm-logo adm-logo-sidebar" src="/assets/logo-stujhu-preta.svg" alt="StuJhu" /></div>
         <nav>{nav.map(([id, label]) => <button key={id} className={view === id ? 'active' : ''} onClick={() => setView(id)}>{label}</button>)}</nav>
-        <div className="adm-user"><img src={user === 'Barbara Liecheski' ? barbaraPhoto : jhullianoPhoto} alt={user} /><div><strong>{user}</strong><small>{user === 'Barbara Liecheski' ? 'Esteticista' : 'Barbeiro'}</small></div></div>
+        <div className="adm-user">{currentAccount.photo ? <img src={currentAccount.photo} alt={user} /> : <span className="adm-account-initial adm-account-initial-small">{user.slice(0, 1).toUpperCase()}</span>}<div><strong>{user}</strong><small>{currentAccount.role}</small></div><button type="button" className="adm-gear adm-gear-inline" aria-label="Configurações do acesso" title="Configurações" onClick={() => openSettings(currentAccount)}>⚙</button></div>
         <button className="adm-ghost" onClick={logout}>Sair</button>
         <Link className="adm-site-link" href="/">Voltar ao site</Link>
       </aside>
@@ -753,12 +868,41 @@ export default function AdminApp() {
         </header>
         <div className="adm-preview-banner">Prévia funcional neste aparelho. Login real e sincronização em nuvem entram na ativação do banco.</div>
         {notice && <div className="adm-notice" role="status">{notice}</div>}
+        {settingsPanel}
 
         {view === 'dashboard' && isJhulliano && (
           <section className="adm-panel">
             <div className="adm-panel-head"><div><p className="adm-eyebrow">StuJhu · Estética</p><h2>Calendário</h2><p className="adm-muted">Clique em uma data para ver horários marcados, retornos e sessões.</p></div></div>
             {calendarPanel}
             {renderDayList(true)}
+          </section>
+        )}
+
+        {view === 'dashboard' && isOriginalJhulliano && (
+          <section className="adm-panel">
+            <div className="adm-panel-head"><div><p className="adm-eyebrow">Profissionais da barbearia</p><h2>Acessos</h2><p className="adm-muted">Crie acessos para outros profissionais e remova contas quando necessário.</p></div></div>
+            <form className="adm-form" onSubmit={createAccount}>
+              <div className="adm-fields-2">
+                <label>Nome do profissional<input required value={newAccountForm.name} onChange={(event) => setNewAccountForm({ ...newAccountForm, name: event.target.value })} /></label>
+                <label>Função<input value={newAccountForm.role} onChange={(event) => setNewAccountForm({ ...newAccountForm, role: event.target.value })} /></label>
+              </div>
+              <div className="adm-fields-2">
+                <label>Foto<input type="file" accept="image/*" onChange={(event) => readPhoto(event, (photo) => setNewAccountForm((current) => ({ ...current, photo })))} /></label>
+                <label>Criar senha (opcional)<input type="password" value={newAccountForm.password} onChange={(event) => setNewAccountForm({ ...newAccountForm, password: event.target.value })} /></label>
+              </div>
+              {newAccountForm.photo && <img className="adm-settings-photo" src={newAccountForm.photo} alt="Foto do novo profissional" />}
+              <button className="adm-primary">Criar acesso</button>
+            </form>
+            <p className="adm-eyebrow adm-section-label">Contas</p>
+            {accounts.map((account) => (
+              <div className="adm-row adm-row-actions" key={account.id}>
+                <div className="adm-account-row">{account.photo ? <img src={account.photo} alt={account.name} /> : <span className="adm-account-initial adm-account-initial-small">{account.name.slice(0, 1).toUpperCase()}</span>}<div><strong>{account.name}</strong><small>{account.role}{account.passwordHash ? ' · senha criada' : ' · sem senha'}</small></div></div>
+                <div className="adm-actions">
+                  <button type="button" className="adm-gear adm-gear-inline" aria-label={`Configurações de ${account.name}`} title="Configurações" onClick={() => openSettings(account)}>⚙</button>
+                  {!account.original && <button type="button" onClick={() => removeAccount(account)}>Remover conta</button>}
+                </div>
+              </div>
+            ))}
           </section>
         )}
 

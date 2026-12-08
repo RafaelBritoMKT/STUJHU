@@ -3,7 +3,7 @@ import AdminApp from '@/components/admin/AdminApp';
 import './admin.css';
 
 export const metadata: Metadata = {
-  title: 'Admin | StuJhu Estética',
+  title: 'StuJhu',
   description: 'Área interna de gestão da estética StuJhu.',
   robots: { index: false, follow: false },
 };

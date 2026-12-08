@@ -42,8 +42,8 @@ export default function FichaPage() {
       <main className="adm-ficha-page">
         <section className="adm-panel">
           <h1>Ficha não encontrada</h1>
-          <p className="adm-muted">Volte ao Admin e abra a ficha novamente.</p>
-          <Link className="adm-primary adm-ficha-back" href="/admin">Voltar ao Admin</Link>
+          <p className="adm-muted">Volte e abra a ficha novamente.</p>
+          <Link className="adm-primary adm-ficha-back" href="/admin">Voltar</Link>
         </section>
       </main>
     );
@@ -64,7 +64,7 @@ export default function FichaPage() {
         </div>
         <div className="adm-actions">
           <button className="adm-secondary" onClick={() => window.print()}>Imprimir / PDF</button>
-          <Link className="adm-primary" href="/admin">Voltar ao Admin</Link>
+          <Link className="adm-primary" href="/admin">Voltar</Link>
         </div>
       </header>
 

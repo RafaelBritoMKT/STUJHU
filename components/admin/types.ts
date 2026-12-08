@@ -1,5 +1,5 @@
 export type ServiceId = string;
-export type UserName = 'Barbara Liecheski' | 'Jhulliano';
+export type UserName = string;
 export type AppointmentStatus = 'agendado' | 'concluido' | 'cancelado';
 export type PaymentStatus = 'pago' | 'pendente';
 

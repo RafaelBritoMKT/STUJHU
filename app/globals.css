@@ -1089,11 +1089,62 @@ section, [id] {
   padding-top: calc(var(--header-height) + clamp(48px, 8vh, 88px));
 }
 .podcorte-page-inner {
-  width: min(100%, 960px);
+  width: min(100%, 1500px);
   margin-inline: auto;
 }
 @media (min-width: 769px) {
-  .podcorte-page .podcorte-back-link {
+  .podcorte-page 
+.podcorte-page .podcorte-offer {
+  width: 100%;
+}
+.podcorte-page-photo {
+  margin-top: clamp(56px, 9vh, 96px);
+}
+.podcorte-page-photo .photo {
+  aspect-ratio: 16 / 8;
+}
+.podcorte-page-photo img,
+.podcorte-gallery img {
+  filter: saturate(.82) contrast(1.05) brightness(.92);
+}
+.podcorte-page-photo figcaption,
+.podcorte-gallery figcaption {
+  padding-top: 16px;
+  color: #a2a691;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.podcorte-gallery {
+  display: grid;
+  grid-template-columns: 1.25fr .85fr .85fr;
+  gap: clamp(20px, 3vw, 44px);
+  align-items: start;
+  margin-top: clamp(28px, 5vh, 52px);
+}
+.podcorte-gallery figure:nth-child(2) {
+  margin-top: clamp(36px, 7vh, 84px);
+}
+.podcorte-gallery .photo {
+  aspect-ratio: 4 / 5;
+}
+.podcorte-gallery figure:first-child .photo {
+  aspect-ratio: 4 / 3;
+}
+@media (max-width: 768px) {
+  .podcorte-page-photo .photo {
+    aspect-ratio: 4 / 3;
+  }
+  .podcorte-gallery {
+    grid-template-columns: 1fr;
+  }
+  .podcorte-gallery figure:nth-child(2) {
+    margin-top: 0;
+  }
+}
+
+.podcorte-back-link {
     font-size: 13px;
   }
   .podcorte-page .podcorte-offer .eyebrow {
@@ -1101,7 +1152,8 @@ section, [id] {
   }
   .podcorte-page .podcorte-offer h1,
   .podcorte-page .podcorte-offer h2 {
-    font-size: clamp(50px, 6vw, 80px);
+    font-size: clamp(64px, 7.6vw, 112px);
+    max-width: 920px;
   }
   .podcorte-page .podcorte-offer-copy,
   .podcorte-page .podcorte-network-copy {
@@ -1117,7 +1169,8 @@ section, [id] {
     font-size: 15px;
   }
   .podcorte-page .podcorte-cta-title {
-    font-size: clamp(40px, 4.8vw, 62px);
+    font-size: clamp(44px, 5.4vw, 72px);
+    max-width: 760px;
   }
   .podcorte-page .podcorte-cta-copy {
     font-size: 15px;

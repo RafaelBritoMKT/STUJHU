@@ -16,7 +16,7 @@ export default function Motion() {
             const target = document.querySelector<HTMLElement>(window.location.hash);
             if (!target) return;
             const headerHeight = window.innerWidth <= 1023 ? 68 : 76;
-            const extra = window.innerWidth > 1023 && window.location.hash === '#servicos' ? 110 : 0;
+            const extra = window.innerWidth > 1023 && window.location.hash === '#servicos' ? 80 : 0;
             const top = target.getBoundingClientRect().top + window.scrollY - headerHeight + extra;
             if (lenis.current) lenis.current.scrollTo(top, { immediate: true });
             else window.scrollTo({ top, behavior: 'instant' });

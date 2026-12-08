@@ -3,7 +3,7 @@ type LenisLike = {
 };
 
 const sectionExtraOffset: Record<string, number> = {
-    servicos: 110,
+    servicos: 80,
 };
 
 export function scrollToSection(event: React.MouseEvent<HTMLAnchorElement>, href: string, pathname: string | null) {

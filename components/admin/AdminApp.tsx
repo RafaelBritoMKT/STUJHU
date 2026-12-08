@@ -234,6 +234,7 @@ export default function AdminApp() {
   const [loginAccountId, setLoginAccountId] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [settingsAccountId, setSettingsAccountId] = useState('');
+  const [gearMenuAccountId, setGearMenuAccountId] = useState('');
   const [settingsForm, setSettingsForm] = useState({ name: '', photo: '', currentPassword: '', newPassword: '' });
   const [newAccountForm, setNewAccountForm] = useState({ name: '', role: 'Barbeiro', photo: '', password: '' });
 
@@ -355,12 +356,28 @@ export default function AdminApp() {
   }
 
   function removeAccount(account: AccessAccount) {
-    if (account.original) return;
     if (!window.confirm(`Remover o acesso de ${account.name}?`)) return;
     setAccounts((current) => current.filter((item) => item.id !== account.id));
     if (settingsAccountId === account.id) setSettingsAccountId('');
+    setGearMenuAccountId('');
+    if (currentAccountId === account.id) {
+      setCurrentAccountId(null);
+      sessionStorage.removeItem(userKey);
+    }
     showNotice(`Acesso de ${account.name} removido.`);
   }
+
+  const gearMenu = (account: AccessAccount) => (
+    <span className="adm-gear-wrap">
+      <button type="button" className="adm-gear adm-gear-inline" aria-label={`Opções de ${account.name}`} title="Opções" onClick={() => setGearMenuAccountId((current) => current === account.id ? '' : account.id)}>⚙</button>
+      {gearMenuAccountId === account.id && (
+        <span className="adm-gear-menu">
+          <button type="button" onClick={() => { setGearMenuAccountId(''); openSettings(account); }}>Editar</button>
+          <button type="button" onClick={() => removeAccount(account)}>Remover</button>
+        </span>
+      )}
+    </span>
+  );
 
   function showNotice(message: string) {
     setNotice(message);
@@ -870,7 +887,7 @@ export default function AdminApp() {
       <aside className="adm-sidebar">
         <div className="adm-brand"><img className="adm-logo adm-logo-sidebar" src="/assets/logo-stujhu-preta.svg" alt="StuJhu" /></div>
         <nav>{nav.map(([id, label]) => <button key={id} className={view === id ? 'active' : ''} onClick={() => setView(id)}>{label}</button>)}</nav>
-        <div className="adm-user">{currentAccount.photo ? <img src={currentAccount.photo} alt={user} /> : <span className="adm-account-initial adm-account-initial-small">{user.slice(0, 1).toUpperCase()}</span>}<div><strong>{user}</strong><small>{currentAccount.role}</small></div><button type="button" className="adm-gear adm-gear-inline" aria-label="Configurações do acesso" title="Configurações" onClick={() => openSettings(currentAccount)}>⚙</button></div>
+        <div className="adm-user">{currentAccount.photo ? <img src={currentAccount.photo} alt={user} /> : <span className="adm-account-initial adm-account-initial-small">{user.slice(0, 1).toUpperCase()}</span>}<div><strong>{user}</strong><small>{currentAccount.role}</small></div>{gearMenu(currentAccount)}</div>
         <button className="adm-ghost" onClick={logout}>Sair</button>
         <Link className="adm-site-link" href="/">Voltar ao site</Link>
       </aside>
@@ -895,11 +912,15 @@ export default function AdminApp() {
           <section className="adm-panel">
             <div className="adm-panel-head"><div><p className="adm-eyebrow">StuJhu · Estética</p><h2>Calendário</h2><p className="adm-muted">Clique em uma data para ver horários marcados, retornos e sessões.</p></div></div>
             {calendarPanel}
-            {renderDayList(true)}
           </section>
         )}
 
-        {view === 'agendamento' && isOriginalJhulliano && appointmentPanel}
+        {view === 'agendamento' && isOriginalJhulliano && (
+          <section className="adm-panel">
+            <div className="adm-panel-head"><div><p className="adm-eyebrow">StuJhu · Barbearia</p><h2>Agendamento</h2></div></div>
+            {renderDayList(false)}
+          </section>
+        )}
 
         {view === 'acessos' && isOriginalJhulliano && (
           <section className="adm-panel">
@@ -921,8 +942,7 @@ export default function AdminApp() {
               <div className="adm-row adm-row-actions" key={account.id}>
                 <div className="adm-account-row">{account.photo ? <img src={account.photo} alt={account.name} /> : <span className="adm-account-initial adm-account-initial-small">{account.name.slice(0, 1).toUpperCase()}</span>}<div><strong>{account.name}</strong><small>{account.role}{account.passwordHash ? ' · senha criada' : ' · sem senha'}</small></div></div>
                 <div className="adm-actions">
-                  <button type="button" className="adm-gear adm-gear-inline" aria-label={`Configurações de ${account.name}`} title="Configurações" onClick={() => openSettings(account)}>⚙</button>
-                  {!account.original && <button type="button" onClick={() => removeAccount(account)}>Remover conta</button>}
+                  {gearMenu(account)}
                 </div>
               </div>
             ))}

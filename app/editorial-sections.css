@@ -339,3 +339,23 @@
     font-size: clamp(94px, 5.8vw, 112px);
   }
 }
+
+@media (min-width: 1920px) {
+  .stories {
+    grid-template-columns: 1.25fr .85fr 480px .55fr;
+    gap: 64px;
+    padding: 56px 100px;
+  }
+  .stories h2 {
+    font-size: 88px;
+  }
+  .stories .story-statement {
+    font-size: 36px;
+  }
+  .stories .story-image-block {
+    max-width: 480px;
+  }
+  .stories .rating-value {
+    font-size: 124px;
+  }
+}

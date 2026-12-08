@@ -2634,3 +2634,9 @@ main {
     gap: clamp(96px, 8vw, 160px);
   }
 }
+
+@media (min-width: 1100px) {
+  .professional-photo {
+    width: clamp(340px, 30vw, 520px);
+  }
+}

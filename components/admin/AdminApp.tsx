@@ -199,6 +199,7 @@ export default function AdminApp() {
   const [paymentSort, setPaymentSort] = useState('data-proxima');
   const [followSearch, setFollowSearch] = useState('');
   const [followSort, setFollowSort] = useState('data-proxima');
+  const [sessionSort, setSessionSort] = useState('data-proxima');
   const [procedureForm, setProcedureForm] = useState<Partial<Service>>({ duration: 60, price: 0 });
   const [showNewSession, setShowNewSession] = useState(false);
   const [newSessionForm, setNewSessionForm] = useState({ clientId: '', newName: '', newPhone: '', serviceId: 'massagem' as ServiceId, date: today(), notes: '', nextReturn: '', nextReturnTime: '09:00', packageMode: 'none', packageId: '', totalSessions: 4, packagePrice: 520 });
@@ -576,7 +577,7 @@ export default function AdminApp() {
       ['dashboard', 'Visão geral'], ['clientes', 'Sessões'], ['pacotes', 'Cadastros'],
       ['pagamentos', 'Pagamentos'], ['acompanhamento', `Acompanhamento${pendingReminders ? ` (${pendingReminders})` : ''}`],
     ];
-  const filteredClients = state.clients.filter((client) => `${client.name} ${client.phone}`.toLowerCase().includes(search.toLowerCase()));
+  const filteredClients = state.clients.filter((client) => `${client.name} ${client.phone}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => compareByDateMode(sessionSort, a.id, b.id));
   const upcoming = state.appointments.filter((item) => item.date >= today() && item.status === 'agendado').sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
   const filteredPayments = state.payments.filter((payment) => {
     const matchesSearch = `${clientName(payment.clientId)} ${payment.description}`.toLowerCase().includes(paymentSearch.toLowerCase());
@@ -591,8 +592,11 @@ export default function AdminApp() {
     if (paymentSort === 'az') return clientName(a.clientId).localeCompare(clientName(b.clientId), 'pt-BR');
     if (paymentSort === 'za') return clientName(b.clientId).localeCompare(clientName(a.clientId), 'pt-BR');
     if (paymentSort === 'data-antiga') return paymentDate(a).localeCompare(paymentDate(b));
-    const distance = Math.abs(daysBetween(today(), paymentDate(a))) - Math.abs(daysBetween(today(), paymentDate(b)));
-    return distance || paymentDate(b).localeCompare(paymentDate(a));
+    const aFuture = paymentDate(a) >= today();
+    const bFuture = paymentDate(b) >= today();
+    if (aFuture && bFuture) return paymentDate(a).localeCompare(paymentDate(b));
+    if (!aFuture && !bFuture) return paymentDate(b).localeCompare(paymentDate(a));
+    return aFuture ? -1 : 1;
   });
   const followPackages = state.packages.filter((pack) => clientName(pack.clientId).toLowerCase().includes(followSearch.toLowerCase())).sort((a, b) => {
     if (followSort === 'sessoes-desc') return b.totalSessions - a.totalSessions;
@@ -808,7 +812,7 @@ export default function AdminApp() {
             {(!clientForm || !state.clients.some((client) => client.id === clientForm.id)) && (
               <section className="adm-panel">
                 <div className="adm-panel-head"><div><p className="adm-eyebrow">Clientes e fichas</p><h2>Sessões · {state.clients.length} cliente(s)</h2></div><button className="adm-primary" onClick={() => setShowNewSession((current) => !current)}>+ Nova Sessão</button></div>
-                <input className="adm-search" placeholder="Buscar por nome ou telefone" value={search} onChange={(event) => setSearch(event.target.value)} />
+                <div className="adm-toolbar"><input className="adm-search" placeholder="Buscar por nome ou telefone" value={search} onChange={(event) => setSearch(event.target.value)} /><button type="button" className="adm-secondary" onClick={() => setSessionSort((current) => current === 'data-proxima' ? 'data-antiga' : 'data-proxima')}>Por data: {sessionSort === 'data-antiga' ? 'mais antiga' : 'mais próxima'}</button></div>
                 {showNewSession && (
                   <form className="adm-form adm-session-form" onSubmit={saveNewSession}>
                     <h3>Nova Sessão</h3>
@@ -828,7 +832,7 @@ export default function AdminApp() {
                 )}
                 {filteredClients.map((client) => (
                   <div className="adm-row adm-row-actions" key={client.id}>
-                    <div><strong>{client.name}</strong><small>{findService(client.serviceId).shortName} · {client.phone}</small><small>Retorno: {formatDate(client.returnDate)}</small></div>
+                    <div><strong>{client.name}</strong><small>{findService(client.serviceId).shortName} · {client.phone}</small><small>{referenceDate(client.id) ? `${referenceDate(client.id) >= today() ? 'Próximo agendamento/retorno' : 'Agendamento/retorno vencido'}: ${formatDate(referenceDate(client.id))}` : 'Sem agendamento ou retorno'}</small></div>
                     <div className="adm-actions">
                       <a href={`/admin/ficha?id=${client.id}`} target="_blank" rel="noreferrer">Abrir ficha</a>
                       <button onClick={() => setClientForm(client)}>Editar</button>

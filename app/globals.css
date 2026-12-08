@@ -1092,6 +1092,41 @@ section, [id] {
   width: min(100%, 960px);
   margin-inline: auto;
 }
+@media (min-width: 769px) {
+  .podcorte-page .podcorte-back-link {
+    font-size: 13px;
+  }
+  .podcorte-page .podcorte-offer .eyebrow {
+    font-size: 12px;
+  }
+  .podcorte-page .podcorte-offer h1,
+  .podcorte-page .podcorte-offer h2 {
+    font-size: clamp(50px, 6vw, 80px);
+  }
+  .podcorte-page .podcorte-offer-copy,
+  .podcorte-page .podcorte-network-copy {
+    font-size: 16px;
+  }
+  .podcorte-page .podcorte-deliveries span {
+    font-size: 13px;
+  }
+  .podcorte-page .podcorte-deliveries h2 {
+    font-size: 17px;
+  }
+  .podcorte-page .podcorte-deliveries p {
+    font-size: 15px;
+  }
+  .podcorte-page .podcorte-cta-title {
+    font-size: clamp(40px, 4.8vw, 62px);
+  }
+  .podcorte-page .podcorte-cta-copy {
+    font-size: 15px;
+  }
+  .podcorte-page .podcorte-cta-button {
+    font-size: 13px;
+  }
+}
+
 .podcorte-page .podcorte-offer {
   margin-top: clamp(40px, 7vh, 72px);
 }

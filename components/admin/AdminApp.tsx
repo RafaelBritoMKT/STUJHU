@@ -196,13 +196,14 @@ export default function AdminApp() {
   const [paymentForm, setPaymentForm] = useState<Partial<Payment>>({ serviceId: 'massagem', amount: 130, dueDate: today(), status: 'pendente', method: 'Pix' });
   const [paymentFilter, setPaymentFilter] = useState<'todos' | 'pago' | 'pendente' | 'vencido'>('todos');
   const [paymentSearch, setPaymentSearch] = useState('');
-  const [paymentSort, setPaymentSort] = useState('data-desc');
+  const [paymentSort, setPaymentSort] = useState('data-proxima');
   const [followSearch, setFollowSearch] = useState('');
   const [followSort, setFollowSort] = useState('data-proxima');
   const [procedureForm, setProcedureForm] = useState<Partial<Service>>({ duration: 60, price: 0 });
   const [showNewSession, setShowNewSession] = useState(false);
   const [newSessionForm, setNewSessionForm] = useState({ clientId: '', newName: '', newPhone: '', serviceId: 'massagem' as ServiceId, date: today(), notes: '', nextReturn: '', nextReturnTime: '09:00', packageMode: 'none', packageId: '', totalSessions: 4, packagePrice: 520 });
   const [paymentNewClient, setPaymentNewClient] = useState({ name: '', phone: '' });
+  const [appointmentNewClient, setAppointmentNewClient] = useState({ name: '', phone: '' });
   const [selectedDate, setSelectedDate] = useState(today());
   const [calendarMonth, setCalendarMonth] = useState(today().slice(0, 7));
   const importRef = useRef<HTMLInputElement>(null);
@@ -214,6 +215,28 @@ export default function AdminApp() {
   const allServices = [...services, ...(state.procedures ?? [])];
   const findService = (id: ServiceId) => allServices.find((service) => service.id === id) ?? services[0];
   const clientName = (id: string) => state.clients.find((client) => client.id === id)?.name ?? 'Cliente removido';
+  const relevantDates = (clientId: string, serviceId?: ServiceId) => {
+    const client = state.clients.find((item) => item.id === clientId);
+    return [
+      ...state.appointments.filter((item) => item.clientId === clientId && item.status === 'agendado' && (!serviceId || item.serviceId === serviceId)).map((item) => item.date),
+      ...state.sessions.filter((session) => session.clientId === clientId && session.nextReturn && (!serviceId || session.serviceId === serviceId)).map((session) => session.nextReturn),
+      ...(client?.returnDate && (!serviceId || client.serviceId === serviceId) ? [client.returnDate] : []),
+    ].filter(Boolean).sort();
+  };
+  const nextUpcomingDate = (clientId: string, serviceId?: ServiceId) => relevantDates(clientId, serviceId).find((date) => date >= today()) ?? '';
+  const compareByDateMode = (mode: string, aClientId: string, bClientId: string, aServiceId?: ServiceId, bServiceId?: ServiceId) => {
+    if (mode === 'data-antiga') {
+      const aDate = relevantDates(aClientId, aServiceId)[0] ?? '9999-12-31';
+      const bDate = relevantDates(bClientId, bServiceId)[0] ?? '9999-12-31';
+      return aDate.localeCompare(bDate);
+    }
+    const aDate = nextUpcomingDate(aClientId, aServiceId);
+    const bDate = nextUpcomingDate(bClientId, bServiceId);
+    if (!aDate && !bDate) return 0;
+    if (!aDate) return 1;
+    if (!bDate) return -1;
+    return aDate.localeCompare(bDate);
+  };
 
   const dashboard = useMemo(() => {
     const month = today().slice(0, 7);
@@ -362,13 +385,21 @@ export default function AdminApp() {
   function saveAppointment(event: FormEvent) {
     event.preventDefault();
     if (!user || !appointmentForm.clientId || !appointmentForm.date || !appointmentForm.time) return showNotice('Escolha cliente, data e horário.');
+    let client = state.clients.find((item) => item.id === appointmentForm.clientId);
+    if (appointmentForm.clientId === '__new__') {
+      if (!appointmentNewClient.name.trim() || !appointmentNewClient.phone.trim()) return showNotice('Informe nome e telefone do novo cliente.');
+      client = { ...newClient(user), name: appointmentNewClient.name.trim(), phone: appointmentNewClient.phone.trim(), serviceId: appointmentForm.serviceId ?? 'massagem' };
+    }
+    if (!client) return showNotice('Selecione um cliente ou cadastre um novo.');
+    const savedClient = client;
     const appointment: Appointment = {
-      id: appointmentForm.id ?? uid(), clientId: appointmentForm.clientId, serviceId: appointmentForm.serviceId ?? 'massagem',
+      id: appointmentForm.id ?? uid(), clientId: savedClient.id, serviceId: appointmentForm.serviceId ?? 'massagem',
       date: appointmentForm.date, time: appointmentForm.time, status: appointmentForm.status ?? 'agendado', kind: appointmentForm.kind ?? 'agendamento',
       notes: appointmentForm.notes ?? '', paymentId: appointmentForm.paymentId ?? '', createdBy: user,
     };
     setState((current) => ({
       ...current,
+      clients: current.clients.some((item) => item.id === savedClient.id) ? current.clients : [...current.clients, savedClient],
       appointments: current.appointments.some((item) => item.id === appointment.id)
         ? current.appointments.map((item) => item.id === appointment.id ? appointment : item)
         : [...current.appointments, appointment],
@@ -376,11 +407,26 @@ export default function AdminApp() {
     setSelectedDate(appointment.date);
     setCalendarMonth(appointment.date.slice(0, 7));
     setAppointmentForm({ date: appointment.date, time: '09:00', serviceId: 'massagem', status: 'agendado', kind: 'agendamento' });
+    setAppointmentNewClient({ name: '', phone: '' });
     showNotice('Agendamento salvo.');
   }
 
   function completeAppointment(appointment: Appointment) {
     if (!user) return;
+    if (appointment.kind === 'retorno') {
+      const session: Session = {
+        id: uid(), clientId: appointment.clientId, date: appointment.date, serviceId: appointment.serviceId,
+        notes: 'Retorno concluído.', beforePhoto: '', afterPhoto: '', nextReturn: '', nextReturnTime: '', createdBy: user,
+      };
+      setState((current) => ({
+        ...current,
+        appointments: current.appointments.map((item) => item.id === appointment.id ? { ...item, status: 'concluido' } : item),
+        sessions: [session, ...current.sessions],
+        clients: current.clients.map((client) => client.id === appointment.clientId && client.returnDate === appointment.date ? { ...client, returnDate: '', returnTime: '', lastContact: today(), updatedAt: today() } : client),
+      }));
+      showNotice('Retorno concluído e registrado na ficha do cliente.');
+      return;
+    }
     const service = findService(appointment.serviceId);
     const payment: Payment = {
       id: uid(), clientId: appointment.clientId, serviceId: appointment.serviceId, description: service.shortName,
@@ -393,6 +439,20 @@ export default function AdminApp() {
       payments: appointment.paymentId ? current.payments : [payment, ...current.payments],
     }));
     showNotice(service.price ? 'Atendimento concluído e cobrança pendente criada.' : 'Atendimento concluído. Informe o valor na cobrança pendente.');
+  }
+
+  function completeReturn(returnItem: { id: string; clientId: string; source: 'client' | 'session'; sourceId: string; serviceId: ServiceId }) {
+    if (!user) return;
+    const session: Session = {
+      id: uid(), clientId: returnItem.clientId, date: selectedDate, serviceId: returnItem.serviceId,
+      notes: 'Retorno concluído.', beforePhoto: '', afterPhoto: '', nextReturn: '', nextReturnTime: '', createdBy: user,
+    };
+    setState((current) => ({
+      ...current,
+      sessions: [session, ...current.sessions.map((item) => returnItem.source === 'session' && item.id === returnItem.sourceId ? { ...item, nextReturn: '', nextReturnTime: '' } : item)],
+      clients: current.clients.map((client) => client.id === returnItem.clientId ? { ...client, returnDate: returnItem.source === 'client' ? '' : client.returnDate, returnTime: returnItem.source === 'client' ? '' : client.returnTime, lastContact: today(), updatedAt: today() } : client),
+    }));
+    showNotice('Retorno concluído e registrado na ficha do cliente.');
   }
 
   function saveProcedure(event: FormEvent) {
@@ -522,22 +582,23 @@ export default function AdminApp() {
     if (paymentFilter === 'vencido') return payment.status === 'pendente' && payment.dueDate < today();
     return payment.status === paymentFilter;
   }).sort((a, b) => {
-    if (paymentSort === 'data-asc') return a.dueDate.localeCompare(b.dueDate);
+    const paymentDate = (payment: Payment) => payment.status === 'pago' && payment.paidDate ? payment.paidDate : payment.dueDate;
     if (paymentSort === 'valor-desc') return b.amount - a.amount;
     if (paymentSort === 'valor-asc') return a.amount - b.amount;
     if (paymentSort === 'az') return clientName(a.clientId).localeCompare(clientName(b.clientId), 'pt-BR');
     if (paymentSort === 'za') return clientName(b.clientId).localeCompare(clientName(a.clientId), 'pt-BR');
-    return b.dueDate.localeCompare(a.dueDate);
+    if (paymentSort === 'data-antiga') return paymentDate(a).localeCompare(paymentDate(b));
+    const distance = Math.abs(daysBetween(today(), paymentDate(a))) - Math.abs(daysBetween(today(), paymentDate(b)));
+    return distance || paymentDate(b).localeCompare(paymentDate(a));
   });
   const followPackages = state.packages.filter((pack) => clientName(pack.clientId).toLowerCase().includes(followSearch.toLowerCase())).sort((a, b) => {
-    const nextDate = (pack: ClientPackage) => state.appointments.filter((item) => item.clientId === pack.clientId && item.serviceId === pack.serviceId && item.status === 'agendado' && item.date >= today()).sort((x, y) => `${x.date}${x.time}`.localeCompare(`${y.date}${y.time}`))[0]?.date || state.clients.find((client) => client.id === pack.clientId)?.returnDate || '9999-12-31';
     if (followSort === 'sessoes-desc') return b.totalSessions - a.totalSessions;
     if (followSort === 'sessoes-asc') return a.totalSessions - b.totalSessions;
     if (followSort === 'restantes-asc') return (a.totalSessions - a.usedSessions) - (b.totalSessions - b.usedSessions);
     if (followSort === 'restantes-desc') return (b.totalSessions - b.usedSessions) - (a.totalSessions - a.usedSessions);
     if (followSort === 'az') return clientName(a.clientId).localeCompare(clientName(b.clientId), 'pt-BR');
     if (followSort === 'za') return clientName(b.clientId).localeCompare(clientName(a.clientId), 'pt-BR');
-    return followSort === 'data-antiga' ? nextDate(b).localeCompare(nextDate(a)) : nextDate(a).localeCompare(nextDate(b));
+    return compareByDateMode(followSort, a.clientId, b.clientId, a.serviceId, b.serviceId);
   });
   const followReminders = reminders.filter(({ client }) => client.name.toLowerCase().includes(followSearch.toLowerCase())).sort((a, b) => {
     const sessionCount = (clientId: string) => state.sessions.filter((session) => session.clientId === clientId).length;
@@ -545,7 +606,7 @@ export default function AdminApp() {
     if (followSort === 'sessoes-asc') return sessionCount(a.client.id) - sessionCount(b.client.id);
     if (followSort === 'az') return a.client.name.localeCompare(b.client.name, 'pt-BR');
     if (followSort === 'za') return b.client.name.localeCompare(a.client.name, 'pt-BR');
-    return followSort === 'data-antiga' ? b.due.localeCompare(a.due) : a.due.localeCompare(b.due);
+    return compareByDateMode(followSort, a.client.id, b.client.id);
   });
   const [calendarYear, calendarMonthNumber] = calendarMonth.split('-').map(Number);
   const calendarFirstDay = new Date(calendarYear, calendarMonthNumber - 1, 1);
@@ -556,12 +617,12 @@ export default function AdminApp() {
   });
   const selectedAppointments = state.appointments.filter((item) => item.date === selectedDate).sort((a, b) => a.time.localeCompare(b.time));
   const selectedReturns = [
-    ...state.clients.filter((client) => client.returnDate === selectedDate).map((client) => ({ id: `client-${client.id}`, clientId: client.id, label: 'Retorno da ficha', time: client.returnTime || '' })),
-    ...state.sessions.filter((session) => session.nextReturn === selectedDate).map((session) => ({ id: `session-${session.id}`, clientId: session.clientId, label: `Retorno após sessão de ${formatDate(session.date)}`, time: session.nextReturnTime || '' })),
+    ...state.clients.filter((client) => client.returnDate === selectedDate).map((client) => ({ id: `client-${client.id}`, clientId: client.id, label: 'Retorno da ficha', time: client.returnTime || '', source: 'client' as const, sourceId: client.id, serviceId: client.serviceId })),
+    ...state.sessions.filter((session) => session.nextReturn === selectedDate).map((session) => ({ id: `session-${session.id}`, clientId: session.clientId, label: `Retorno após sessão de ${formatDate(session.date)}`, time: session.nextReturnTime || '', source: 'session' as const, sourceId: session.id, serviceId: session.serviceId })),
   ].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
   const selectedDayItems = [
-    ...selectedAppointments.map((item) => ({ id: item.id, clientId: item.clientId, time: item.time, kind: item.kind ?? 'agendamento', title: `${item.time} · ${item.kind === 'retorno' ? 'Retorno' : 'Agendamento'} · ${clientName(item.clientId)}`, detail: `${findService(item.serviceId).shortName} · ${findService(item.serviceId).duration} min · ${item.status}`, notes: item.notes, appointment: item })),
-    ...selectedReturns.map((item) => ({ id: item.id, clientId: item.clientId, time: item.time || '99:99', kind: 'retorno' as const, title: `${item.time ? `${item.time} · ` : ''}Retorno · ${clientName(item.clientId)}`, detail: `${item.label}${item.time ? '' : ' · horário não definido'}`, notes: '', appointment: null })),
+    ...selectedAppointments.map((item) => ({ id: item.id, clientId: item.clientId, time: item.time, kind: item.kind ?? 'agendamento', title: `${item.time} · ${item.kind === 'retorno' ? 'Retorno' : 'Agendamento'} · ${clientName(item.clientId)}`, detail: `${findService(item.serviceId).shortName} · ${findService(item.serviceId).duration} min · ${item.status}`, notes: item.notes, appointment: item, returnItem: null })),
+    ...selectedReturns.map((item) => ({ id: item.id, clientId: item.clientId, time: item.time || '99:99', kind: 'retorno' as const, title: `${item.time ? `${item.time} · ` : ''}Retorno · ${clientName(item.clientId)}`, detail: `${item.label}${item.time ? '' : ' · horário não definido'}`, notes: '', appointment: null, returnItem: item })),
   ].sort((a, b) => a.time.localeCompare(b.time));
   const todaySchedule = [
     ...state.appointments.filter((item) => item.date === today() && item.status === 'agendado').map((item) => ({ id: item.id, time: item.time, label: `${item.kind === 'retorno' ? 'Retorno' : 'Agendamento'} · ${clientName(item.clientId)}`, detail: findService(item.serviceId).shortName })),
@@ -619,7 +680,7 @@ export default function AdminApp() {
                       {item.appointment.status === 'agendado' && <button onClick={() => setState((current) => ({ ...current, appointments: current.appointments.map((entry) => entry.id === item.appointment?.id ? { ...entry, status: 'cancelado' } : entry) }))}>Cancelar</button>}
                       <button onClick={() => setState((current) => ({ ...current, appointments: current.appointments.filter((entry) => entry.id !== item.appointment?.id) }))}>Excluir</button>
                     </div>}
-                    {!readOnly && !item.appointment && <a className="adm-secondary" href={`/admin/ficha?id=${item.clientId}`} target="_blank" rel="noreferrer">Abrir ficha</a>}
+                    {!readOnly && !item.appointment && item.returnItem && <div className="adm-actions"><button onClick={() => completeReturn(item.returnItem)}>Concluir</button><a href={`/admin/ficha?id=${item.clientId}`} target="_blank" rel="noreferrer">Abrir ficha</a></div>}
                   </div>
                 ))}
                 {!selectedDayItems.length && <p className="adm-empty">Nenhum agendamento ou retorno neste dia.</p>}
@@ -720,12 +781,11 @@ export default function AdminApp() {
               <div className="adm-agenda-layout">
                 <form className="adm-form" onSubmit={saveAppointment}>
                   <label>Tipo<select value={appointmentForm.kind ?? 'agendamento'} onChange={(event) => setAppointmentForm({ ...appointmentForm, kind: event.target.value as Appointment['kind'] })}><option value="agendamento">Agendamento</option><option value="retorno">Retorno</option></select></label>
-                  <label>Cliente<select required value={appointmentForm.clientId ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, clientId: event.target.value })}><option value="">Selecione</option>{state.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>
+                  <label>Cliente<select required value={appointmentForm.clientId ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, clientId: event.target.value })}><option value="">Selecione</option><option value="__new__">+ Novo cliente (não cadastrado)</option>{state.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>{appointmentForm.clientId === '__new__' && <div className="adm-fields-2"><label>Nome do novo cliente<input required value={appointmentNewClient.name} onChange={(event) => setAppointmentNewClient({ ...appointmentNewClient, name: event.target.value })} /></label><label>Telefone / WhatsApp<input required type="tel" value={appointmentNewClient.phone} onChange={(event) => setAppointmentNewClient({ ...appointmentNewClient, phone: event.target.value })} /></label></div>}
                   <label>Serviço<select value={appointmentForm.serviceId} onChange={(event) => setAppointmentForm({ ...appointmentForm, serviceId: event.target.value as ServiceId })}>{allServices.map((service) => <option key={service.id} value={service.id}>{service.shortName} · {service.duration} min{service.price ? ` · ${money(service.price)}` : ''}</option>)}</select></label>
                   <div className="adm-fields-2"><label>Data<input required type="date" value={appointmentForm.date ?? selectedDate} onChange={(event) => selectCalendarDate(event.target.value)} /></label><label>Horário<input required type="time" value={appointmentForm.time ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, time: event.target.value })} /></label></div>
                   <label>Observações<textarea value={appointmentForm.notes ?? ''} onChange={(event) => setAppointmentForm({ ...appointmentForm, notes: event.target.value })} /></label>
                   <button className="adm-primary">Salvar agendamento</button>
-                  {!state.clients.length && <p className="adm-empty">Cadastre um cliente antes de agendar.</p>}
                 </form>
 
                 {calendarPanel}
@@ -829,7 +889,7 @@ export default function AdminApp() {
               </form>
               <section className="adm-panel">
                 <div className="adm-panel-head"><div><p className="adm-eyebrow">Recebimentos</p><h2>Pagamentos</h2></div></div>
-                <div className="adm-toolbar"><input className="adm-search" placeholder="Pesquisar por nome do cliente" value={paymentSearch} onChange={(event) => setPaymentSearch(event.target.value)} /><select value={paymentSort} onChange={(event) => setPaymentSort(event.target.value)} aria-label="Ordenar recebimentos"><option value="data-desc">Data mais recente</option><option value="data-asc">Data mais antiga</option><option value="valor-desc">Maior valor</option><option value="valor-asc">Menor valor</option><option value="az">Nome A-Z</option><option value="za">Nome Z-A</option></select></div>
+                <div className="adm-toolbar"><input className="adm-search" placeholder="Pesquisar por nome do cliente" value={paymentSearch} onChange={(event) => setPaymentSearch(event.target.value)} /><button type="button" className="adm-secondary" onClick={() => setPaymentSort((current) => current === 'data-proxima' ? 'data-antiga' : 'data-proxima')}>Por data: {paymentSort === 'data-antiga' ? 'mais antiga' : 'mais próxima'}</button><select value={paymentSort.startsWith('data-') ? '' : paymentSort} onChange={(event) => setPaymentSort(event.target.value)} aria-label="Outras ordenações dos recebimentos"><option value="">Outras ordenações</option><option value="valor-desc">Maior valor</option><option value="valor-asc">Menor valor</option><option value="az">Nome A-Z</option><option value="za">Nome Z-A</option></select></div>
                 <div className="adm-filters">{([['todos', 'Todos'], ['pago', 'Pagos'], ['pendente', 'Não pagos'], ['vencido', 'Vencidos']] as const).map(([id, label]) => <button key={id} className={paymentFilter === id ? 'active' : ''} onClick={() => setPaymentFilter(id)}>{label}</button>)}</div>
                 {filteredPayments.map((payment) => {
                   const overdue = payment.status === 'pendente' && payment.dueDate < today();
@@ -845,7 +905,7 @@ export default function AdminApp() {
           <section className="adm-panel">
             <p className="adm-eyebrow">Relacionamento · 7 dias</p><h2>Acompanhamento</h2>
             <p className="adm-muted">Após enviar a mensagem, confirme o contato para iniciar um novo ciclo de sete dias.</p>
-            <div className="adm-toolbar"><input className="adm-search" placeholder="Pesquisar por nome do cliente" value={followSearch} onChange={(event) => setFollowSearch(event.target.value)} /><button type="button" className="adm-secondary" title={followSort === 'data-antiga' ? 'Data mais antiga primeiro' : 'Data mais próxima primeiro'} onClick={() => setFollowSort((current) => current === 'data-proxima' ? 'data-antiga' : 'data-proxima')}>Por data {followSort === 'data-antiga' ? '↑' : '↓'}</button><select value={followSort.startsWith('data-') ? '' : followSort} onChange={(event) => setFollowSort(event.target.value)} aria-label="Outras ordenações do acompanhamento"><option value="">Outras ordenações</option><option value="sessoes-desc">Mais sessões no pacote</option><option value="sessoes-asc">Menos sessões no pacote</option><option value="restantes-asc">Menos sessões restantes</option><option value="restantes-desc">Mais sessões restantes</option><option value="az">Nome A-Z</option><option value="za">Nome Z-A</option></select></div>
+            <div className="adm-toolbar"><input className="adm-search" placeholder="Pesquisar por nome do cliente" value={followSearch} onChange={(event) => setFollowSearch(event.target.value)} /><button type="button" className="adm-secondary" onClick={() => setFollowSort((current) => current === 'data-proxima' ? 'data-antiga' : 'data-proxima')}>Por data: {followSort === 'data-antiga' ? 'mais antiga' : 'mais próxima'}</button><select value={followSort.startsWith('data-') ? '' : followSort} onChange={(event) => setFollowSort(event.target.value)} aria-label="Outras ordenações do acompanhamento"><option value="">Outras ordenações</option><option value="sessoes-desc">Mais sessões no pacote</option><option value="sessoes-asc">Menos sessões no pacote</option><option value="restantes-asc">Menos sessões restantes</option><option value="restantes-desc">Mais sessões restantes</option><option value="az">Nome A-Z</option><option value="za">Nome Z-A</option></select></div>
 
             <p className="adm-eyebrow adm-section-label">Mensagens por pacote</p>
             {followPackages.map((pack) => {

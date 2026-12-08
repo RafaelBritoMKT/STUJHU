@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { assets } from '@/lib/assets';
+import { assets, podcorteWhatsappUrl } from '@/lib/assets';
 import { PlayIcon } from './ui';
 import ExternalArrow from './ExternalArrow';
 
@@ -86,6 +86,53 @@ export default function PodCorte() {
                 <a className="text-link" href="https://www.youtube.com/@barbeirojhu" target="_blank" rel="noopener noreferrer">
                     Assistir no YouTube <ExternalArrow className="arrow arrow-external" />
                 </a>
+            </div>
+            <div className="podcorte-offer">
+                <div className="podcorte-offer-intro">
+                    <p className="eyebrow">Conexões que geram oportunidades</p>
+                    <h3>Muito além de uma entrevista.</h3>
+                    <div className="podcorte-offer-copy">
+                        <p>O PodCorte foi desenhado dentro do StuJhu para transformar histórico profissional em autoridade de mercado e conexões concretas.</p>
+                        <p className="podcorte-offer-note">Apresentação estruturada de quem você é, sua proposta de valor e seu diferencial competitivo.</p>
+                    </div>
+                </div>
+                <ol className="podcorte-deliveries" aria-label="Pacote de entregas do PodCorte">
+                    <li>
+                        <span>01</span>
+                        <h4>YouTube Master</h4>
+                        <p>Episódio principal com narrativa completa sobre sua trajetória empresarial.</p>
+                    </li>
+                    <li>
+                        <span>02</span>
+                        <h4>3 Reels verticais</h4>
+                        <p>Cortes de alto impacto publicados no Instagram ao longo da semana.</p>
+                    </li>
+                    <li>
+                        <span>03</span>
+                        <h4>Pós-produção</h4>
+                        <p>Gravação em estúdio com captação, iluminação e edição de padrão cinema.</p>
+                    </li>
+                </ol>
+                <div className="podcorte-network">
+                    <div>
+                        <p className="eyebrow">Comunidade de negócios</p>
+                        <h3>Conexões que não terminam na gravação.</h3>
+                    </div>
+                    <div className="podcorte-network-copy">
+                        <p>Você se torna parte ativa da rede do StuJhu, conectando-se diretamente com clientes, fundadores e tomadores de decisão.</p>
+                        <p>Recomendação direta e qualificada de seus serviços perante novas demandas da comunidade. Conexões geram conexões: indicação confirmada gera bonificação na sua participação.</p>
+                    </div>
+                </div>
+                <div className="podcorte-cta">
+                    <div>
+                        <p className="eyebrow">Reserva de gravação</p>
+                        <p className="podcorte-cta-title">Sua história conecta. Sua rede cresce.</p>
+                        <p className="podcorte-cta-copy">Garanta sua data no StuJhu e consolide sua autoridade em uma rede de oportunidades empresariais. Vagas limitadas.</p>
+                    </div>
+                    <a className="button podcorte-cta-button" href={podcorteWhatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="Reservar minha gravação no PodCorte pelo WhatsApp (abre em nova aba)">
+                        Reservar minha gravação <ExternalArrow className="arrow arrow-external" />
+                    </a>
+                </div>
             </div>
         </section>
     );

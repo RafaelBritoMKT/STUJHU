@@ -210,7 +210,7 @@
   .stories .story-statement { font-size: 25px; }
   .stories .story-image-block { justify-self: start; max-width: 320px; }
   .stories .rating { padding-left: 20px; text-align: left; }
-  .stories .rating-value { font-size: 88px; }
+  .stories .rating-value { font-size: 76px; }
   .stories .stars { font-size: 16px; }
   .stories .rating p { font-size: 12px; }
 }
@@ -342,18 +342,18 @@
 
 @media (min-width: 1920px) {
   .stories {
-    grid-template-columns: 1.25fr .85fr 480px .55fr;
+    grid-template-columns: 1.25fr .85fr 440px .55fr;
     gap: 64px;
-    padding: 56px 100px;
+    padding: 48px 100px;
   }
   .stories h2 {
-    font-size: 88px;
+    font-size: 76px;
   }
   .stories .story-statement {
     font-size: 36px;
   }
   .stories .story-image-block {
-    max-width: 480px;
+    max-width: 440px;
   }
   .stories .rating-value {
     font-size: 124px;

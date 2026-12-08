@@ -2577,3 +2577,10 @@ main {
     height: clamp(400px, 46vh, 520px);
   }
 }
+
+@media (min-width: 1920px) {
+  .estetica-professional {
+    min-height: calc(100vh - 76px);
+    align-content: center;
+  }
+}

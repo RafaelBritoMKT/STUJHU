@@ -9,7 +9,7 @@ export default function Footer() {
   const pathname = usePathname();
   const navHref = (href: string) => href.startsWith('#') && pathname !== '/' ? `/${href}` : href;
   return (
-    <footer id="contato" className="footer">
+    <footer className="footer">
       <div className="footer-inner">
         {/* ESQUERDA: Logo STUJHU */}
         <a href={navHref('#inicio')} className="footer-logo" aria-label="STUJHU — início">

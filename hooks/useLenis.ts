@@ -11,7 +11,7 @@ export function useLenis() {
         if (reduced)
             return;
         gsap.registerPlugin(ScrollTrigger);
-        const lenis = new Lenis({ duration: 0.95, smoothWheel: true, syncTouch: false, anchors: { offset: -100 }, prevent: (node) => node.tagName === 'DIALOG' || node.classList.contains('experience-viewport') });
+        const lenis = new Lenis({ duration: 0.95, smoothWheel: true, syncTouch: false, anchors: { offset: 0 }, prevent: (node) => node.tagName === 'DIALOG' || node.classList.contains('experience-viewport') });
         instance.current = lenis;
         lenis.on('scroll', ScrollTrigger.update);
         const tick = (time: number) => lenis.raf(time * 1000);

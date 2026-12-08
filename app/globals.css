@@ -78,9 +78,6 @@ main {
   z-index: 2;
   background: var(--ink);
 }
-section, [id] {
-  scroll-margin-top: var(--header-offset);
-}
 .section {
   padding: clamp(120px, 14vh, 180px) var(--gutter) clamp(70px, 9vh, 120px);
 }
@@ -1773,9 +1770,6 @@ section, [id] {
   }
   html {
     scroll-padding-top: var(--header-offset);
-  }
-  section, [id] {
-    scroll-margin-top: var(--header-offset);
   }
   .header {
     height: 68px;

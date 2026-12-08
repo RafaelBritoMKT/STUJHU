@@ -249,8 +249,8 @@ export default function AdminApp() {
     if (loaded) localStorage.setItem(accountsKey, JSON.stringify(accounts));
   }, [loaded, accounts]);
 
-  const allServices = [...services, ...(state.procedures ?? [])];
-  const findService = (id: ServiceId) => allServices.find((service) => service.id === id) ?? services[0];
+  const allServices = currentAccount?.original ? [...services, ...(state.procedures ?? [])] : [...(state.procedures ?? [])];
+  const findService = (id: ServiceId) => allServices.find((service) => service.id === id) ?? (currentAccount?.original ? services[0] : { id, name: 'Sem procedimento', shortName: 'Sem procedimento', duration: 0, price: null });
   const clientName = (id: string) => state.clients.find((client) => client.id === id)?.name ?? 'Cliente removido';
   const relevantDates = (clientId: string, serviceId?: ServiceId) => {
     const client = state.clients.find((item) => item.id === clientId);
@@ -414,6 +414,7 @@ export default function AdminApp() {
     event.preventDefault();
     if (!clientForm || !user) return;
     if (!clientForm.name.trim() || !clientForm.phone.trim()) return showNotice('Preencha nome e telefone.');
+    if (!allServices.some((service) => service.id === clientForm.serviceId)) return showNotice('Cadastre um procedimento antes de salvar o cliente.');
     if (clientForm.initialPhoto && !clientForm.photoConsent) return showNotice('Registre a autorização da foto ou remova a imagem.');
     const saved = { ...clientForm, updatedAt: today() };
     setState((current) => ({
@@ -443,6 +444,7 @@ export default function AdminApp() {
   function saveNewSession(event: FormEvent) {
     event.preventDefault();
     if (!user) return;
+    if (!allServices.some((service) => service.id === newSessionForm.serviceId)) return showNotice('Cadastre um procedimento antes de salvar a sessão.');
     let client = state.clients.find((item) => item.id === newSessionForm.clientId);
     if (newSessionForm.clientId === '__new__') {
       if (!newSessionForm.newName.trim() || !newSessionForm.newPhone.trim()) return showNotice('Informe nome e telefone do novo cliente.');
@@ -495,6 +497,7 @@ export default function AdminApp() {
   function saveAppointment(event: FormEvent) {
     event.preventDefault();
     if (!user || !appointmentForm.clientId || !appointmentForm.date || !appointmentForm.time) return showNotice('Escolha cliente, data e horário.');
+    if (!allServices.some((service) => service.id === appointmentForm.serviceId)) return showNotice('Cadastre um procedimento antes de agendar.');
     let client = state.clients.find((item) => item.id === appointmentForm.clientId);
     if (appointmentForm.clientId === '__new__') {
       if (!appointmentNewClient.name.trim() || !appointmentNewClient.phone.trim()) return showNotice('Informe nome e telefone do novo cliente.');
@@ -588,6 +591,7 @@ export default function AdminApp() {
   function savePayment(event: FormEvent) {
     event.preventDefault();
     if (!user || !paymentForm.clientId) return showNotice('Escolha o cliente do pagamento.');
+    if (!allServices.some((service) => service.id === paymentForm.serviceId)) return showNotice('Cadastre um procedimento antes de salvar o pagamento.');
     let paymentClient = state.clients.find((item) => item.id === paymentForm.clientId);
     if (paymentForm.clientId === '__new__') {
       if (!paymentNewClient.name.trim() || !paymentNewClient.phone.trim()) return showNotice('Informe nome e telefone do novo cliente.');
@@ -979,7 +983,7 @@ export default function AdminApp() {
             {appointmentPanel}
             <section className="adm-panel">
               <div className="adm-panel-head"><div><p className="adm-eyebrow">Serviços da Barbara</p><h2>Procedimentos estéticos</h2></div></div>
-              <div className="adm-services">{allServices.map((service) => <article key={service.id}><strong>{service.name}</strong><span>{service.duration} min</span><b>{service.price ? money(service.price) : 'Valor a definir'}</b></article>)}</div>
+              <div className="adm-services">{allServices.map((service) => <article key={service.id}><strong>{service.name}</strong><span>{service.duration} min</span><b>{service.price ? money(service.price) : 'Valor a definir'}</b></article>)}{!allServices.length && <p className="adm-empty">Nenhum procedimento cadastrado.</p>}</div>
             </section>
           </>
         )}

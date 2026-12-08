@@ -35,7 +35,8 @@ export default function FichaPage() {
   })();
   const clientId = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('id') ?? '';
   const client = state.clients.find((item) => item.id === clientId);
-  const allServices = [...services, ...(state.procedures ?? [])];
+  const accountId = typeof window === 'undefined' ? '' : sessionStorage.getItem('stujhu_admin_user_preview');
+  const allServices = !accountId || accountId === 'barbara' || accountId === 'jhulliano' || accountId === 'Barbara Liecheski' || accountId === 'Jhulliano' ? [...services, ...(state.procedures ?? [])] : [...(state.procedures ?? [])];
   const serviceName = (id: string) => allServices.find((service) => service.id === id)?.shortName ?? id;
 
   if (!loaded) return <div className="adm-loading">Carregando ficha...</div>;

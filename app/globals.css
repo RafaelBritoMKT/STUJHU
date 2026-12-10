@@ -2640,3 +2640,26 @@ main {
     width: clamp(340px, 30vw, 520px);
   }
 }
+
+/* Final review fixes: Servicos reload stop, mobile hero link, mobile Estetica fit */
+@media (min-width: 1024px) {
+  /* Native hash jump must land where the click handler lands (extra 80px),
+     otherwise reload stops 80px above the click position. */
+  #servicos {
+    scroll-margin-top: -80px;
+  }
+}
+@media (max-width: 768px) {
+  /* Keep the secondary hero link clear of the floating WhatsApp button. */
+  .hero-actions .hero-cta-secondary {
+    width: calc(100% - 72px);
+    align-self: flex-start;
+  }
+  .professional.section.estetica-professional {
+    padding-top: 56px;
+  }
+  .estetica-professional .professional-photo {
+    width: min(80vw, 310px);
+    max-width: 310px;
+  }
+}

@@ -19,6 +19,9 @@ export function useLenis() {
         const onAnchorClick = (event: MouseEvent) => {
             const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
             if (!anchor) return;
+            // Mobile menu links close the dialog in their own React handler;
+            // intercepting here would stop that handler from ever running.
+            if (anchor.closest('#mobile-menu')) return;
             const href = anchor.getAttribute('href');
             if (!href || href === '#') return;
             event.stopPropagation();

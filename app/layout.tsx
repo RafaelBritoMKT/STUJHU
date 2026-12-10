@@ -10,10 +10,10 @@ const sans = Manrope({ variable: '--font-body', subsets: ['latin'], display: 'sw
 const signature = Alex_Brush({ variable: '--font-signature', subsets: ['latin'], weight: '400', display: 'swap' });
 
 export const metadata: Metadata = {
-    title: 'StuJhu | Estética Masculina Premium',
-    description: 'StuJhu é um studio de estética masculina focado em técnica, cuidado, estilo e experiências que criam conexões.',
+    title: 'StuJhu | Estética Autoral',
+    description: 'StuJhu é um studio de estética autoral focado em técnica, cuidado, estilo e experiências que criam conexões.',
     icons: { icon: { url: assets.favicon, type: 'image/svg+xml', sizes: 'any' }, shortcut: assets.favicon },
-    openGraph: { title: 'StuJhu | Estética Masculina Premium', description: 'O corte é apenas parte da experiência.', locale: 'pt_BR', type: 'website' },
+    openGraph: { title: 'StuJhu | Estética Autoral', description: 'O corte é apenas parte da experiência.', locale: 'pt_BR', type: 'website' },
 };
 export default function RootLayout({ children }: Readonly<{
     children: React.ReactNode;

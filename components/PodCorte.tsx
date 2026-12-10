@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import Link from 'next/link';
 import { assets } from '@/lib/assets';
 import { PlayIcon } from './ui';
 import ExternalArrow from './ExternalArrow';
@@ -83,9 +84,14 @@ export default function PodCorte() {
             </div>
             <div className="podcorte-bottom">
                 <p role="status">{error}</p>
-                <a className="text-link" href="https://www.youtube.com/@barbeirojhu" target="_blank" rel="noopener noreferrer">
-                    Assistir no YouTube <ExternalArrow className="arrow arrow-external" />
-                </a>
+                <div className="podcorte-actions">
+                    <Link className="button podcorte-reserve-button" href="/podcorte">
+                        Reservar gravação
+                    </Link>
+                    <a className="text-link" href="https://www.youtube.com/@barbeirojhu" target="_blank" rel="noopener noreferrer">
+                        Assistir no YouTube <ExternalArrow className="arrow arrow-external" />
+                    </a>
+                </div>
             </div>
         </section>
     );

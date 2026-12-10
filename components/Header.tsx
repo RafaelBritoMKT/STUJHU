@@ -1,9 +1,13 @@
 'use client';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { assets, navigation } from '@/lib/assets';
 import { BookingLink } from './ui';
+import { scrollToSection } from '@/lib/scrollToSection';
 export default function Header() {
+    const pathname = usePathname();
+    const navHref = (href: string) => href.startsWith('#') && pathname !== '/' ? `/${href}` : href;
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const dialog = useRef<HTMLDialogElement>(null);
@@ -44,12 +48,12 @@ export default function Header() {
     return (
       <>
         <header className={`header ${scrolled ? 'is-scrolled' : ''}`}>
-          <a className="header-logo" href="#inicio" aria-label="STUJHU — início">
+          <a className="header-logo" href={navHref('#inicio')} onClick={(event) => scrollToSection(event, '#inicio', pathname)} aria-label="STUJHU — início">
             <Image src={assets.logo} alt="STUJHU" width={96} height={53} priority />
           </a>
           <nav className="desktop-nav" aria-label="Navegação principal">
             {navigation.map(([label, href]) => (
-              <a href={href} key={href}>
+              <a href={navHref(href)} onClick={(event) => scrollToSection(event, href, pathname)} key={href}>
                 {label}
               </a>
             ))}
@@ -98,7 +102,7 @@ export default function Header() {
             </div>
             <nav aria-label="Navegação mobile" className="mobile-menu-nav">
               {navigation.map(([label, href], i) => (
-                <a href={href} onClick={() => setOpen(false)} key={href} className="mobile-nav-link">
+                <a href={navHref(href)} onClick={(event) => { setOpen(false); scrollToSection(event, href, pathname); }} key={href} className="mobile-nav-link">
                   <span className="mobile-nav-num">0{i + 1}</span>
                   <span className="mobile-nav-label">{label}</span>
                 </a>

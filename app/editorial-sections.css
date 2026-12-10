@@ -210,7 +210,7 @@
   .stories .story-statement { font-size: 25px; }
   .stories .story-image-block { justify-self: start; max-width: 320px; }
   .stories .rating { padding-left: 20px; text-align: left; }
-  .stories .rating-value { font-size: 88px; }
+  .stories .rating-value { font-size: 76px; }
   .stories .stars { font-size: 16px; }
   .stories .rating p { font-size: 12px; }
 }
@@ -300,4 +300,81 @@
   .services .service-list h3,
   .stories .story-navigation button { transition: none; }
   .services .service-list li:hover .service-illustration { transform: none; }
+}
+
+@media (max-width: 768px) {
+  .services { padding-top: 48px; }
+  .services .service-list { margin-top: 20px; gap: 10px 16px; }
+  .services .service-list li { padding: 12px 8px 16px; gap: 8px; }
+  .services .service-list .service-illustration { width: 40px; height: 40px; }
+}
+
+@media (min-width: 1600px) {
+  .services .services-heading,
+  .services .service-list {
+    max-width: 1720px;
+  }
+  .services h2 {
+    font-size: clamp(96px, 6.2vw, 120px);
+  }
+}
+
+@media (min-width: 1600px) {
+  .stories {
+    grid-template-columns: 1.2fr .8fr 420px .55fr;
+    gap: 56px;
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+  .stories h2 {
+    font-size: clamp(64px, 4vw, 78px);
+  }
+  .stories .story-statement {
+    font-size: clamp(28px, 1.8vw, 34px);
+  }
+  .stories .story-image-block {
+    max-width: 420px;
+  }
+  .stories .rating-value {
+    font-size: clamp(94px, 5.8vw, 112px);
+  }
+}
+
+@media (min-width: 1920px) {
+  .stories {
+    grid-template-columns: 1.25fr .85fr 440px .55fr;
+    gap: 64px;
+    padding: 48px 100px;
+  }
+  .stories h2 {
+    font-size: 76px;
+  }
+  .stories .story-statement {
+    font-size: 36px;
+  }
+  .stories .story-image-block {
+    max-width: 440px;
+  }
+  .stories .rating-value {
+    font-size: 124px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .stories {
+    min-height: calc(100vh - 76px);
+    align-content: center;
+  }
+}
+
+@media (min-width: 1100px) {
+  .estetica-clients {
+    grid-template-columns: 1.3fr .85fr minmax(340px, 440px);
+    min-height: calc(100vh - 76px);
+    align-content: center;
+  }
+  .estetica-clients .story-image-block {
+    width: clamp(340px, 26vw, 440px);
+    max-width: 440px;
+  }
 }

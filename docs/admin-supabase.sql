@@ -15,6 +15,7 @@ alter table public.admin_state enable row level security;
 
 revoke all on table public.admin_state from anon;
 revoke all on table public.admin_state from authenticated;
+grant select, insert, update, delete on table public.admin_state to service_role;
 
 -- Bucket privado reservado para fotos clínicas numa etapa futura.
 -- Hoje as fotos comprimidas em data URL fazem parte do dataset JSONB.
@@ -22,3 +23,6 @@ revoke all on table public.admin_state from authenticated;
 insert into storage.buckets (id, name, public)
 values ('clinical-photos', 'clinical-photos', false)
 on conflict (id) do update set public = false;
+
+-- Garante que o PostgREST enxergue a tabela/grants imediatamente.
+notify pgrst, 'reload schema';

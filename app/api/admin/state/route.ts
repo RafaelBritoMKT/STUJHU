@@ -19,25 +19,57 @@ function json(body: unknown, status = 200) {
 }
 
 function supabaseConfig() {
-  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim();
+  // Prefer the new opaque secret key when the integration provides it.
+  // Legacy service_role is a JWT; sb_secret_* is not.
+  const key = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   if (!url || !key) return null;
-  return { url: url.replace(/\/$/, ''), key };
+  return {
+    url: url.replace(/\/+$/, ''),
+    key,
+    keyKind: key.startsWith('sb_secret_')
+      ? ('sb_secret' as const)
+      : key.split('.').length === 3
+        ? ('service_role_jwt' as const)
+        : ('unknown' as const),
+  };
 }
 
 async function supabaseFetch(path: string, init: RequestInit = {}) {
   const config = supabaseConfig();
   if (!config) return null;
+  const headers: Record<string, string> = {
+    apikey: config.key,
+    'Content-Type': 'application/json',
+  };
+  // PostgREST rejects sb_secret_* in Authorization because it is not a JWT.
+  // The opaque secret key belongs only in apikey; legacy service_role JWT
+  // is sent in both headers.
+  if (config.keyKind === 'service_role_jwt') {
+    headers.Authorization = `Bearer ${config.key}`;
+  }
   return fetch(`${config.url}/rest/v1/${path}`, {
     ...init,
     cache: 'no-store',
     headers: {
-      apikey: config.key,
-      Authorization: `Bearer ${config.key}`,
-      'Content-Type': 'application/json',
+      ...headers,
       ...(init.headers ?? {}),
     },
   });
+}
+
+async function upstreamError(response: Response) {
+  const detail = await response.text().catch(() => '');
+  let code: string | null = null;
+  try {
+    const parsed = JSON.parse(detail) as { code?: unknown };
+    if (typeof parsed.code === 'string' && /^[A-Za-z0-9_.-]{1,80}$/.test(parsed.code)) {
+      code = parsed.code;
+    }
+  } catch {
+    // Keep only the HTTP status; never echo upstream bodies.
+  }
+  return { upstreamStatus: response.status, upstreamCode: code };
 }
 
 async function readRow(dataset: string) {
@@ -46,28 +78,44 @@ async function readRow(dataset: string) {
   );
   if (!response) return { configured: false as const };
   if (!response.ok) {
-    const detail = await response.text().catch(() => '');
-    return { configured: true as const, error: detail, status: response.status };
+    return { configured: true as const, error: await upstreamError(response) };
   }
   const rows = (await response.json()) as AdminStateRow[];
   return { configured: true as const, row: rows[0] ?? null };
 }
 
-function setupError(status = 503) {
-  return json({ ok: false, configured: false, error: 'cloud_not_ready' }, status);
+function setupError(
+  status = 503,
+  diagnostic?: { upstreamStatus: number; upstreamCode: string | null },
+) {
+  const config = supabaseConfig();
+  return json(
+    {
+      ok: false,
+      configured: Boolean(config),
+      error: 'cloud_not_ready',
+      diagnostic: {
+        keyKind: config?.keyKind ?? 'missing',
+        ...(diagnostic ?? {}),
+      },
+    },
+    status,
+  );
 }
 
 export async function GET(request: Request) {
   const dataset = new URL(request.url).searchParams.get('dataset') ?? '';
   if (dataset === '__health__') {
     const result = await readRow('original');
-    if (!result.configured || 'error' in result) return setupError();
+    if (!result.configured) return setupError();
+    if ('error' in result) return setupError(503, result.error);
     return json({ ok: true, configured: true });
   }
   if (!DATASET_PATTERN.test(dataset)) return json({ ok: false, error: 'invalid_dataset' }, 400);
 
   const result = await readRow(dataset);
-  if (!result.configured || 'error' in result) return setupError();
+  if (!result.configured) return setupError();
+  if ('error' in result) return setupError(503, result.error);
   if (!result.row) return json({ ok: true, configured: true, exists: false, data: null, version: 0, updatedAt: null });
   return json({
     ok: true,
@@ -99,7 +147,8 @@ export async function PUT(request: Request) {
 
   const baseVersion = typeof body.baseVersion === 'number' ? body.baseVersion : 0;
   const current = await readRow(dataset);
-  if (!current.configured || 'error' in current) return setupError();
+  if (!current.configured) return setupError();
+  if ('error' in current) return setupError(503, current.error);
 
   if (current.row && current.row.version !== baseVersion) {
     return json({
@@ -136,7 +185,7 @@ export async function PUT(request: Request) {
       });
 
   if (!response) return setupError();
-  if (!response.ok) return setupError(502);
+  if (!response.ok) return setupError(502, await upstreamError(response));
   const rows = (await response.json().catch(() => [])) as AdminStateRow[];
   if (!rows[0]) {
     const latest = await readRow(dataset);
@@ -166,6 +215,6 @@ export async function DELETE(request: Request) {
     headers: { Prefer: 'return=minimal' },
   });
   if (!response) return setupError();
-  if (!response.ok) return setupError(502);
+  if (!response.ok) return setupError(502, await upstreamError(response));
   return json({ ok: true, configured: true });
 }

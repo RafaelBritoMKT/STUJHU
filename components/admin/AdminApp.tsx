@@ -60,126 +60,12 @@ const ageFrom = (birthDate: string) => {
 };
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char);
 
-function generateSimulationState(procedures: Service[] = []): AdminState {
-  let seed = 20261208;
-  const random = () => {
-    seed += 0x6D2B79F5;
-    let value = seed;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-  const int = (min: number, max: number) => Math.floor(random() * (max - min + 1)) + min;
-  const pick = <T,>(items: T[]) => items[int(0, items.length - 1)];
-  const firstNames = ['Ana', 'Beatriz', 'Camila', 'Daniela', 'Eduarda', 'Fernanda', 'Gabriela', 'Helena', 'Isabela', 'Juliana', 'Karina', 'Larissa', 'Mariana', 'Natália', 'Patrícia', 'Renata', 'Sabrina', 'Tatiane', 'Vanessa', 'Aline', 'Bruna', 'Carolina', 'Débora', 'Elisa', 'Fabiana', 'Giovana', 'Ingrid', 'Jéssica', 'Letícia', 'Michele', 'Priscila', 'Rafaela', 'Simone', 'Thais', 'Viviane', 'André', 'Bruno', 'Carlos', 'Diego', 'Felipe'];
-  const lastNames = ['Almeida', 'Barbosa', 'Cardoso', 'Dias', 'Ferreira', 'Gomes', 'Lima', 'Martins', 'Nogueira', 'Oliveira', 'Pereira', 'Ribeiro', 'Rodrigues', 'Santos', 'Silva', 'Souza', 'Teixeira', 'Vieira', 'Araújo', 'Barros', 'Cavalcanti', 'Correia', 'Cunha', 'Duarte', 'Farias', 'Freitas', 'Macedo', 'Mendes', 'Monteiro', 'Moreira', 'Nascimento', 'Pinto', 'Queiroz', 'Rocha', 'Sales', 'Siqueira', 'Tavares', 'Vasconcelos', 'Xavier', 'Zanetti'];
-  const objectives = ['Reduzir tensões e melhorar a postura.', 'Melhorar a textura e o viço da pele.', 'Controlar oleosidade e cravos.', 'Aliviar dores no pescoço e nas costas.', 'Cuidar da pele do rosto e das costas.', 'Relaxar e recuperar a mobilidade.'];
-  const healthOptions = ['Sem doenças relatadas. Sem alergias conhecidas.', 'Usa protetor solar diariamente. Sem medicamentos contínuos.', 'Relata sensibilidade leve na pele.', 'Sem cirurgia recente. Nega alergias.', 'Usa medicação para pressão, relatada na ficha.', 'Pele sensível; evitar produtos muito agressivos.'];
-  const sessionNotes = ['Sessão realizada com boa resposta e relaxamento muscular.', 'Cliente relatou melhora da tensão após o atendimento.', 'Procedimento concluído sem intercorrências.', 'Pele apresentou boa resposta ao protocolo.', 'Orientada hidratação e cuidados em casa.', 'Evolução positiva relatada pela cliente.', 'Atendimento focado nas regiões de maior tensão.', 'Cliente saiu satisfeita e sem desconforto.'];
-  const clients: Client[] = [];
-  const sessions: Session[] = [];
-  const appointments: Appointment[] = [];
-  const packages: ClientPackage[] = [];
-  const payments: Payment[] = [];
-
-  for (let index = 0; index < 100; index += 1) {
-    const service = pick(services);
-    const age = int(18, 72);
-    const birthYear = new Date().getFullYear() - age;
-    const birthDate = `${birthYear}-${String(int(1, 12)).padStart(2, '0')}-${String(int(1, 28)).padStart(2, '0')}`;
-    const evaluationDate = addDays(today(), -int(3, 100));
-    const returnDays = pick([7, 10, 14, 15, 21, 30]);
-    const client: Client = {
-      id: `sim-client-${index + 1}`,
-      name: `${pick(firstNames)} ${pick(lastNames)}`,
-      birthDate,
-      phone: `62 9${int(6000, 9999)}-${String(int(1000, 9999))}`,
-      email: `cliente${index + 1}@exemplo.local`,
-      serviceId: service.id,
-      symptoms: service.id === 'massagem' ? pick(['Dor e tensão no pescoço e ombros há algumas semanas.', 'Tensão nas costas, principalmente ao final do dia.', 'Rigidez na região cervical e lombar.']) : pick(['Cravos, oleosidade e poros aparentes.', 'Pele ressecada e sensível em algumas regiões.', 'Acne leve e manchas superficiais.']),
-      painLevel: service.id === 'massagem' ? String(int(3, 9)) : '',
-      extra: service.id === 'massagem' ? 'Piora com estresse e longos períodos sentada. Nega lesão recente.' : 'Usa limpeza suave e protetor solar. Sem procedimento recente.',
-      objective: pick(objectives),
-      health: pick(healthOptions),
-      assessment: '[SIMULAÇÃO] Avaliação fictícia registrada para teste do sistema. Conduta conforme protocolo escolhido.',
-      initialPhoto: '', photoConsent: true, contactConsent: true,
-      evaluationDate, returnDays: String(returnDays), returnDate: addDays(today(), int(-5, 30)), returnTime: pick(['08:00','09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00']),
-      lastContact: random() > 0.45 ? addDays(today(), -int(0, 14)) : '',
-      createdAt: evaluationDate, updatedAt: today(), createdBy: 'Barbara Liecheski',
-    };
-    clients.push(client);
-
-    const sessionCount = int(0, 8);
-    for (let sessionIndex = 0; sessionIndex < sessionCount; sessionIndex += 1) {
-      const date = addDays(today(), -int(1, 90));
-      sessions.push({
-        id: `sim-session-${index + 1}-${sessionIndex + 1}`, clientId: client.id, date, serviceId: service.id,
-        notes: pick(sessionNotes), beforePhoto: '', afterPhoto: '',
-        nextReturn: random() > 0.55 ? addDays(today(), int(-3, 25)) : '', nextReturnTime: pick(['08:00','09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00']), createdBy: 'Barbara Liecheski',
-      });
-    }
-
-    if (random() > 0.38) {
-      const totalSessions = pick([4, 6, 8, 10]);
-      const usedSessions = int(0, totalSessions);
-      const pack: ClientPackage = {
-        id: `sim-package-${index + 1}`, clientId: client.id, serviceId: service.id,
-        totalSessions, usedSessions, price: Math.round((service.price ?? 150) * totalSessions * pick([0.9, 0.95, 1])),
-        startsAt: addDays(today(), -int(5, 80)), expiresAt: addDays(today(), int(20, 120)),
-        notes: '[SIMULAÇÃO] Pacote fictício.', createdBy: 'Barbara Liecheski',
-      };
-      packages.push(pack);
-      for (let used = 0; used < usedSessions; used += 1) {
-        const paidDate = addDays(today(), -int(0, 60));
-        payments.push({
-          id: `sim-package-payment-${index + 1}-${used + 1}`, clientId: client.id, serviceId: service.id,
-          description: `Pacote ${service.shortName} · sessão ${used + 1}/${totalSessions}`,
-          amount: Math.round((pack.price / totalSessions) * 100) / 100,
-          dueDate: paidDate, paidDate, method: 'Pacote', status: 'pago', packageId: pack.id, appointmentId: '', createdBy: 'Barbara Liecheski',
-        });
-      }
-    }
-
-    const paymentCount = int(0, 3);
-    for (let paymentIndex = 0; paymentIndex < paymentCount; paymentIndex += 1) {
-      const status = pick(['pago', 'pago', 'pendente', 'pendente'] as const);
-      const dueDate = addDays(today(), int(-45, 20));
-      payments.push({
-        id: `sim-payment-${index + 1}-${paymentIndex + 1}`, clientId: client.id, serviceId: service.id,
-        description: service.shortName, amount: service.price ?? 150, dueDate,
-        paidDate: status === 'pago' ? dueDate : '', method: pick(['Pix', 'Cartão de crédito', 'Cartão de débito', 'Dinheiro']),
-        status, packageId: '', appointmentId: '', createdBy: 'Barbara Liecheski',
-      });
-    }
-  }
-
-  const timeSlots = ['08:00', '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
-  for (let dayOffset = -14; dayOffset <= 21; dayOffset += 1) {
-    const date = addDays(today(), dayOffset);
-    const count = int(3, 10);
-    const shuffledSlots = [...timeSlots].sort(() => random() - 0.5).slice(0, count).sort();
-    shuffledSlots.forEach((time, slotIndex) => {
-      const client = pick(clients);
-      const service = pick(services);
-      appointments.push({
-        id: `sim-appointment-${dayOffset + 14}-${slotIndex + 1}`, clientId: client.id, serviceId: service.id,
-        date, time, status: dayOffset < 0 ? pick(['concluido', 'concluido', 'concluido', 'cancelado'] as const) : 'agendado', kind: random() > 0.72 ? 'retorno' : 'agendamento',
-        notes: '[SIMULAÇÃO] Agendamento fictício.', paymentId: '', createdBy: 'Barbara Liecheski',
-      });
-    });
-  }
-
-  return { procedures, clients, sessions, appointments, packages, payments };
-}
-
-
 const accountStorageKey = (account: AccessAccount) => account.original ? storageKey : `${storageKey}_${account.id}`;
 function loadAccountState(account: AccessAccount | null): AdminState {
   if (!account || typeof window === 'undefined') return emptyState;
   try {
     const saved = localStorage.getItem(accountStorageKey(account));
     const parsed = saved ? { ...emptyState, ...JSON.parse(saved) } : emptyState;
-    if (account.original && new URLSearchParams(window.location.search).get('simulacao') === '1') return generateSimulationState(parsed.procedures ?? []);
     return parsed;
   } catch {
     return emptyState;
@@ -907,8 +793,6 @@ export default function AdminApp() {
         <header className="adm-topbar">
           <div><p className="adm-eyebrow">{isJhulliano ? 'StuJhu · Barbearia' : `Procedimentos estéticos · ${user}`}</p><h1>{nav.find(([id]) => id === view)?.[1]}</h1></div>
           {!isJhulliano && <div className="adm-top-actions">
-            <button className="adm-secondary" onClick={() => { const simulation = generateSimulationState(state.procedures ?? []); setState((current) => ({ procedures: current.procedures ?? [], clients: [...current.clients.filter((item) => !item.id.startsWith('sim-')), ...simulation.clients], sessions: [...current.sessions.filter((item) => !item.id.startsWith('sim-')), ...simulation.sessions], appointments: [...current.appointments.filter((item) => !item.id.startsWith('sim-')), ...simulation.appointments], packages: [...current.packages.filter((item) => !item.id.startsWith('sim-')), ...simulation.packages], payments: [...current.payments.filter((item) => !item.id.startsWith('sim-')), ...simulation.payments] })); showNotice('Simulação carregada: 100 clientes fictícios.'); }}>Simular 100 clientes</button>
-            {state.clients.some((client) => client.id.startsWith('sim-')) && <button className="adm-secondary" onClick={() => { setState((current) => ({ ...current, clients: current.clients.filter((item) => !item.id.startsWith('sim-')), sessions: current.sessions.filter((item) => !item.id.startsWith('sim-')), appointments: current.appointments.filter((item) => !item.id.startsWith('sim-')), packages: current.packages.filter((item) => !item.id.startsWith('sim-')), payments: current.payments.filter((item) => !item.id.startsWith('sim-')) })); showNotice('Simulação removida.'); }}>Limpar simulação</button>}
             <button className="adm-secondary" onClick={exportBackup}>Exportar backup</button>
             <button className="adm-secondary" onClick={() => importRef.current?.click()}>Restaurar</button>
             <input ref={importRef} hidden type="file" accept=".json" onChange={importBackup} />

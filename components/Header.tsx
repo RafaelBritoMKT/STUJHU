@@ -2,8 +2,9 @@
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { assets, navigation } from '@/lib/assets';
+import { assets, navigation, podcorteWhatsappUrl } from '@/lib/assets';
 import { BookingLink } from './ui';
+import ExternalArrow from './ExternalArrow';
 import { scrollToSection } from '@/lib/scrollToSection';
 export default function Header() {
     const pathname = usePathname();
@@ -47,7 +48,7 @@ export default function Header() {
 
     return (
       <>
-        <header className={`header ${scrolled ? 'is-scrolled' : ''}`}>
+        <header className={`header ${scrolled ? 'is-scrolled' : ''} ${pathname === '/podcorte' ? 'header-podcorte' : ''}`}>
           <a className="header-logo" href={navHref('#inicio')} onClick={(event) => scrollToSection(event, '#inicio', pathname)} aria-label="STUJHU — início">
             <Image src={assets.logo} alt="STUJHU" width={96} height={53} priority />
           </a>
@@ -59,6 +60,11 @@ export default function Header() {
             ))}
           </nav>
           <div className="header-booking">
+            {pathname === '/podcorte' && (
+              <a className="button header-podcorte-btn" href={podcorteWhatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="Reservar minha gravação no PodCorte pelo WhatsApp (abre em nova aba)">
+                Reservar minha gravação <ExternalArrow className="arrow arrow-external" />
+              </a>
+            )}
             <BookingLink className="header-booking-btn">
               <span className="header-booking-text">Agendar horário</span>
             </BookingLink>
@@ -109,7 +115,16 @@ export default function Header() {
               ))}
             </nav>
             <div className="mobile-menu-footer">
-              <BookingLink className="mobile-menu-btn" />
+              {pathname === '/podcorte' ? (
+                <div className="mobile-menu-actions">
+                  <a className="button mobile-menu-podcorte-btn" href={podcorteWhatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="Reservar minha gravação no PodCorte pelo WhatsApp (abre em nova aba)">
+                    Reservar minha gravação
+                  </a>
+                  <BookingLink className="mobile-menu-btn" />
+                </div>
+              ) : (
+                <BookingLink className="mobile-menu-btn" />
+              )}
               <p className="mobile-menu-tagline">Uma cadeira. Um corte. Uma conversa.</p>
             </div>
           </div>

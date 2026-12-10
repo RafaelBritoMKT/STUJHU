@@ -33,6 +33,14 @@ const services: { name: string; drawing: ReactNode }[] = [
     name: 'Penteado',
     drawing: <><path d="M12 31c-1-10 7-19 19-19 10 0 17 6 17 15M17 29c2-8 8-12 18-11M22 29c4-4 9-6 16-5M13 40h34v8H13zM18 40v8m5-8v8m5-8v8m5-8v8m5-8v8m5-8v8" /></>,
   },
+  {
+    name: 'Massagem',
+    drawing: <><path d="M10 38c7-8 16-12 25-12 6 0 11 2 15 5M14 47c6-6 13-9 21-9 5 0 10 1 14 4M18 24c3-6 8-9 14-9M25 27c2-5 6-8 11-9M43 12c3 1 5 4 6 7M12 18c2 3 5 5 9 6" /><path d="M17 52h28" /></>,
+  },
+  {
+    name: 'Limpeza de pele',
+    drawing: <><path d="M30 8c9 0 15 7 15 17 0 12-7 24-15 27C22 49 15 37 15 25c0-10 6-17 15-17Z" /><path d="M22 27c2-2 5-2 7 0m4 0c2-2 5-2 7 0M26 38c3 2 6 2 9 0M48 12v8m-4-4h8M10 42v6m-3-3h6" /></>,
+  },
 ];
 
 export default function Services() {

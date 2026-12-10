@@ -25,8 +25,8 @@
 
 .services .service-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px clamp(24px, 4vw, 76px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px clamp(20px, 2.6vw, 48px);
   max-width: 1500px;
   margin: 56px auto 0;
   padding: 0;
@@ -303,10 +303,11 @@
 }
 
 @media (max-width: 768px) {
-  .services { padding-top: 48px; }
-  .services .service-list { margin-top: 20px; gap: 10px 16px; }
-  .services .service-list li { padding: 12px 8px 16px; gap: 8px; }
-  .services .service-list .service-illustration { width: 40px; height: 40px; }
+  .services { padding-top: 40px; padding-bottom: 40px; }
+  .services .service-list { margin-top: 16px; gap: 6px 14px; }
+  .services .service-list li { padding: 8px 6px 10px; gap: 6px; }
+  .services .service-list .service-illustration { width: 34px; height: 34px; }
+  .services .service-list h3 { font-size: 12px; }
 }
 
 @media (min-width: 1600px) {

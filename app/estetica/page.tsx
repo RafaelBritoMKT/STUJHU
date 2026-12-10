@@ -27,7 +27,7 @@ export default function EsteticaPage() {
                         </div>
                         <div className="professional-signature-badge">
                             <h1 id="estetica-professional-title" className="signature-calligraphy">
-                                Bárbara
+                                Barbara Liecheski
                             </h1>
                         </div>
                         <p className="professional-description">

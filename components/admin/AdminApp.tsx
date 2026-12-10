@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { barbaraPhoto, jhullianoPhoto } from '@/lib/adminPhotos';
 import { deleteCloudState, loadCloudState, saveCloudState } from '@/lib/adminCloud';
 import {
@@ -136,6 +136,53 @@ export default function AdminApp() {
   const stateCloudReadyFor = useRef<string | null>(null);
   const stateVersion = useRef(0);
   const stateSavedJson = useRef('');
+  type CloudSaveJob = {
+    data: unknown;
+    json: string;
+    versionRef: { current: number };
+    savedJsonRef: { current: string };
+  };
+  const cloudSaveQueues = useRef(new Map<string, { chain: Promise<void>; latest: CloudSaveJob | null; scheduled: boolean }>());
+  // Serializa os salvamentos por dataset e coalesce alterações rápidas:
+  // só o estado local mais novo pendente é enviado, sempre com a versão
+  // mais recente confirmada. Em conflito, reenvia o estado local com a
+  // versão do servidor em vez de descartar as alterações da tela.
+  const enqueueCloudSave = useCallback((dataset: string, job: CloudSaveJob) => {
+    let queue = cloudSaveQueues.current.get(dataset);
+    if (!queue) {
+      queue = { chain: Promise.resolve(), latest: null, scheduled: false };
+      cloudSaveQueues.current.set(dataset, queue);
+    }
+    queue.latest = job;
+    if (queue.scheduled) return;
+    queue.scheduled = true;
+    const currentQueue = queue;
+    currentQueue.chain = currentQueue.chain.then(async () => {
+      while (currentQueue.latest) {
+        const current = currentQueue.latest;
+        currentQueue.latest = null;
+        if (current.json === current.savedJsonRef.current) continue;
+        let saved = await saveCloudState(dataset, current.data, current.versionRef.current);
+        if (!saved.ok && saved.error === 'version_conflict' && !currentQueue.latest) {
+          current.versionRef.current = saved.version ?? current.versionRef.current;
+          saved = await saveCloudState(dataset, current.data, current.versionRef.current);
+        }
+        if (saved.ok) {
+          current.versionRef.current = saved.version ?? current.versionRef.current + 1;
+          current.savedJsonRef.current = current.json;
+          setCloudStatus('nuvem');
+        } else if (saved.error === 'version_conflict') {
+          current.versionRef.current = saved.version ?? current.versionRef.current;
+          if (!currentQueue.latest) {
+            showNotice('Não consegui sincronizar agora. Suas alterações continuam nesta tela.');
+          }
+        } else {
+          setCloudStatus('local');
+        }
+      }
+      currentQueue.scheduled = false;
+    });
+  }, []);
 
   useEffect(() => {
     if (loaded && currentAccount && stateOwnerId === currentAccount.id) localStorage.setItem(accountStorageKey(currentAccount), JSON.stringify(state));
@@ -182,23 +229,11 @@ export default function AdminApp() {
     if (!loaded || !accountsCloudReady.current) return;
     const json = JSON.stringify(accounts);
     if (json === accountsSavedJson.current) return;
-    const timer = window.setTimeout(async () => {
-      const saved = await saveCloudState('accounts', accounts, accountsVersion.current);
-      if (saved.ok) {
-        accountsVersion.current = saved.version ?? accountsVersion.current + 1;
-        accountsSavedJson.current = json;
-        setCloudStatus('nuvem');
-      } else if (saved.error === 'version_conflict' && Array.isArray(saved.data)) {
-        accountsVersion.current = saved.version ?? accountsVersion.current;
-        accountsSavedJson.current = JSON.stringify(saved.data);
-        setAccounts(saved.data);
-        showNotice('Acessos atualizados em outro aparelho. Recarreguei a versão da nuvem.');
-      } else {
-        setCloudStatus('local');
-      }
+    const timer = window.setTimeout(() => {
+      enqueueCloudSave('accounts', { data: accounts, json, versionRef: accountsVersion, savedJsonRef: accountsSavedJson });
     }, 600);
     return () => window.clearTimeout(timer);
-  }, [loaded, accounts]);
+  }, [loaded, accounts, enqueueCloudSave]);
 
   useEffect(() => {
     if (!loaded || !currentAccount) return;
@@ -245,24 +280,11 @@ export default function AdminApp() {
     const json = JSON.stringify(state);
     if (json === stateSavedJson.current) return;
     const account = currentAccount;
-    const timer = window.setTimeout(async () => {
-      const saved = await saveCloudState(accountDatasetKey(account), state, stateVersion.current);
-      if (saved.ok) {
-        stateVersion.current = saved.version ?? stateVersion.current + 1;
-        stateSavedJson.current = json;
-        setCloudStatus('nuvem');
-      } else if (saved.error === 'version_conflict' && saved.data) {
-        const nextState = { ...emptyState, ...saved.data };
-        stateVersion.current = saved.version ?? stateVersion.current;
-        stateSavedJson.current = JSON.stringify(nextState);
-        setState(nextState);
-        showNotice('Dados atualizados em outro aparelho. Recarreguei a versão da nuvem.');
-      } else {
-        setCloudStatus('local');
-      }
+    const timer = window.setTimeout(() => {
+      enqueueCloudSave(accountDatasetKey(account), { data: state, json, versionRef: stateVersion, savedJsonRef: stateSavedJson });
     }, 600);
     return () => window.clearTimeout(timer);
-  }, [loaded, state, currentAccount, stateOwnerId]);
+  }, [loaded, state, currentAccount, stateOwnerId, enqueueCloudSave]);
 
   const allServices = currentAccount?.original ? [...services, ...(state.procedures ?? [])] : [...(state.procedures ?? [])];
   const findService = (id: ServiceId) => allServices.find((service) => service.id === id) ?? (currentAccount?.original ? services[0] : { id, name: 'Sem procedimento', shortName: 'Sem procedimento', duration: 0, price: null });
@@ -724,7 +746,7 @@ export default function AdminApp() {
             <strong>{cloudStatus === 'nuvem' ? 'Dados na nuvem.' : cloudStatus === 'carregando' ? 'Conectando à nuvem...' : 'Modo local.'}</strong>{' '}
             {cloudStatus === 'nuvem'
               ? 'Acessos e registros sincronizam entre aparelhos. A entrada é por perfil, sem login real.'
-              : 'Sem conexão com a nuvem agora; os dados ficam neste aparelho até sincronizar.'}
+              : 'Sem conexão com a nuvem agora. Os dados ficam neste aparelho até sincronizar.'}
           </div>
         </section>
       </main>
@@ -792,7 +814,7 @@ export default function AdminApp() {
     ...state.sessions.filter((session) => session.nextReturn === selectedDate).map((session) => ({ id: `session-${session.id}`, clientId: session.clientId, label: `Retorno após sessão de ${formatDate(session.date)}`, time: session.nextReturnTime || '', source: 'session' as const, sourceId: session.id, serviceId: session.serviceId })),
   ].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
   const selectedDayItems = [
-    ...selectedAppointments.map((item) => ({ id: item.id, clientId: item.clientId, time: item.time, kind: item.kind ?? 'agendamento', title: `${item.time} · ${item.kind === 'retorno' ? 'Retorno' : 'Agendamento'} · ${clientName(item.clientId)}`, detail: `${findService(item.serviceId).shortName} · ${findService(item.serviceId).duration} min · ${item.status}`, notes: item.notes, appointment: item, returnItem: null })),
+    ...selectedAppointments.map((item) => ({ id: item.id, clientId: item.clientId, time: item.time, kind: item.kind ?? 'agendamento', title: `${item.time} · ${item.kind === 'retorno' ? 'Retorno' : 'Agendamento'} · ${clientName(item.clientId)}`, detail: `${findService(item.serviceId).shortName} · ${findService(item.serviceId).duration} min · ${item.status === 'concluido' ? 'concluído' : item.status}`, notes: item.notes, appointment: item, returnItem: null })),
     ...selectedReturns.map((item) => ({ id: item.id, clientId: item.clientId, time: item.time || '99:99', kind: 'retorno' as const, title: `${item.time ? `${item.time} · ` : ''}Retorno · ${clientName(item.clientId)}`, detail: `${item.label}${item.time ? '' : ' · horário não definido'}`, notes: '', appointment: null, returnItem: item })),
   ].sort((a, b) => a.time.localeCompare(b.time));
   const todaySchedule = [
@@ -810,7 +832,7 @@ export default function AdminApp() {
     setAppointmentForm((current) => ({ ...current, date: value }));
   };
 
-  const calendarPanel = (
+  const renderCalendar = (onSelect?: (value: string) => void) => (
                 <div className="adm-calendar" aria-label="Calendário da agenda">
                   <div className="adm-calendar-head">
                     <button type="button" onClick={() => moveCalendar(-1)} aria-label="Mês anterior">‹</button>
@@ -827,7 +849,7 @@ export default function AdminApp() {
                           type="button"
                           key={day.value}
                           className={`${day.currentMonth ? '' : 'outside'} ${day.value === selectedDate ? 'selected' : ''} ${day.value === today() ? 'today' : ''}`}
-                          onClick={() => selectCalendarDate(day.value)}
+                          onClick={() => (onSelect ? onSelect(day.value) : selectCalendarDate(day.value))}
                           aria-label={`${formatDate(day.value)}: ${appointmentCount} agendamento(s), ${returnCount} retorno(s)`}
                         >
                           <span>{day.day}</span>
@@ -836,7 +858,7 @@ export default function AdminApp() {
                       );
                     })}
                   </div>
-                  <button type="button" className="adm-secondary adm-calendar-today" onClick={() => selectCalendarDate(today())}>Hoje</button>
+                  <button type="button" className="adm-secondary adm-calendar-today" onClick={() => (onSelect ? onSelect(today()) : selectCalendarDate(today()))}>Hoje</button>
                 </div>
   );
   const renderDayList = (readOnly: boolean) => (
@@ -874,7 +896,7 @@ export default function AdminApp() {
                   <button className="adm-primary">Salvar agendamento</button>
                 </form>
 
-                {calendarPanel}
+                {renderCalendar()}
               </div>
 
               {renderDayList(false)}
@@ -932,21 +954,21 @@ export default function AdminApp() {
             <button className="adm-primary" onClick={() => { setView('pacotes'); setClientForm(newClient(user)); }}>+ Novo cliente</button>
           </div>}
         </header>
-        <div className="adm-preview-banner">Prévia funcional neste aparelho. Login real e sincronização em nuvem entram na ativação do banco.</div>
+        <div className="adm-preview-banner">{cloudStatus === 'nuvem' ? 'Dados salvos na nuvem. A entrada é por perfil, sem login real.' : cloudStatus === 'carregando' ? 'Conectando à nuvem...' : 'Sem conexão com a nuvem agora. Os dados ficam neste aparelho até sincronizar.'}</div>
         {notice && <div className="adm-notice" role="status">{notice}</div>}
         {settingsPanel}
 
         {view === 'dashboard' && isJhulliano && (
           <section className="adm-panel">
-            <div className="adm-panel-head"><div><p className="adm-eyebrow">StuJhu · Estética</p><h2>Calendário</h2><p className="adm-muted">Clique em uma data para ver horários marcados, retornos e sessões.</p></div></div>
-            {calendarPanel}
+            <div className="adm-panel-head"><div><p className="adm-eyebrow">StuJhu · Estética</p><h2>Calendário</h2><p className="adm-muted">Clique em uma data para ver os horários do dia na aba Agendamento.</p></div></div>
+            {renderCalendar((value) => { selectCalendarDate(value); if (isOriginalJhulliano) setView('agendamento'); })}
           </section>
         )}
 
         {view === 'agendamento' && isOriginalJhulliano && (
           <section className="adm-panel">
             <div className="adm-panel-head"><div><p className="adm-eyebrow">StuJhu · Barbearia</p><h2>Agendamento</h2></div></div>
-            {renderDayList(false)}
+            {renderDayList(true)}
           </section>
         )}
 
@@ -1158,6 +1180,7 @@ export default function AdminApp() {
                   <div>
                     <strong>{client.name} · {service.shortName}</strong>
                     <small>{pack.usedSessions}/{pack.totalSessions} sessões usadas · {remaining} restante(s)</small>
+                    <small>Data de referência da ordenação: {referenceDate(client.id, pack.serviceId) ? formatDate(referenceDate(client.id, pack.serviceId)) : 'sem agendamento ou retorno'}</small>
                     <small>{statusText}</small>
                     <small>{client.contactConsent ? messageText : 'Contato não autorizado na ficha.'}</small>
                   </div>
@@ -1172,7 +1195,7 @@ export default function AdminApp() {
               const phone = client.phone.replace(/\D/g, '');
               const whatsappPhone = phone.length === 10 || phone.length === 11 ? `55${phone}` : phone;
               const message = encodeURIComponent(`Olá, ${client.name.split(' ')[0]}! Tudo bem? Aqui é do StuJhu. Gostaríamos de saber como você está desde o último atendimento e como tem sido sua evolução. Podemos ajudar em algo?`);
-              const clientReferenceDate = referenceDate(client.id); return <div className="adm-row adm-row-actions" key={client.id}><div><strong>{client.name}</strong><small>{findService(client.serviceId).shortName}</small><small>{clientReferenceDate ? `${clientReferenceDate >= today() ? 'Próximo agendamento/retorno' : 'Agendamento/retorno vencido'}: ${formatDate(clientReferenceDate)}` : 'Sem agendamento ou retorno'}</small><small>{!client.contactConsent ? 'Contato não autorizado' : pending ? `Contato pendente desde ${formatDate(due)}` : `Próximo contato: ${formatDate(due)}`}</small><small>Último contato: {client.lastContact ? formatDate(client.lastContact) : 'Não registrado'} · Retorno: {formatDate(client.returnDate)}</small></div>{client.contactConsent && <div className="adm-actions"><a href={`https://wa.me/${whatsappPhone}?text=${message}`} target="_blank" rel="noreferrer">Abrir WhatsApp</a><button onClick={() => { if (window.confirm('Confirma que a mensagem foi enviada?')) setState((current) => ({ ...current, clients: current.clients.map((item) => item.id === client.id ? { ...item, lastContact: today() } : item) })); }}>Confirmar envio</button></div>}</div>;
+              const clientReferenceDate = referenceDate(client.id); return <div className="adm-row adm-row-actions" key={client.id}><div><strong>{client.name}</strong><small>{findService(client.serviceId).shortName}</small><small>Data de referência da ordenação: {clientReferenceDate ? formatDate(clientReferenceDate) : 'sem agendamento ou retorno'}</small><small>{clientReferenceDate ? `${clientReferenceDate >= today() ? 'Próximo agendamento/retorno' : 'Agendamento/retorno vencido'}: ${formatDate(clientReferenceDate)}` : 'Sem agendamento ou retorno'}</small><small>{!client.contactConsent ? 'Contato não autorizado' : pending ? `Contato pendente desde ${formatDate(due)}` : `Próximo contato: ${formatDate(due)}`}</small><small>Último contato: {client.lastContact ? formatDate(client.lastContact) : 'Não registrado'} · Retorno: {formatDate(client.returnDate)}</small></div>{client.contactConsent && <div className="adm-actions"><a href={`https://wa.me/${whatsappPhone}?text=${message}`} target="_blank" rel="noreferrer">Abrir WhatsApp</a><button onClick={() => { if (window.confirm('Confirma que a mensagem foi enviada?')) setState((current) => ({ ...current, clients: current.clients.map((item) => item.id === client.id ? { ...item, lastContact: today() } : item) })); }}>Confirmar envio</button></div>}</div>;
             })}
             {!followReminders.length && <p className="adm-empty">Nenhum cliente encontrado.</p>}
           </section>

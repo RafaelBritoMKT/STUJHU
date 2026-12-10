@@ -120,7 +120,6 @@ export default function Header() {
                   <a className="button mobile-menu-podcorte-btn" href={podcorteWhatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="Reservar minha gravação no PodCorte pelo WhatsApp (abre em nova aba)">
                     Reservar minha gravação
                   </a>
-                  <BookingLink className="mobile-menu-btn" />
                 </div>
               ) : (
                 <BookingLink className="mobile-menu-btn" />

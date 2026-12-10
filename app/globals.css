@@ -2710,6 +2710,12 @@ main {
   color: #fff;
 }
 @media (max-width: 1023px) {
-  /* No room beside Agendar horario in the mobile header; it lives in the menu. */
-  .header-booking .header-podcorte-btn { display: none; }
+  /* Mobile PodCorte: Reservar minha gravacao replaces Agendar horario. */
+  .header-podcorte .header-booking .header-booking-btn { display: none; }
+  .header-podcorte .header-booking .header-podcorte-btn {
+    padding: 8px 12px;
+    font-size: 9.5px;
+    letter-spacing: .05em;
+    gap: 6px;
+  }
 }

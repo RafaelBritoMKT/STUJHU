@@ -17,7 +17,7 @@ export default function Hero() {
       <div className="hero-copy">
         <p className="hero-eyebrow" aria-hidden="true">
           <span className="hero-eyebrow-line" />
-          ESTÉTICA MASCULINA AUTORAL
+          ESTÉTICA AUTORAL
         </p>
         <h1 id="hero-title">
           <Lines lines={['O corte é apenas', 'parte da', 'experiência.']} />

@@ -50,12 +50,6 @@ export default function Estetica() {
                         <img src={esteticaClientPhoto} alt="Cliente em atendimento de estética com Barbara Liecheski no StuJhu" />
                     </div>
                 </div>
-                <div className="rating" role="img" aria-label="5,0 de 5, em 92 avaliações no Google">
-                    <span className="rating-value" aria-hidden="true">5,0</span>
-                    <span className="stars metal-text" aria-hidden="true">★★★★★</span>
-                    <p aria-hidden="true">92 avaliações<br />no Google</p>
-                    <span className="google-mark" aria-hidden="true">G</span>
-                </div>
             </section>
         </>
     );

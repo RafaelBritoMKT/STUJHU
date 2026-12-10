@@ -369,6 +369,7 @@
 
 @media (min-width: 1100px) {
   .estetica-clients {
+    grid-template-columns: 1.3fr .85fr minmax(340px, 440px);
     min-height: calc(100vh - 76px);
     align-content: center;
   }

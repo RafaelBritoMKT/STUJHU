@@ -15,6 +15,7 @@ alter table public.admin_state enable row level security;
 
 revoke all on table public.admin_state from anon;
 revoke all on table public.admin_state from authenticated;
+grant usage on schema public to service_role;
 grant select, insert, update, delete on table public.admin_state to service_role;
 
 -- Bucket privado reservado para fotos clínicas numa etapa futura.

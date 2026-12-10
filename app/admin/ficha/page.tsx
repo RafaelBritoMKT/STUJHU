@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AdminState, emptyState, services } from '@/components/admin/types';
+import { loadCloudState } from '@/lib/adminCloud';
 import '../admin.css';
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -22,7 +23,7 @@ const ageFrom = (birthDate: string) => {
 
 export default function FichaPage() {
   const loaded = useSyncExternalStore(() => () => undefined, () => true, () => false);
-  const state: AdminState = (() => {
+  const [state, setState] = useState<AdminState>(() => {
     if (typeof window === 'undefined') return emptyState;
     try {
       const accountId = sessionStorage.getItem('stujhu_admin_user_preview');
@@ -32,14 +33,26 @@ export default function FichaPage() {
     } catch {
       return emptyState;
     }
-  })();
+  });
+  const [cloudLoaded, setCloudLoaded] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    const accountId = sessionStorage.getItem('stujhu_admin_user_preview');
+    const dataset = !accountId || accountId === 'barbara' || accountId === 'jhulliano' || accountId === 'Barbara Liecheski' || accountId === 'Jhulliano' ? 'original' : accountId;
+    loadCloudState<AdminState>(dataset).then((cloud) => {
+      if (cancelled) return;
+      if (cloud.ok && cloud.exists && cloud.data) setState({ ...emptyState, ...cloud.data });
+      setCloudLoaded(true);
+    });
+    return () => { cancelled = true; };
+  }, []);
   const clientId = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('id') ?? '';
   const client = state.clients.find((item) => item.id === clientId);
   const accountId = typeof window === 'undefined' ? '' : sessionStorage.getItem('stujhu_admin_user_preview');
   const allServices = !accountId || accountId === 'barbara' || accountId === 'jhulliano' || accountId === 'Barbara Liecheski' || accountId === 'Jhulliano' ? [...services, ...(state.procedures ?? [])] : [...(state.procedures ?? [])];
   const serviceName = (id: string) => allServices.find((service) => service.id === id)?.shortName ?? id;
 
-  if (!loaded) return <div className="adm-loading">Carregando ficha...</div>;
+  if (!loaded || (!cloudLoaded && !client)) return <div className="adm-loading">Carregando ficha...</div>;
   if (!client) {
     return (
       <main className="adm-ficha-page">

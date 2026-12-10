@@ -2,20 +2,50 @@
 
 Rota: `/admin`
 
-## Estado da prévia
+## Estado atual
 
-A interface está funcional para aprovação visual e de fluxo. Nesta etapa, os registros ficam apenas no navegador usado para testar. Não cadastrar clientes reais antes da ativação da nuvem.
+Supabase conectado pela integração da Vercel ao projeto `stujhu`
+(projeto Supabase StuJhu, ref `tcbgljszliyiyxncikjp`, organização Rafael
+Free, região us-west-2). Variáveis sincronizadas em Production e Preview.
 
-## Ativação em nuvem
+Por decisão do Brito, a entrada continua por perfil (Barbara, Jhulliano e
+acessos criados), sem login real. Quem tiver o link do Admin consegue
+entrar em um perfil sem senha. Senhas opcionais criadas dentro do Admin
+são apenas uma barreira local de interface, não autenticação de verdade.
 
-1. Criar um projeto Supabase em conta sob controle da StuJhu/cliente.
-2. Executar `docs/admin-supabase.sql` no SQL Editor.
-3. Criar os usuários de Barbara Liecheski e Jhulliano no Supabase Auth, cada um com e-mail e senha próprios.
-4. Inserir os dois usuários em `admin_profiles`, ligando `auth.users.id` ao nome e papel.
-5. Criar bucket privado `clinical-photos` e aplicar políticas para usuários autenticados cadastrados em `admin_profiles`.
-6. Configurar na Vercel:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-7. Trocar a camada local da prévia pelas consultas autenticadas ao Supabase e testar isolamento, fotos, backup e recuperação antes de liberar dados reais.
+## Arquitetura de dados
 
-Nunca colocar `service_role` no navegador ou no repositório.
+- Tabela `public.admin_state` (ver `docs/admin-supabase.sql`):
+  - linha `accounts`: acessos/perfis criados;
+  - linha `original`: dataset compartilhado de Barbara e Jhulliano;
+  - uma linha por acesso novo (id do acesso): dataset isolado, nasce em branco.
+- O dataset completo do Admin (procedimentos, clientes, sessões,
+  agendamentos, pacotes, pagamentos e fotos comprimidas em data URL)
+  fica em JSONB, com `version` para controle de concorrência entre aparelhos.
+- O navegador chama apenas `/api/admin/state` (Next.js, server-side).
+  Essa API usa `SUPABASE_SERVICE_ROLE_KEY`/`SUPABASE_SECRET_KEY` somente
+  no servidor. Nenhuma chave secreta vai para o navegador ou repositório.
+- RLS ligado em `admin_state`, sem policies para `anon`/`authenticated`
+  e com grants revogados: acesso direto ao banco com anon/publishable
+  key não lê nem escreve.
+- Bucket privado `clinical-photos` criado sem policies públicas,
+  reservado para uma etapa futura de fotos fora do JSONB.
+- Sem conexão com a nuvem, o Admin usa o cache local do aparelho e
+  volta a sincronizar quando a API responder.
+
+## Limites conhecidos
+
+- Cada salvamento envia o dataset inteiro; o limite prático é o corpo
+  da requisição na Vercel (API rejeita acima de ~4 MB). Fotos são
+  comprimidas no navegador, mas muitos clientes com fotos vão exigir
+  migrar as imagens para o bucket `clinical-photos`.
+- Plano Free do Supabase: 500 MB de banco, pausa após inatividade.
+- Sem login real, a proteção é o sigilo do link. Para dados reais em
+  produção definitiva, ativar Supabase Auth com e-mails próprios e
+  policies por usuário.
+
+## Exportação/migração
+
+Os dados podem ser exportados depois (dump do Postgres + arquivos do
+Storage) e importados em outra conta/projeto, reconfigurando chaves,
+variáveis na Vercel e permissões.

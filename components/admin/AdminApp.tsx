@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { barbaraPhoto, jhullianoPhoto } from '@/lib/adminPhotos';
+import { deleteCloudState, loadCloudState, saveCloudState } from '@/lib/adminCloud';
 import {
   AdminState,
   Appointment,
@@ -61,6 +62,7 @@ const ageFrom = (birthDate: string) => {
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char);
 
 const accountStorageKey = (account: AccessAccount) => account.original ? storageKey : `${storageKey}_${account.id}`;
+const accountDatasetKey = (account: AccessAccount) => account.original ? 'original' : account.id;
 function loadAccountState(account: AccessAccount | null): AdminState {
   if (!account || typeof window === 'undefined') return emptyState;
   try {
@@ -127,6 +129,13 @@ export default function AdminApp() {
   const [gearMenuAccountId, setGearMenuAccountId] = useState('');
   const [settingsForm, setSettingsForm] = useState({ name: '', photo: '', currentPassword: '', newPassword: '' });
   const [newAccountForm, setNewAccountForm] = useState({ name: '', role: 'Barbeiro', photo: '', password: '' });
+  const [cloudStatus, setCloudStatus] = useState<'carregando' | 'nuvem' | 'local'>('carregando');
+  const accountsCloudReady = useRef(false);
+  const accountsVersion = useRef(0);
+  const accountsSavedJson = useRef('');
+  const stateCloudReadyFor = useRef<string | null>(null);
+  const stateVersion = useRef(0);
+  const stateSavedJson = useRef('');
 
   useEffect(() => {
     if (loaded && currentAccount && stateOwnerId === currentAccount.id) localStorage.setItem(accountStorageKey(currentAccount), JSON.stringify(state));
@@ -134,6 +143,126 @@ export default function AdminApp() {
   useEffect(() => {
     if (loaded) localStorage.setItem(accountsKey, JSON.stringify(accounts));
   }, [loaded, accounts]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    let cancelled = false;
+    (async () => {
+      const cloud = await loadCloudState<AccessAccount[]>('accounts');
+      if (cancelled) return;
+      if (cloud.ok && cloud.exists && Array.isArray(cloud.data) && cloud.data.length) {
+        const nextAccounts = cloud.data.map((account) => account.original ? account : { ...account, access: 'estetica' as const });
+        accountsVersion.current = cloud.version ?? 0;
+        accountsSavedJson.current = JSON.stringify(nextAccounts);
+        accountsCloudReady.current = true;
+        setAccounts(nextAccounts);
+        setCloudStatus('nuvem');
+        return;
+      }
+      if (cloud.ok && !cloud.exists) {
+        const localAccounts = accounts;
+        const saved = await saveCloudState('accounts', localAccounts, 0);
+        if (cancelled) return;
+        if (saved.ok) {
+          accountsVersion.current = saved.version ?? 1;
+          accountsSavedJson.current = JSON.stringify(localAccounts);
+          accountsCloudReady.current = true;
+          setCloudStatus('nuvem');
+          return;
+        }
+      }
+      setCloudStatus('local');
+    })();
+    return () => { cancelled = true; };
+    // Carrega as contas da nuvem uma vez; alterações posteriores são salvas no efeito abaixo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
+
+  useEffect(() => {
+    if (!loaded || !accountsCloudReady.current) return;
+    const json = JSON.stringify(accounts);
+    if (json === accountsSavedJson.current) return;
+    const timer = window.setTimeout(async () => {
+      const saved = await saveCloudState('accounts', accounts, accountsVersion.current);
+      if (saved.ok) {
+        accountsVersion.current = saved.version ?? accountsVersion.current + 1;
+        accountsSavedJson.current = json;
+        setCloudStatus('nuvem');
+      } else if (saved.error === 'version_conflict' && Array.isArray(saved.data)) {
+        accountsVersion.current = saved.version ?? accountsVersion.current;
+        accountsSavedJson.current = JSON.stringify(saved.data);
+        setAccounts(saved.data);
+        showNotice('Acessos atualizados em outro aparelho. Recarreguei a versão da nuvem.');
+      } else {
+        setCloudStatus('local');
+      }
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [loaded, accounts]);
+
+  useEffect(() => {
+    if (!loaded || !currentAccount) return;
+    let cancelled = false;
+    const account = currentAccount;
+    const dataset = accountDatasetKey(account);
+    stateCloudReadyFor.current = null;
+    (async () => {
+      const cloud = await loadCloudState<AdminState>(dataset);
+      if (cancelled) return;
+      if (cloud.ok && cloud.exists && cloud.data) {
+        const nextState = { ...emptyState, ...cloud.data };
+        stateVersion.current = cloud.version ?? 0;
+        stateSavedJson.current = JSON.stringify(nextState);
+        stateCloudReadyFor.current = account.id;
+        setState(nextState);
+        setStateOwnerId(account.id);
+        setCloudStatus('nuvem');
+        return;
+      }
+      if (cloud.ok && !cloud.exists) {
+        const localState = loadAccountState(account);
+        const saved = await saveCloudState(dataset, localState, 0);
+        if (cancelled) return;
+        if (saved.ok) {
+          stateVersion.current = saved.version ?? 1;
+          stateSavedJson.current = JSON.stringify(localState);
+          stateCloudReadyFor.current = account.id;
+          setState(localState);
+          setStateOwnerId(account.id);
+          setCloudStatus('nuvem');
+          return;
+        }
+      }
+      stateCloudReadyFor.current = account.id;
+      setCloudStatus('local');
+    })();
+    return () => { cancelled = true; };
+  }, [loaded, currentAccountId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!loaded || !currentAccount || stateOwnerId !== currentAccount.id) return;
+    if (stateCloudReadyFor.current !== currentAccount.id) return;
+    const json = JSON.stringify(state);
+    if (json === stateSavedJson.current) return;
+    const account = currentAccount;
+    const timer = window.setTimeout(async () => {
+      const saved = await saveCloudState(accountDatasetKey(account), state, stateVersion.current);
+      if (saved.ok) {
+        stateVersion.current = saved.version ?? stateVersion.current + 1;
+        stateSavedJson.current = json;
+        setCloudStatus('nuvem');
+      } else if (saved.error === 'version_conflict' && saved.data) {
+        const nextState = { ...emptyState, ...saved.data };
+        stateVersion.current = saved.version ?? stateVersion.current;
+        stateSavedJson.current = JSON.stringify(nextState);
+        setState(nextState);
+        showNotice('Dados atualizados em outro aparelho. Recarreguei a versão da nuvem.');
+      } else {
+        setCloudStatus('local');
+      }
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [loaded, state, currentAccount, stateOwnerId]);
 
   const allServices = currentAccount?.original ? [...services, ...(state.procedures ?? [])] : [...(state.procedures ?? [])];
   const findService = (id: ServiceId) => allServices.find((service) => service.id === id) ?? (currentAccount?.original ? services[0] : { id, name: 'Sem procedimento', shortName: 'Sem procedimento', duration: 0, price: null });
@@ -250,6 +379,7 @@ export default function AdminApp() {
   function removeAccount(account: AccessAccount) {
     if (!window.confirm(`Remover o acesso de ${account.name}?`)) return;
     setAccounts((current) => current.filter((item) => item.id !== account.id));
+    if (!account.original) void deleteCloudState(account.id);
     if (settingsAccountId === account.id) setSettingsAccountId('');
     setGearMenuAccountId('');
     if (currentAccountId === account.id) {
@@ -591,7 +721,10 @@ export default function AdminApp() {
           {accessNotice && !settingsPanel && <p className="adm-notice">{accessNotice}</p>}
           {settingsPanel}
           <div className="adm-cloud-note">
-            <strong>Prévia para aprovação.</strong> Os acessos e senhas desta prévia ficam neste aparelho. Não cadastre clientes reais nesta prévia.
+            <strong>{cloudStatus === 'nuvem' ? 'Dados na nuvem.' : cloudStatus === 'carregando' ? 'Conectando à nuvem...' : 'Modo local.'}</strong>{' '}
+            {cloudStatus === 'nuvem'
+              ? 'Acessos e registros sincronizam entre aparelhos. A entrada é por perfil, sem login real.'
+              : 'Sem conexão com a nuvem agora; os dados ficam neste aparelho até sincronizar.'}
           </div>
         </section>
       </main>

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
-import { assets } from '@/lib/assets';
+import { assets, podcorteWhatsappUrl } from '@/lib/assets';
 import { Photo } from '@/components/ui';
 
 export const metadata: Metadata = {
@@ -82,6 +82,9 @@ export default function PodCortePage() {
                                     <p className="podcorte-cta-title">Sua história conecta. Sua rede cresce.</p>
                                     <p className="podcorte-cta-copy">Garanta sua data no StuJhu e consolide sua autoridade em uma rede de oportunidades empresariais. Vagas limitadas.</p>
                                 </div>
+                                <a className="button podcorte-cta-button" href={podcorteWhatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="Reservar minha gravação no PodCorte pelo WhatsApp (abre em nova aba)">
+                                    Reservar minha gravação
+                                </a>
                             </div>
                         </div>
                     </div>

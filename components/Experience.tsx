@@ -30,7 +30,9 @@ export default function Experience() {
         // Auto-glide loop for mobile/tablet (right to left continuous scroll)
         const scrollStep = () => {
             if (isMobileOrTablet() && isVisible && !isInteracting) {
-                const firstSetWidth = track.scrollWidth / 2;
+                const firstFrame = track.children[0] as HTMLElement | undefined;
+                const firstClone = track.children[frames.length] as HTMLElement | undefined;
+                const firstSetWidth = firstFrame && firstClone ? firstClone.offsetLeft - firstFrame.offsetLeft : track.scrollWidth / 2;
                 if (firstSetWidth > 0) {
                     viewport.scrollLeft += 0.85;
                     if (viewport.scrollLeft >= firstSetWidth) {
@@ -86,7 +88,7 @@ export default function Experience() {
             <div className="experience-heading">
                 <p className="eyebrow">Experiência</p>
                 <h2 id="experience-title">Mais que<br /><em>um corte.</em></h2>
-                <div className="gallery-direction" aria-hidden="true"><span>01 — 04</span><LongArrowRight /></div>
+                <div className="gallery-direction" aria-hidden="true"><span>01 / 04</span><LongArrowRight /></div>
             </div>
             <div 
                 ref={viewportRef} 

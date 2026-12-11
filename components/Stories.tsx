@@ -16,7 +16,7 @@ export type StorySlide = {
 // not a client testimonial. Navigation becomes available when more slides exist.
 const institutionalStories: readonly StorySlide[] = [{
   id: 'conexoes',
-  lines: ['Toda cadeira tem uma história.', 'Toda história gera uma conexão.'],
+  lines: ['Corte, conversa e presença.', 'Cada atendimento vira memória.'],
   photo: assets.story,
   alt: 'Jhulliano atrás de um cliente com cabelo e barba finalizados no Studio',
 }];
@@ -61,11 +61,13 @@ export default function Stories({ slides = institutionalStories }: { slides?: re
           <p>{story.lines.map((line) => <span key={line}>{line}</span>)}</p>
           {story.author && <p className="story-author">{story.author}</p>}
         </div>
-        <div className="story-navigation" role="group" aria-label="Navegação das histórias">
-          <button type="button" onClick={() => move(-1)} disabled={!hasMoreStories} aria-label="História anterior" aria-controls="story-statement story-photo"><StoryArrow previous /></button>
-          <button type="button" onClick={() => move(1)} disabled={!hasMoreStories} aria-label="Próxima história" aria-controls="story-statement story-photo"><StoryArrow /></button>
-          {hasMoreStories && <span className="story-position" aria-live="polite">{index + 1} / {entries.length}</span>}
-        </div>
+        {hasMoreStories && (
+          <div className="story-navigation" role="group" aria-label="Navegação das histórias">
+            <button type="button" onClick={() => move(-1)} aria-label="História anterior" aria-controls="story-statement story-photo"><StoryArrow previous /></button>
+            <button type="button" onClick={() => move(1)} aria-label="Próxima história" aria-controls="story-statement story-photo"><StoryArrow /></button>
+            <span className="story-position" aria-live="polite">{index + 1} / {entries.length}</span>
+          </div>
+        )}
       </div>
       <div id="story-photo" className="story-image-block">
         <Photo src={story.photo} alt={story.alt} className="story-photo reveal-image" sizes="(max-width: 700px) 78vw, (max-width: 1100px) 38vw, (max-width: 1600px) 20vw, 310px" />

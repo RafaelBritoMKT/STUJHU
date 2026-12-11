@@ -88,7 +88,7 @@ export default function FichaPage() {
         <h2>Dados e anamnese</h2>
         {client.initialPhoto && <img className="adm-client-photo" src={client.initialPhoto} alt={`Foto inicial de ${client.name}`} />}
         <div className="adm-detail-grid">
-          <p><span>Nascimento</span>{formatDate(client.birthDate)} · {ageFrom(client.birthDate)}</p>
+          <p><span>Nascimento</span>{client.birthDate ? `${formatDate(client.birthDate)}${ageFrom(client.birthDate) ? ` · ${ageFrom(client.birthDate)}` : ''}` : 'Não definido'}</p>
           <p><span>Retorno</span>{formatDate(client.returnDate)}{client.returnTime ? ` às ${client.returnTime}` : ''}</p>
           <p><span>Queixas e sintomas</span>{client.symptoms || 'Não informado'}</p>
           <p><span>Intensidade da dor</span>{client.painLevel || 'Não informado'}</p>
@@ -105,7 +105,7 @@ export default function FichaPage() {
         <h2>Agendamentos e retornos</h2>
         {clientAppointments.map((item) => (
           <div className="adm-row" key={item.id}>
-            <div><strong>{formatDate(item.date)} às {item.time} · {item.kind === 'retorno' ? 'Retorno' : 'Agendamento'}</strong><small>{serviceName(item.serviceId)} · {item.status}</small></div>
+            <div><strong>{formatDate(item.date)} às {item.time} · {item.kind === 'retorno' ? 'Retorno' : 'Agendamento'}</strong><small>{serviceName(item.serviceId)} · {item.status === 'concluido' ? 'concluído' : item.status}</small></div>
           </div>
         ))}
         {!clientAppointments.length && <p className="adm-empty">Nenhum agendamento ou retorno.</p>}

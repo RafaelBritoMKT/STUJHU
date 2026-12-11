@@ -32,7 +32,6 @@ export default function Home() {
                 <Booking />
             </main>
             <Footer />
-            <div id="contato" aria-hidden="true" />
             <WhatsAppButton />
             <CustomCursor />
             <Motion />

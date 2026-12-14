@@ -80,7 +80,7 @@
 .stories {
   position: relative;
   display: grid;
-  grid-template-columns: 1.3fr .85fr minmax(190px, .9fr) .55fr;
+  grid-template-columns: 1.3fr .85fr minmax(220px, .95fr);
   gap: clamp(22px, 2.65vw, 50px);
   align-items: center;
   padding-top: clamp(82px, 8vw, 135px);
@@ -142,7 +142,7 @@
 .stories .google-mark { display: block; margin-top: 19px; font: 500 25px/1 Arial, sans-serif; color: #5b6051; }
 
 @media (min-width: 1680px) {
-  .stories { gap: 52px; grid-template-columns: 1.35fr .85fr 310px .6fr; }
+  .stories { gap: 52px; grid-template-columns: 1.35fr .85fr 340px; }
 }
 
 @media (max-width: 1023px) {

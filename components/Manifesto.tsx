@@ -1,9 +1,97 @@
+'use client';
+
+import { useRef } from 'react';
 import { assets } from '@/lib/assets';
+import { jhullianoServicePhoto, studioEnvironmentPhoto } from '@/lib/feedbackPhotos';
 import { Lines, Photo } from './ui';
+
+const studioPhotos = [
+    {
+        src: assets.studio,
+        alt: 'Jhulliano de braços abertos mostrando o estúdio, entre cadeiras verdes, espelhos e iluminação geométrica',
+        caption: 'STUJHU',
+        note: 'Meu espaço.',
+    },
+    {
+        src: studioEnvironmentPhoto,
+        alt: 'Interior do StuJhu com divisória de madeira, nichos com produtos, plantas e porta de vidro ao fundo',
+        caption: 'O ESTÚDIO',
+        note: 'Para relaxar.',
+    },
+    {
+        src: jhullianoServicePhoto,
+        alt: 'Jhulliano sorrindo durante o atendimento a um cliente, com a parede verde e o logo do StuJhu ao fundo',
+        caption: 'NA CADEIRA',
+        note: 'Corte e conversa.',
+    },
+];
+
 export default function Manifesto() {
-    return <section id="manifesto" className="manifesto light section" aria-labelledby="manifesto-title">
-    <div className="manifesto-stage"><div className="manifesto-copy"><p className="eyebrow">Nosso manifesto</p><h2 id="manifesto-title"><Lines lines={['Uma cadeira.', 'Um corte.', 'Uma conversa.']}/></h2>
-    <div className="manifesto-bottom"><h3>Mais que um studio,<br />um encontro real.</h3><p>Mais que estética, criamos conexões reais. Aqui, o cuidado vai além do espelho. É sobre identidade, confiança e o homem que você escolhe ser todos os dias.</p></div></div>
-    <figure className="manifesto-figure"><Photo src={assets.studio} alt="Jhulliano de braços abertos no studio, entre cadeiras verdes, espelhos e iluminação geométrica" sizes="(max-width: 700px) 82vw, (max-width: 1099px) 39vw, 410px"/><figcaption>STUJHU <span>Um encontro real.</span></figcaption></figure></div>
-  </section>;
+    const trackRef = useRef<HTMLDivElement>(null);
+
+    function move(direction: number) {
+        const track = trackRef.current;
+        if (!track) return;
+        const slide = track.children[0] as HTMLElement | undefined;
+        const width = slide ? slide.offsetWidth + 18 : track.clientWidth;
+        track.scrollBy({ left: direction * width, behavior: 'smooth' });
+    }
+
+    return (
+        <section id="manifesto" className="manifesto light section" aria-labelledby="manifesto-title">
+            <div className="manifesto-stage">
+                <div className="manifesto-copy">
+                    <p className="eyebrow">Nossa história</p>
+                    <h2 id="manifesto-title">
+                        <Lines lines={['Um espaço', 'que nasceu', 'em oração.']} />
+                    </h2>
+                    <div className="manifesto-bottom">
+                        <h3>
+                            Depois de anos liderando equipes, chegou a hora de abrir as portas do meu novo espaço.
+                            Bem-vindo ao StuJhu.
+                        </h3>
+                        <p>
+                            São mais de dez anos de profissão e liderando equipes, com a agenda cheia e a autoridade
+                            construída no atendimento. Antes de abrir o StuJhu, passei por um período de oração e
+                            reflexão, e foi ali que entendi o que eu queria construir. Aqui eu não quero só entregar
+                            um corte. Quero que você se sinta em casa, conversando, relaxando e saindo daqui melhor
+                            do que entrou.
+                        </p>
+                        <p className="manifesto-sign">Jhulliano Duarte, fundador do StuJhu</p>
+                    </div>
+                </div>
+                <div className="manifesto-gallery">
+                    <div
+                        ref={trackRef}
+                        className="manifesto-track"
+                        tabIndex={0}
+                        role="region"
+                        aria-label="Fotos do estúdio. Arraste ou use as setas para passar para o lado."
+                    >
+                        {studioPhotos.map((photo) => (
+                            <figure className="manifesto-figure" key={photo.caption}>
+                                <Photo src={photo.src} alt={photo.alt} sizes="(max-width: 700px) 82vw, (max-width: 1099px) 39vw, 410px" />
+                                <figcaption>
+                                    {photo.caption} <span>{photo.note}</span>
+                                </figcaption>
+                            </figure>
+                        ))}
+                    </div>
+                    <div className="manifesto-gallery-nav" role="group" aria-label="Navegação das fotos do estúdio">
+                        <button type="button" onClick={() => move(-1)} aria-label="Foto anterior do estúdio">
+                            <svg viewBox="0 0 32 20" fill="none" aria-hidden="true" focusable="false">
+                                <path d="M28 10H4m8-7-8 7 8 7" stroke="currentColor" strokeWidth="1.2" />
+                            </svg>
+                        </button>
+                        <button type="button" onClick={() => move(1)} aria-label="Próxima foto do estúdio">
+                            <svg viewBox="0 0 32 20" fill="none" aria-hidden="true" focusable="false">
+                                <path d="M4 10h24m-8-7 8 7-8 7" stroke="currentColor" strokeWidth="1.2" />
+                            </svg>
+                        </button>
+                        <span>Arraste para o lado</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
 }

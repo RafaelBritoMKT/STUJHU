@@ -2,10 +2,11 @@
 
 import { useEffect, useRef } from 'react';
 import { assets } from '@/lib/assets';
+import { studioEnvironmentPhoto } from '@/lib/feedbackPhotos';
 import { LongArrowRight, Photo } from './ui';
 
 const frames = [
-    { src: assets.experience, title: 'Ambiente', alt: 'Jhulliano sorrindo durante o atendimento, com o interior do studio ao fundo' },
+    { src: studioEnvironmentPhoto, title: 'Ambiente', alt: 'Interior do StuJhu com divisória de madeira, nichos com produtos e plantas' },
     { src: assets.details, title: 'Detalhes', alt: 'Jhulliano concentrado no acabamento do corte diante do espelho' },
     { src: assets.process, title: 'Processo', alt: 'Fotografia em preto e branco de Jhulliano trabalhando na nuca de um cliente' },
     { src: assets.presence, title: 'Presença', alt: 'Profissional ao lado de um cliente com o cabelo e a barba finalizados' },

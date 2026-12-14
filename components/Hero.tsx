@@ -1,4 +1,4 @@
-import { assets } from '@/lib/assets';
+import { jhullianoPresentationPhoto } from '@/lib/feedbackPhotos';
 import { ArrowDown, BookingLink, Lines, Photo } from './ui';
 
 export default function Hero() {
@@ -6,9 +6,9 @@ export default function Hero() {
     <section className="hero" id="inicio" aria-labelledby="hero-title">
       <div className="hero-ambient" aria-hidden="true" />
       <Photo
-        src={assets.hero}
-        alt="Jhulliano Duarte, fundador da StuJhu, em estúdio com iluminação cinematográfica"
-        className="hero-photo"
+        src={jhullianoPresentationPhoto}
+        alt="Jhulliano Duarte, fundador do StuJhu, sentado em foto original do celular dele"
+        className="hero-photo hero-photo-original"
         hero
         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 72vw, 66vw"
       />

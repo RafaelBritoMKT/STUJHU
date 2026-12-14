@@ -2758,3 +2758,98 @@ main {
     aspect-ratio: 4 / 3;
   }
 }
+
+/* Feedback 2026-12-14: historia, avaliacoes e pagina dedicada da Barbara */
+.hero-photo-original img { object-position: 50% 18%; }
+.professional-photo-original img { filter: none; }
+.manifesto-gallery { min-width: 0; }
+.manifesto-track {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.manifesto-track::-webkit-scrollbar { display: none; }
+.manifesto-track .manifesto-figure {
+  flex: 0 0 min(100%, 410px);
+  scroll-snap-align: start;
+  margin: 0;
+}
+.manifesto-gallery-nav { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.manifesto-gallery-nav button {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 7px;
+  background: transparent; border: 1px solid #81756250; color: #625942; cursor: pointer;
+  transition: color .25s, border-color .25s;
+}
+.manifesto-gallery-nav button:hover { color: var(--olive); border-color: var(--olive); }
+.manifesto-gallery-nav svg { width: 25px; height: 18px; }
+.manifesto-gallery-nav span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #707363; margin-left: 6px; }
+.manifesto-sign { margin-top: 22px; font-family: var(--font-editorial), Georgia, serif; font-style: italic; font-size: 16px; color: #625942; }
+.google-reviews-panel {
+  aspect-ratio: 3 / 4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 14px; padding: 28px 18px;
+  border: 1px solid #81756250;
+  background: linear-gradient(160deg, #f4efe3 0%, #e9e1cf 100%);
+}
+.google-reviews-mark { font: 500 30px/1 Arial, sans-serif; color: #5b6051; }
+.google-reviews-value { font-family: var(--font-editorial), Georgia, serif; font-size: clamp(64px, 6vw, 96px); line-height: 1; letter-spacing: -.04em; color: #2c2e24; }
+.google-reviews-stars { font-size: 17px; letter-spacing: 3px; color: #8a744e; }
+.google-reviews-panel p { font-size: 12px; line-height: 1.7; color: #515448; margin: 0; }
+.google-reviews-note { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #707363; }
+.booking-statement-wait { font-size: clamp(26px, 3.4vw, 52px); line-height: 1.02; }
+.barbara-page { background: var(--charcoal); }
+.barbara-hero {
+  display: grid; grid-template-columns: 1.05fr .95fr; gap: 7vw; align-items: center;
+  padding-top: clamp(130px, 16vh, 190px); padding-bottom: clamp(70px, 9vh, 120px);
+}
+.barbara-back-link { display: inline-block; margin-bottom: 34px; }
+.barbara-name { font-size: clamp(52px, 6vw, 92px); margin: 10px 0 6px; }
+.barbara-role {
+  font-family: var(--font-editorial), Georgia, serif; font-style: italic;
+  font-size: clamp(22px, 2.4vw, 32px); color: #c5b99f; margin: 0 0 30px;
+}
+.barbara-hero-copy p { color: #bdc0b4; font-size: 14px; line-height: 1.9; max-width: 540px; }
+.barbara-hero-copy .barbara-lead { font-family: var(--font-editorial), Georgia, serif; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.35; color: #e4ddcb; }
+.barbara-cta { margin-top: 30px; }
+.barbara-hero-figure { margin: 0; }
+.barbara-hero-photo { aspect-ratio: 3 / 4; max-width: 500px; margin-inline: auto; }
+.barbara-hero-photo img { object-position: 50% 22%; }
+.barbara-hero-figure figcaption, .barbara-gallery figcaption {
+  display: flex; justify-content: space-between; gap: 16px;
+  font-size: 9px; letter-spacing: .12em; padding: 14px 0; color: #8f927f; text-transform: uppercase;
+}
+.barbara-hero-figure figcaption span, .barbara-gallery figcaption span { letter-spacing: 0; text-transform: none; text-align: right; }
+.barbara-videos, .barbara-care { padding-top: clamp(80px, 10vh, 130px); padding-bottom: clamp(80px, 10vh, 130px); }
+.barbara-section-heading { max-width: 680px; margin-bottom: 48px; }
+.barbara-section-heading h2 { font-size: clamp(44px, 5.4vw, 78px); line-height: 1.04; margin: 14px 0 22px; }
+.barbara-section-heading p { color: #a9ac9d; font-size: 14px; line-height: 1.9; }
+.barbara-care .barbara-section-heading p { color: #5b5c52; }
+.barbara-video-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 64px); align-items: start; }
+.barbara-video-shell { aspect-ratio: 4 / 5; max-height: 640px; margin-inline: auto; width: 100%; }
+.barbara-video-card h3 { font-family: var(--font-editorial), Georgia, serif; font-size: clamp(28px, 3vw, 40px); font-weight: 400; color: #e4ddcb; margin: 26px 0 12px; }
+.barbara-video-card p { color: #a9ac9d; font-size: 14px; line-height: 1.9; max-width: 520px; }
+.barbara-video-error { min-height: 20px; }
+.barbara-gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 2.4vw, 36px); align-items: start; }
+.barbara-gallery figure { margin: 0; }
+.barbara-gallery figure:nth-child(2) { margin-top: 56px; }
+.barbara-gallery figure:nth-child(4) { margin-top: 56px; }
+.barbara-gallery .photo { aspect-ratio: 3 / 4; }
+.barbara-gallery figcaption { color: #707363; }
+.barbara-closing { margin-top: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 28px; justify-content: space-between; }
+.barbara-closing p { font-family: var(--font-editorial), Georgia, serif; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.35; max-width: 620px; margin: 0; }
+.barbara-closing .barbara-cta { margin-top: 0; }
+@media (max-width: 1023px) {
+  .barbara-hero { grid-template-columns: 1fr; gap: 48px; }
+  .barbara-video-grid { grid-template-columns: 1fr; }
+  .barbara-gallery { grid-template-columns: 1fr 1fr; }
+  .barbara-gallery figure:nth-child(2), .barbara-gallery figure:nth-child(4) { margin-top: 36px; }
+  .stories .google-reviews-panel { max-width: 320px; }
+}
+@media (max-width: 640px) {
+  .barbara-gallery { grid-template-columns: 1fr; }
+  .barbara-gallery figure:nth-child(2), .barbara-gallery figure:nth-child(4) { margin-top: 0; }
+  .manifesto-track .manifesto-figure { flex-basis: 86%; }
+}

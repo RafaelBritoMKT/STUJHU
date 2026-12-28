@@ -1,20 +1,20 @@
 import {
-  resultPhoto1,
-  resultPhoto2,
-  resultPhoto3,
-  resultPhoto4,
-  resultPhoto5,
-  resultPhoto6,
+  resultAltPhoto1,
+  resultAltPhoto2,
+  resultAltPhoto3,
+  resultAltPhoto4,
+  resultAltPhoto5,
+  resultAltPhoto6,
 } from '@/lib/newPhotos';
 import { Lines, Photo } from './ui';
 
 const results = [
-  { src: resultPhoto1, alt: 'Cliente sorrindo com corte e barba grisalha finalizados no StuJhu' },
-  { src: resultPhoto2, alt: 'Cliente sorrindo com degradê e barba finalizados no StuJhu' },
-  { src: resultPhoto3, alt: 'Cliente sorrindo com corte curto e barba finalizados no StuJhu' },
-  { src: resultPhoto4, alt: 'Cliente com cabelo penteado para trás e barba cheia finalizados no StuJhu' },
-  { src: resultPhoto5, alt: 'Cliente com barba grisalha longa e corte curto finalizados no StuJhu' },
-  { src: resultPhoto6, alt: 'Cliente de perfil com cabelo mais longo e barba finalizados no StuJhu' },
+  { src: resultAltPhoto1, alt: 'Cliente de perfil virado para a esquerda com corte e barba finalizados no StuJhu' },
+  { src: resultAltPhoto2, alt: 'Cliente de perfil virado para a direita com corte e barba finalizados no StuJhu' },
+  { src: resultAltPhoto3, alt: 'Cliente virado para a esquerda com degradê e barba finalizados no StuJhu' },
+  { src: resultAltPhoto4, alt: 'Cliente sorrindo virado para a direita com corte e barba finalizados no StuJhu' },
+  { src: resultAltPhoto5, alt: 'Cliente virado para a esquerda com cabelo penteado e barba finalizados no StuJhu' },
+  { src: resultAltPhoto6, alt: 'Cliente virado para a direita com corte e barba finalizados no StuJhu' },
 ];
 
 export default function Results() {

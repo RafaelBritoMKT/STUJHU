@@ -21,9 +21,9 @@ export default function Professional() {
           </h2>
         </div>
         <p className="professional-description" data-copy>
-          São mais de dez anos de profissão e liderando equipes.<br />
-          Minha agenda cheia é consequência de uma autoridade<br />
-          construída no atendimento, um cliente de cada vez.
+          Na cadeira, eu leio o seu estilo antes de pegar a tesoura.<br />
+          Técnica, conversa boa e acabamento no detalhe<br />
+          para você sair daqui se reconhecendo no espelho.
         </p>
         <div className="professional-signature">
           <span>Barbeiro &amp; Fundador</span>

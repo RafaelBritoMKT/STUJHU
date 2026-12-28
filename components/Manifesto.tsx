@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { assets } from '@/lib/assets';
 import { studioEnvironmentPhoto } from '@/lib/feedbackPhotos';
 import { studioChairPhoto, studioFacadePhoto, studioInteriorPhoto, studioShelvesPhoto } from '@/lib/newPhotos';
@@ -48,13 +48,46 @@ const studioPhotos = [
 
 export default function Manifesto() {
     const trackRef = useRef<HTMLDivElement>(null);
+    const interactingRef = useRef(false);
+    const resumeRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+        const track = trackRef.current;
+        if (!track) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        let frame = 0;
+        let visible = false;
+        const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { threshold: 0.08 });
+        observer.observe(track);
+        const step = () => {
+            if (visible && !interactingRef.current) {
+                const half = track.scrollWidth / 2;
+                track.scrollLeft += 0.7;
+                if (half > 0 && track.scrollLeft >= half) track.scrollLeft -= half;
+            }
+            frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+        return () => { cancelAnimationFrame(frame); observer.disconnect(); };
+    }, []);
+
+    function pauseAuto() {
+        interactingRef.current = true;
+        if (resumeRef.current) clearTimeout(resumeRef.current);
+    }
+    function resumeAuto() {
+        if (resumeRef.current) clearTimeout(resumeRef.current);
+        resumeRef.current = setTimeout(() => { interactingRef.current = false; }, 2200);
+    }
 
     function move(direction: number) {
         const track = trackRef.current;
         if (!track) return;
+        pauseAuto();
         const slide = track.children[0] as HTMLElement | undefined;
-        const width = slide ? slide.offsetWidth + 18 : track.clientWidth;
+        const width = slide ? slide.offsetWidth : track.clientWidth;
         track.scrollBy({ left: direction * width, behavior: 'smooth' });
+        resumeAuto();
     }
 
     return (
@@ -86,10 +119,16 @@ export default function Manifesto() {
                         className="manifesto-track"
                         tabIndex={0}
                         role="region"
-                        aria-label="Fotos do estúdio. Arraste ou use as setas para passar para o lado."
+                        aria-label="Fotos do estúdio. Rolagem automática, arraste ou use as setas para passar para o lado."
+                        onPointerDown={pauseAuto}
+                        onPointerUp={resumeAuto}
+                        onPointerCancel={resumeAuto}
+                        onTouchStart={pauseAuto}
+                        onTouchEnd={resumeAuto}
+                        onWheel={pauseAuto}
                     >
-                        {studioPhotos.map((photo) => (
-                            <figure className={`manifesto-figure${photo.featured ? ' manifesto-figure-featured' : ''}`} key={photo.caption}>
+                        {[...studioPhotos, ...studioPhotos].map((photo, index) => (
+                            <figure className={`manifesto-figure${photo.featured ? ' manifesto-figure-featured' : ''}`} key={`${photo.caption}-${index}`}>
                                 <Photo src={photo.src} alt={photo.alt} sizes="(max-width: 700px) 82vw, (max-width: 1099px) 39vw, 410px" />
                                 <figcaption>
                                     {photo.caption} <span>{photo.note}</span>

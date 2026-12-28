@@ -9,7 +9,6 @@ import {
     barbaraPortraitAltPhoto,
     barbaraPortraitPhoto,
     barbaraProcessPhoto,
-    barbaraRitualPhoto,
     barbaraServicePhoto,
 } from '@/lib/feedbackPhotos';
 import { barbaraEditPoster, barbaraEditVideo } from '@/lib/barbaraVideoEdit';
@@ -58,7 +57,7 @@ export default function EsteticaPage() {
                             className="barbara-hero-photo reveal-image"
                             sizes="(max-width: 700px) 86vw, (max-width: 1099px) 44vw, 460px"
                         />
-                        <figcaption>Barbara Liecheski <span>Nova em Anápolis, em casa no StuJhu.</span></figcaption>
+                        <figcaption>Barbara Liecheski <span>Esteticista e Massoterapeuta, cuidado com técnica e calma.</span></figcaption>
                     </figure>
                 </section>
 
@@ -101,14 +100,6 @@ export default function EsteticaPage() {
                         </figure>
                         <figure>
                             <Photo
-                                src={barbaraRitualPhoto}
-                                alt="Barbara Liecheski em atendimento sob cortina de água, em sala de estética com luz quente"
-                                sizes="(max-width: 700px) 86vw, 360px"
-                            />
-                            <figcaption>O ritual <span>Água, luz baixa e tempo para o corpo responder.</span></figcaption>
-                        </figure>
-                        <figure>
-                            <Photo
                                 src={barbaraPortraitAltPhoto}
                                 alt="Barbara Liecheski sorrindo em retrato ao ar livre, com uma mão no cabelo"
                                 sizes="(max-width: 700px) 86vw, 360px"
@@ -126,8 +117,8 @@ export default function EsteticaPage() {
                     </div>
                     <div className="barbara-closing">
                         <p>
-                            Corte com o Jhulliano, cuidado com a Barbara. Um só estúdio para você sair renovado
-                            por inteiro.
+                            Com a Barbara, cada sessão é conduzida com técnica, escuta e respeito ao seu limite.
+                            Um cuidado pensado para o seu corpo e para a sua pele.
                         </p>
                         <a className="button barbara-cta" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                             Agendar com a Barbara <ExternalArrow />

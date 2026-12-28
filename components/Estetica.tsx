@@ -13,7 +13,7 @@ export default function Estetica() {
             <section className="professional section estetica-professional" id="estetica" aria-labelledby="estetica-title">
                 <div className="photo professional-photo estetica-photo reveal-image">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={esteticaProfessionalPhoto} alt="Barbara Liecheski, esteticista do StuJhu" />
+                    <img src={esteticaProfessionalPhoto} alt="Barbara Liecheski, esteticista e massoterapeuta do StuJhu" />
                 </div>
                 <div className="professional-copy">
                     <div className="editorial-header">
@@ -29,11 +29,11 @@ export default function Estetica() {
                         Cuidado que vai além da pele.
                     </p>
                     <div className="professional-signature">
-                        <span>Esteticista</span>
+                        <span>Esteticista e Massoterapeuta</span>
                         <span className="signature-dot" />
                     </div>
                     <a className="button estetica-page-button" href="/estetica">
-                        Ver página da Barbara
+                        Conheça a Barbara
                     </a>
                 </div>
             </section>

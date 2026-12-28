@@ -3682,3 +3682,14 @@ main {
   color: #ffffff;
 }
 .header-estetica:not(.is-scrolled) .menu-toggle span { background: #111211; }
+
+/* História com foto única e texto completo da Laura */
+.manifesto-stage { align-items: start; }
+.manifesto-single { width: min(100%, 520px); justify-self: center; }
+.manifesto-single .manifesto-figure { width: 100%; margin: 0; }
+.manifesto-single .manifesto-figure .photo { aspect-ratio: 4 / 5; max-height: min(68vh, 650px); width: 100%; }
+.manifesto-bottom p + p { margin-top: 14px; }
+@media (max-width: 640px) {
+  .manifesto-single { width: 100%; }
+  .manifesto-single .manifesto-figure .photo { max-height: 58vh; }
+}

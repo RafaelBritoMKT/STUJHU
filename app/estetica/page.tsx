@@ -18,6 +18,22 @@ import ExternalArrow from '@/components/ExternalArrow';
 export const metadata: Metadata = {
     title: 'Barbara Liecheski | Estética no StuJhu',
     description: 'Barbara Liecheski, esteticista e massoterapeuta no StuJhu em Anápolis. Massoterapia, shiatsu, liberação miofascial, limpeza de pele e cuidado que vai além da pele.',
+    alternates: { canonical: 'https://stujhu.com.br/estetica' },
+    openGraph: {
+        title: 'Barbara Liecheski | Estética no StuJhu',
+        description: 'Massoterapia, shiatsu, liberação miofascial e limpeza de pele no StuJhu em Anápolis.',
+        url: 'https://stujhu.com.br/estetica',
+        siteName: 'StuJhu',
+        locale: 'pt_BR',
+        type: 'website',
+        images: [{ url: 'https://stujhu.com.br/og-image.jpg', width: 1200, height: 630, alt: 'StuJhu, estética autoral em Anápolis', type: 'image/jpeg' }],
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: 'Barbara Liecheski | Estética no StuJhu',
+        description: 'Massoterapia, shiatsu, liberação miofascial e limpeza de pele no StuJhu em Anápolis.',
+        images: [{ url: 'https://stujhu.com.br/og-image.jpg', alt: 'StuJhu, estética autoral em Anápolis' }],
+    },
 };
 
 export default function EsteticaPage() {

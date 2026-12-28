@@ -8,7 +8,23 @@ import { podcorteSiteBastidoresPhoto, podcorteSiteConversaPhoto, podcorteSitePod
 import { Photo } from '@/components/ui';
 export const metadata: Metadata = {
     title: 'PodCorte | StuJhu',
-    description: 'Reserve sua gravação no PodCorte: posicionamento, autoridade e conexões que geram oportunidades.',
+    description: 'Reserve sua gravação no PodCorte e fortaleça posicionamento, autoridade e conexões que geram oportunidades.',
+    alternates: { canonical: 'https://stujhu.com.br/podcorte' },
+    openGraph: {
+        title: 'PodCorte | StuJhu',
+        description: 'Reserve sua gravação no PodCorte e fortaleça posicionamento, autoridade e conexões que geram oportunidades.',
+        url: 'https://stujhu.com.br/podcorte',
+        siteName: 'StuJhu',
+        locale: 'pt_BR',
+        type: 'website',
+        images: [{ url: 'https://stujhu.com.br/og-image.jpg', width: 1200, height: 630, alt: 'StuJhu, estética autoral em Anápolis', type: 'image/jpeg' }],
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: 'PodCorte | StuJhu',
+        description: 'Reserve sua gravação no PodCorte e fortaleça posicionamento, autoridade e conexões que geram oportunidades.',
+        images: [{ url: 'https://stujhu.com.br/og-image.jpg', alt: 'StuJhu, estética autoral em Anápolis' }],
+    },
 };
 
 export default function PodCortePage() {

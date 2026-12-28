@@ -12,7 +12,6 @@ import {
 type Review = {
   id: string;
   name: string;
-  time: string;
   text: string;
   avatar: string;
   localGuide?: boolean;
@@ -23,21 +22,18 @@ const reviews: readonly Review[] = [
   {
     id: 'laura',
     name: 'Laura Vanuncio de Morais',
-    time: '7 meses atrás',
-    text: 'Studio de barbearia excelente! Atendimento impecável e muito cuidado com a limpeza. A cada cliente, o espaço é limpo, sem excesso de cabelos no chão ou bagunça. O banheiro é de fácil acesso, limpo e organizado. O ambiente é agradável, com um design conceitual e aconchegante. O serviço é feito com cuidado, atenção e conexão. Recomendo para adultos e crianças acompanhadas pelos responsáveis!',
+    text: 'Studio de barbearia excelente! Atendimento impecável e muito cuidado com a limpeza... O ambiente é agradável, com um design conceitual e aconchegante. O serviço é feito com cuidado, atenção e conexão...',
     avatar: reviewLauraAvatarPhoto,
   },
   {
     id: 'ganim',
     name: 'GANIM',
-    time: '7 meses atrás',
-    text: 'Conheço o Jhu tem tempo, e esse novo passo para seu próprio Studio, era certeza de sucesso! Um lugar aconchegante , que te faz querer ficar lá apenas conversando! A receptividade dele juntamente com o da sua esposa, trazem uma experiência não apenas de uma barbearia e sim de uma experiência! Todo o sucesso para vocês!',
+    text: 'Conheço o Jhu tem tempo, e esse novo passo para seu próprio Studio, era certeza de sucesso! Um lugar aconchegante, que te faz querer ficar lá apenas conversando!... Todo o sucesso para vocês!',
     avatar: reviewGanimAvatarPhoto,
   },
   {
     id: 'galdino',
     name: 'galdino protazio',
-    time: 'há 17 semanas',
     text: 'Jhulliano é um barbeiro excepcional, uma pessoa ímpar e um ambiente que Anápolis nunca viu. Definitivamente a melhor barbearia de Anápolis.',
     avatar: reviewGaldinoAvatarPhoto,
     localGuide: true,
@@ -45,7 +41,6 @@ const reviews: readonly Review[] = [
   {
     id: 'fagner',
     name: 'Fagner Gouveia',
-    time: 'há 24 semanas',
     text: 'Experiência fantástica! Atendimento de alto nível, ambiente agradável e um corte impecável, feito com muito profissionalismo e atenção aos detalhes, faz da forma que pedimos. Sem dúvida, um dos melhores barbeiros da região. Recomendo!',
     avatar: reviewFagnerAvatarPhoto,
     localGuide: true,
@@ -53,7 +48,6 @@ const reviews: readonly Review[] = [
   {
     id: 'gustavo',
     name: 'Gustavo Melo',
-    time: 'há 28 semanas',
     text: 'Excelente profissional, ambiente massa e o corte de cabelo sempre fica no jeito. Recomendo demais. Sou cliente há mais de 4 anos.',
     avatar: reviewGustavoAvatarPhoto,
     localGuide: true,
@@ -103,7 +97,7 @@ export default function Stories() {
                 <strong>{review.name}</strong>
                 <span className="review-source">
                   <span className="review-google-g" aria-hidden="true">G</span>
-                  Google{review.localGuide ? ' Local Guide' : ''} · {review.time}
+                  Google{review.localGuide ? ' Local Guide' : ''}
                 </span>
               </span>
             </footer>

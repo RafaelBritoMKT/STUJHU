@@ -3281,3 +3281,81 @@ main {
 @media (max-width: 640px) {
   .stories-dark .review-card { flex-basis: 86%; min-height: 460px; padding: 34px 24px 28px; }
 }
+
+/* Avaliacoes contidas na pagina, cards menores, sem datas */
+.stories.stories-reviews {
+  display: block;
+  overflow: hidden;
+  padding: clamp(64px, 9vh, 100px) var(--gutter) clamp(52px, 7vh, 80px);
+  background: var(--paper);
+}
+.stories.stories-reviews .stories-top,
+.stories.stories-reviews .reviews-carousel {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  min-width: 0;
+}
+.stories.stories-reviews .stories-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+  margin-bottom: 34px;
+}
+.stories.stories-reviews .stories-heading { min-width: 0; padding: 0; }
+.stories.stories-reviews .stories-heading .eyebrow { margin-bottom: 18px; }
+.stories.stories-reviews h2 { font-size: clamp(38px, 3.4vw, 56px); line-height: 1.05; }
+.stories.stories-reviews .stories-intro {
+  margin-top: 18px;
+  max-width: 560px;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.4;
+}
+.stories.stories-reviews .story-image-block {
+  width: 100%;
+  max-width: 220px;
+  justify-self: end;
+  min-width: 0;
+}
+.stories.stories-reviews .google-reviews-panel { padding: 24px 18px; }
+.stories.stories-reviews .google-reviews-mark { font-size: 24px; }
+.stories.stories-reviews .google-reviews-value { font-size: 62px; }
+.stories.stories-reviews .reviews-carousel { overflow: hidden; }
+.stories.stories-reviews .reviews-track {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 2px 20px;
+  scroll-padding-inline: 2px;
+}
+.stories.stories-reviews .review-card {
+  flex: 0 0 min(340px, 31%);
+  min-height: 300px;
+  padding: 28px 26px 24px;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+.stories.stories-reviews .review-quote { font-size: 40px; margin-bottom: 14px; }
+.stories.stories-reviews .review-stars { margin-bottom: 14px; }
+.stories.stories-reviews .review-card blockquote {
+  max-width: 100%;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.stories.stories-reviews .review footer { padding-top: 20px; }
+.stories.stories-reviews .review-avatar { width: 40px; height: 40px; }
+.stories.stories-reviews .reviews-nav { margin-top: 2px; }
+.stories.stories-reviews .reviews-nav button { width: 42px; height: 42px; }
+@media (max-width: 1023px) {
+  .stories.stories-reviews .stories-top { grid-template-columns: minmax(0, 1fr) 200px; gap: 32px; }
+  .stories.stories-reviews .review-card { flex-basis: min(340px, 46%); }
+}
+@media (max-width: 640px) {
+  .stories.stories-reviews { padding-top: 56px; padding-bottom: 48px; }
+  .stories.stories-reviews .stories-top { grid-template-columns: 1fr; gap: 24px; margin-bottom: 26px; }
+  .stories.stories-reviews .story-image-block { justify-self: start; max-width: 200px; }
+  .stories.stories-reviews .google-reviews-value { font-size: 52px; }
+  .stories.stories-reviews .review-card { flex-basis: 84%; min-height: 300px; padding: 26px 22px 22px; }
+}

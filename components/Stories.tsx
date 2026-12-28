@@ -1,3 +1,6 @@
+'use client';
+
+import { useRef } from 'react';
 import {
   reviewFagnerAvatarPhoto,
   reviewGaldinoAvatarPhoto,
@@ -58,6 +61,14 @@ const reviews: readonly Review[] = [
 ];
 
 export default function Stories() {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const scrollReviews = (direction: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const card = track.querySelector<HTMLElement>('.review-card');
+    const amount = card ? card.offsetWidth + 24 : track.clientWidth * 0.8;
+    track.scrollBy({ left: direction * amount, behavior: 'smooth' });
+  };
   return (
     <section id="historias" className="stories stories-reviews stories-dark section" aria-labelledby="stories-title">
       <div className="stories-top">
@@ -79,9 +90,10 @@ export default function Stories() {
           </div>
         </div>
       </div>
-      <div className="reviews-grid">
+      <div className="reviews-carousel">
+        <div className="reviews-track" ref={trackRef} aria-label="Avaliações de clientes, arraste para o lado">
         {reviews.map((review, index) => (
-          <article key={review.id} className={`review review-${index + 1}`}>
+          <article key={review.id} className={`review review-card review-${index + 1}`}>
             <span className="review-quote" aria-hidden="true">&ldquo;</span>
             <p className="review-stars" role="img" aria-label="Avaliação de 5 estrelas">★★★★★</p>
             <blockquote>{review.text}</blockquote>
@@ -97,6 +109,12 @@ export default function Stories() {
             </footer>
           </article>
         ))}
+        </div>
+        <div className="reviews-nav">
+          <button type="button" onClick={() => scrollReviews(-1)} aria-label="Avaliação anterior">←</button>
+          <button type="button" onClick={() => scrollReviews(1)} aria-label="Próxima avaliação">→</button>
+          <span>Arraste para o lado</span>
+        </div>
       </div>
     </section>
   );

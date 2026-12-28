@@ -3030,3 +3030,20 @@ main {
   .estetica-work-figure-2 { margin-top: 18px; }
   .estetica-work-figure-3 { margin-top: 36px; }
 }
+
+/* PodCorte, galeria compacta de episodios */
+.podcorte-gallery {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 22px);
+  align-items: start;
+}
+.podcorte-gallery figure { margin: 0; min-width: 0; }
+.podcorte-gallery figure:nth-child(2) { margin-top: 0; }
+.podcorte-gallery .photo,
+.podcorte-gallery figure:first-child .photo { aspect-ratio: 1 / 1; }
+.podcorte-gallery img { object-position: 50% 50%; }
+.podcorte-gallery figcaption { padding-top: 10px; }
+@media (max-width: 768px) {
+  .podcorte-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .podcorte-gallery figcaption { font-size: 8px; letter-spacing: .12em; }
+}

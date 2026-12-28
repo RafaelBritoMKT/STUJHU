@@ -12,8 +12,7 @@ import {
     barbaraRitualPhoto,
     barbaraServicePhoto,
 } from '@/lib/feedbackPhotos';
-import { barbaraLiberacaoPoster, barbaraLiberacaoVideo } from '@/lib/barbaraVideoLiberacao';
-import { barbaraLimpezaPoster, barbaraLimpezaVideo } from '@/lib/barbaraVideoLimpeza';
+import { barbaraEditPoster, barbaraEditVideo } from '@/lib/barbaraVideoEdit';
 import { Photo } from '@/components/ui';
 import ExternalArrow from '@/components/ExternalArrow';
 
@@ -68,22 +67,16 @@ export default function EsteticaPage() {
                         <p className="eyebrow">Ouça da Barbara</p>
                         <h2 id="barbara-videos-title">Ela explica.<br />Você decide com calma.</h2>
                         <p>
-                            Dois vídeos curtos para você entender, na voz da Barbara, o que acontece em cada
-                            atendimento antes de agendar.
+                            Um vídeo curto para você entender, na voz da Barbara, como ela cuida do corpo e da
+                            pele antes de agendar.
                         </p>
                     </div>
-                    <div className="barbara-video-grid">
+                    <div className="barbara-video-single">
                         <BarbaraVideo
-                            src={barbaraLiberacaoVideo}
-                            poster={barbaraLiberacaoPoster}
-                            title="Massoterapia, shiatsu e liberação miofascial"
-                            description="No vídeo, a Barbara explica como combina massoterapia, shiatsu e liberação miofascial. A liberação não é massagem relaxante. É um trabalho profundo sobre a fáscia e os pontos de tensão, e pode ser desconfortável durante a sessão."
-                        />
-                        <BarbaraVideo
-                            src={barbaraLimpezaVideo}
-                            poster={barbaraLimpezaPoster}
-                            title="Limpeza de pele"
-                            description="Um protocolo de cuidado com a pele feito com calma e atenção ao seu tipo de pele. No vídeo, a Barbara conta como conduz o atendimento do começo ao fim."
+                            src={barbaraEditVideo}
+                            poster={barbaraEditPoster}
+                            title="Massoterapia, liberação miofascial e limpeza de pele"
+                            description="A Barbara mostra como combina massoterapia, shiatsu e liberação miofascial e como conduz a limpeza de pele com calma. A liberação não é massagem relaxante. É um trabalho profundo sobre a fáscia e os pontos de tensão, e pode ser desconfortável durante a sessão."
                         />
                     </div>
                 </section>

@@ -3391,3 +3391,8 @@ main {
 @media (max-width: 640px) {
   .stories.stories-reviews .reviews-group .review-card { flex-basis: min(320px, 84vw); }
 }
+
+/* Video unico da Barbara. */
+.barbara-video-single { max-width: 520px; margin-inline: auto; }
+.barbara-video-single .barbara-video-shell { aspect-ratio: 9 / 16; max-height: 720px; }
+.barbara-video-single .barbara-video-card h3, .barbara-video-single .barbara-video-card p { text-align: center; margin-inline: auto; }

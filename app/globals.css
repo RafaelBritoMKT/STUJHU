@@ -3693,3 +3693,6 @@ main {
   .manifesto-single { width: 100%; }
   .manifesto-single .manifesto-figure .photo { max-height: 58vh; }
 }
+
+/* Resultados sem rótulo acima do título */
+.results-heading { gap: 0 40px; }

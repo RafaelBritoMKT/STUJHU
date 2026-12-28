@@ -21,9 +21,8 @@ export default function Results() {
   return (
     <section id="resultados" className="results section" aria-labelledby="results-title">
       <div className="results-heading">
-        <p className="eyebrow">Resultados</p>
         <h2 id="results-title" data-reveal>
-          <Lines lines={['Quem senta aqui', 'sai daqui pronto.']} />
+          <Lines lines={['Resultados que expressam', 'excelência e cuidado.']} />
         </h2>
         <p>Cortes e barbas feitos no StuJhu, em Anápolis.</p>
       </div>

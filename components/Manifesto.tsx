@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { assets } from '@/lib/assets';
 import { jhullianoServicePhoto, studioEnvironmentPhoto } from '@/lib/feedbackPhotos';
+import { jhullianoClientPhoto, jhullianoCuttingPhoto, studioChairPhoto } from '@/lib/newPhotos';
 import { Lines, Photo } from './ui';
 
 const studioPhotos = [
@@ -17,6 +18,24 @@ const studioPhotos = [
         alt: 'Interior do StuJhu com divisória de madeira, nichos com produtos, plantas e porta de vidro ao fundo',
         caption: 'O ESTÚDIO',
         note: 'Para relaxar.',
+    },
+    {
+        src: jhullianoCuttingPhoto,
+        alt: 'Jhulliano sorrindo enquanto finaliza o corte de um cliente no StuJhu',
+        caption: 'DETALHE',
+        note: 'Um cliente de cada vez.',
+    },
+    {
+        src: studioChairPhoto,
+        alt: 'Cadeira verde de barbearia diante do espelho e dos nichos de madeira do StuJhu',
+        caption: 'A CADEIRA',
+        note: 'Pronta para você.',
+    },
+    {
+        src: jhullianoClientPhoto,
+        alt: 'Jhulliano ao lado de cliente com capa, sorrindo durante o atendimento',
+        caption: 'CONEXÃO',
+        note: 'Corte e conversa.',
     },
     {
         src: jhullianoServicePhoto,

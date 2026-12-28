@@ -6,6 +6,7 @@ import Services from '@/components/Services';
 import Experience from '@/components/Experience';
 import PodCorte from '@/components/PodCorte';
 import Stories from '@/components/Stories';
+import Results from '@/components/Results';
 import Estetica from '@/components/Estetica';
 import Booking from '@/components/Booking';
 import Footer from '@/components/Footer';
@@ -28,6 +29,7 @@ export default function Home() {
                 <Experience />
                 <PodCorte />
                 <Stories />
+                <Results />
                 <Estetica />
                 <Booking />
             </main>

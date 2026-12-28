@@ -1,12 +1,12 @@
-import { jhullianoProfessionalPhoto } from '@/lib/feedbackPhotos';
+import { jhullianoStudioPortrait } from '@/lib/newPhotos';
 import { Photo } from './ui';
 
 export default function Professional() {
   return (
     <section className="professional section" id="profissional" aria-labelledby="professional-title">
       <Photo
-        src={jhullianoProfessionalPhoto}
-        alt="Jhulliano Duarte em foto original do celular dele, com luz lateral e olhar para a câmera"
+        src={jhullianoStudioPortrait}
+        alt="Jhulliano Duarte sorrindo em retrato de estúdio, sentado e olhando para a câmera"
         className="professional-photo professional-photo-original reveal-image"
         sizes="(max-width: 700px) 72vw, (max-width: 1099px) 38vw, 380px"
       />

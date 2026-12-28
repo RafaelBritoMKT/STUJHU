@@ -2853,3 +2853,26 @@ main {
   .barbara-gallery figure:nth-child(2), .barbara-gallery figure:nth-child(4) { margin-top: 0; }
   .manifesto-track .manifesto-figure { flex-basis: 86%; }
 }
+
+/* Fotos novas do Jhu, resultados e placa no contato. */
+.results { background: var(--charcoal); padding-top: clamp(90px, 12vh, 150px); padding-bottom: clamp(90px, 12vh, 150px); }
+.results-heading { max-width: 760px; margin-bottom: clamp(42px, 6vh, 72px); }
+.results-heading h2 { font-size: clamp(48px, 5.6vw, 84px); line-height: 1.02; margin: 14px 0 20px; color: #e4ddcb; }
+.results-heading p:last-child { color: #a9ac9d; font-size: 13px; line-height: 1.8; margin: 0; }
+.results-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px, 2.2vw, 34px); align-items: start; }
+.results-figure { margin: 0; }
+.results-figure .photo { aspect-ratio: 3 / 4; }
+.results-figure img { object-position: 50% 28%; }
+.results-figure-2, .results-figure-6 { margin-top: 54px; }
+.results-figure-4, .results-figure-8 { margin-top: 28px; }
+.booking-photo-sign { aspect-ratio: 4 / 3; }
+.booking-photo-sign img { object-position: center; }
+@media (max-width: 1023px) {
+  .results-grid { grid-template-columns: 1fr 1fr; }
+  .results-figure-2, .results-figure-6 { margin-top: 36px; }
+  .results-figure-4, .results-figure-8 { margin-top: 0; }
+}
+@media (max-width: 640px) {
+  .results-grid { gap: 12px; }
+  .results-figure-2, .results-figure-6 { margin-top: 24px; }
+}

@@ -3636,3 +3636,49 @@ main {
 }
 .menu-toggle, .mobile-menu-close { width: 50px; height: 50px; min-width: 50px; min-height: 50px; }
 .footer-top-link { text-transform: uppercase; font-size: 12.5px; letter-spacing: .09em; }
+
+/* Barbara: abertura branca com letras pretas, resto da pagina como esta */
+.barbara-page .barbara-hero { background: #ffffff; color: #111211; }
+.barbara-page .barbara-hero .eyebrow { color: #6f5b3a; }
+.barbara-page .barbara-hero .barbara-back-link { color: #45473f; }
+.barbara-page .barbara-hero .barbara-back-link:hover { color: #111211; }
+.barbara-page .barbara-hero .barbara-name {
+  color: #111211;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: #111211;
+  filter: none;
+  text-shadow: none;
+}
+.barbara-page .barbara-hero .barbara-role { color: #5c4f38; }
+.barbara-page .barbara-hero-copy p { color: #3f4239; }
+.barbara-page .barbara-hero-copy .barbara-lead { color: #111211; }
+.barbara-page .barbara-hero-figure figcaption { color: #55584d; }
+.barbara-page .barbara-hero .button {
+  border-color: rgba(17, 18, 17, 0.45);
+  color: #111211;
+  background: transparent;
+}
+.barbara-page .barbara-hero .button .arrow { color: #5c4f38; }
+.barbara-page .barbara-hero .button:hover {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: #ffffff;
+}
+.barbara-page .barbara-hero .button:hover .arrow { color: #ffffff; }
+
+/* Header claro enquanto sobre a abertura branca da Barbara */
+.header-estetica:not(.is-scrolled) .desktop-nav a { color: #3f4239; }
+.header-estetica:not(.is-scrolled) .desktop-nav a:hover { color: #111211; }
+.header-estetica:not(.is-scrolled) .header-booking .header-booking-btn {
+  border-color: rgba(17, 18, 17, 0.45);
+  background: rgba(255, 255, 255, 0.72);
+  color: #111211;
+}
+.header-estetica:not(.is-scrolled) .header-booking .header-booking-btn:hover {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: #ffffff;
+}
+.header-estetica:not(.is-scrolled) .menu-toggle span { background: #111211; }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type BarbaraVideoProps = {
     src: string;
@@ -11,6 +11,7 @@ type BarbaraVideoProps = {
 
 export default function BarbaraVideo({ src, poster, title, description }: BarbaraVideoProps) {
     const videoRef = useRef<HTMLVideoElement>(null);
+    const [muted, setMuted] = useState(true);
 
     useEffect(() => {
         const element = videoRef.current;
@@ -33,6 +34,16 @@ export default function BarbaraVideo({ src, poster, title, description }: Barbar
         return () => observer.disconnect();
     }, []);
 
+    const toggleAudio = () => {
+        const element = videoRef.current;
+        if (!element) return;
+        element.muted = !element.muted;
+        setMuted(element.muted);
+        if (!element.muted) {
+            element.play().catch(() => undefined);
+        }
+    };
+
     return (
         <article className="barbara-video-card">
             <div className="video-shell barbara-video-shell metal-border has-started">
@@ -41,13 +52,22 @@ export default function BarbaraVideo({ src, poster, title, description }: Barbar
                     src={src}
                     poster={poster}
                     autoPlay
-                    muted
+                    muted={muted}
                     loop
                     playsInline
                     preload="auto"
                     tabIndex={-1}
                     aria-label={`Vídeo da Barbara Liecheski em atendimento de ${title.toLowerCase()}`}
                 />
+                <button
+                    type="button"
+                    className="barbara-audio-toggle"
+                    onClick={toggleAudio}
+                    aria-pressed={!muted}
+                    aria-label={muted ? 'Ligar o áudio do vídeo' : 'Desligar o áudio do vídeo'}
+                >
+                    {muted ? 'Ligar som' : 'Desligar som'}
+                </button>
             </div>
             <h3>{title}</h3>
             <p>{description}</p>

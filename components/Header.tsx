@@ -48,9 +48,9 @@ export default function Header() {
 
     return (
       <>
-        <header className={`header ${scrolled ? 'is-scrolled' : ''} ${pathname === '/podcorte' ? 'header-podcorte' : ''} ${pathname === '/estetica' ? 'header-estetica' : ''}`}>
+        <header className={`header ${scrolled ? 'is-scrolled' : ''} ${pathname === '/podcorte' ? 'header-podcorte' : ''}`}>
           <a className="header-logo" href={navHref('#inicio')} onClick={(event) => scrollToSection(event, '#inicio', pathname)} aria-label="STUJHU — início">
-            <Image src={pathname === '/estetica' && !scrolled ? assets.logoColor : assets.logo} alt="STUJHU" width={96} height={53} priority />
+            <Image src={assets.logo} alt="STUJHU" width={96} height={53} priority />
           </a>
           <nav className="desktop-nav" aria-label="Navegação principal">
             {navigation.map(([label, href]) => (

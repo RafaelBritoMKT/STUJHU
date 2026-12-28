@@ -3359,3 +3359,35 @@ main {
   .stories.stories-reviews .google-reviews-value { font-size: 52px; }
   .stories.stories-reviews .review-card { flex-basis: 84%; min-height: 300px; padding: 26px 22px 22px; }
 }
+
+/* Avaliacoes em marquee continuo, mexendo sempre */
+.stories.stories-reviews .reviews-marquee { overflow: hidden; }
+.stories.stories-reviews .reviews-marquee .reviews-track {
+  display: flex;
+  width: max-content;
+  max-width: none;
+  gap: 0;
+  overflow: visible;
+  padding: 6px 0 20px;
+  animation: reviews-marquee 42s linear infinite;
+  will-change: transform;
+}
+.stories.stories-reviews .reviews-group {
+  display: flex;
+  gap: 18px;
+  padding-right: 18px;
+  flex: 0 0 auto;
+}
+.stories.stories-reviews .reviews-marquee:active .reviews-track { animation-play-state: paused; }
+@keyframes reviews-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stories.stories-reviews .reviews-marquee { overflow-x: auto; }
+  .stories.stories-reviews .reviews-marquee .reviews-track { animation: none; }
+}
+.stories.stories-reviews .reviews-group .review-card { flex: 0 0 340px; }
+@media (max-width: 640px) {
+  .stories.stories-reviews .reviews-group .review-card { flex-basis: min(320px, 84vw); }
+}

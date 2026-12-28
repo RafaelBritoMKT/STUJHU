@@ -2876,3 +2876,42 @@ main {
   .results-grid { gap: 12px; }
   .results-figure-2, .results-figure-6 { margin-top: 24px; }
 }
+
+/* Ajustes Brito 2026-12-28 */
+.hero-photo-original img { filter: saturate(1.14) contrast(1.02) brightness(1.04); }
+.hero-photo:after {
+  background:
+    linear-gradient(90deg, #090a09 0%, rgba(9,10,9,.82) 7%, rgba(9,10,9,.42) 24%, rgba(9,10,9,.08) 52%, transparent 76%),
+    linear-gradient(0deg, #090a09 0%, rgba(9,10,9,.68) 8%, rgba(9,10,9,.2) 26%, transparent 52%),
+    linear-gradient(180deg, rgba(9,10,9,.34) 0%, rgba(9,10,9,.08) 18%, transparent 36%);
+}
+.manifesto-track .manifesto-figure-featured { flex-basis: min(100%, 520px); }
+.manifesto-track .manifesto-figure-featured .photo { aspect-ratio: 4 / 5; }
+.results { padding-top: clamp(54px, 7vh, 84px); padding-bottom: clamp(54px, 7vh, 84px); }
+.results-heading { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px 40px; max-width: none; margin-bottom: clamp(28px, 4vh, 44px); }
+.results-heading .eyebrow { grid-column: 1 / -1; }
+.results-heading h2 { font-size: clamp(38px, 4vw, 62px); margin: 0; }
+.results-heading p:last-child { padding-bottom: 8px; }
+.results-grid { grid-template-columns: repeat(6, 1fr); gap: clamp(10px, 1.4vw, 20px); }
+.results-figure .photo { aspect-ratio: 4 / 5; }
+.results-figure img { object-position: 50% 22%; }
+.results-figure-2, .results-figure-4, .results-figure-6 { margin-top: 26px; }
+.results-figure-1, .results-figure-3, .results-figure-5 { margin-top: 0; }
+.experience-frame-5 img { object-position: 50% 18% !important; }
+.experience-frame-6 img { object-position: 50% 16% !important; }
+.estetica-page-button { margin-top: 28px; }
+.podcorte-gallery img { object-position: 50% 24%; }
+@media (max-width: 1023px) {
+  .results-grid { grid-template-columns: repeat(3, 1fr); }
+  .results-heading { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .hero-photo:after {
+    background:
+      linear-gradient(0deg, #090909 0%, rgba(9,9,9,.48) 8%, rgba(9,9,9,.05) 22%, transparent 38%),
+      linear-gradient(180deg, rgba(9,9,9,.18) 0%, transparent 16%);
+  }
+  .manifesto-track .manifesto-figure-featured { flex-basis: 92%; }
+  .results-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .results-figure-2, .results-figure-4, .results-figure-6 { margin-top: 14px; }
+}

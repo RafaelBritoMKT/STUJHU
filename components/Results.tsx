@@ -5,8 +5,6 @@ import {
   resultPhoto4,
   resultPhoto5,
   resultPhoto6,
-  resultPhoto7,
-  resultPhoto8,
 } from '@/lib/newPhotos';
 import { Lines, Photo } from './ui';
 
@@ -17,8 +15,6 @@ const results = [
   { src: resultPhoto4, alt: 'Cliente com cabelo penteado para trás e barba cheia finalizados no StuJhu' },
   { src: resultPhoto5, alt: 'Cliente com barba grisalha longa e corte curto finalizados no StuJhu' },
   { src: resultPhoto6, alt: 'Cliente de perfil com cabelo mais longo e barba finalizados no StuJhu' },
-  { src: resultPhoto7, alt: 'Cliente com cabelo cacheado e bigode finalizados no StuJhu' },
-  { src: resultPhoto8, alt: 'Cliente com cabelo e barba brancos finalizados no StuJhu' },
 ];
 
 export default function Results() {

@@ -2,8 +2,8 @@
 
 import { useRef } from 'react';
 import { assets } from '@/lib/assets';
-import { jhullianoServicePhoto, studioEnvironmentPhoto } from '@/lib/feedbackPhotos';
-import { jhullianoClientPhoto, jhullianoCuttingPhoto, studioChairPhoto } from '@/lib/newPhotos';
+import { studioEnvironmentPhoto } from '@/lib/feedbackPhotos';
+import { studioChairPhoto, studioFacadePhoto, studioInteriorPhoto, studioShelvesPhoto } from '@/lib/newPhotos';
 import { Lines, Photo } from './ui';
 
 const studioPhotos = [
@@ -12,6 +12,7 @@ const studioPhotos = [
         alt: 'Jhulliano de braços abertos mostrando o estúdio, entre cadeiras verdes, espelhos e iluminação geométrica',
         caption: 'STUJHU',
         note: 'Meu espaço.',
+        featured: true,
     },
     {
         src: studioEnvironmentPhoto,
@@ -20,28 +21,28 @@ const studioPhotos = [
         note: 'Para relaxar.',
     },
     {
-        src: jhullianoCuttingPhoto,
-        alt: 'Jhulliano sorrindo enquanto finaliza o corte de um cliente no StuJhu',
-        caption: 'DETALHE',
-        note: 'Um cliente de cada vez.',
-    },
-    {
         src: studioChairPhoto,
         alt: 'Cadeira verde de barbearia diante do espelho e dos nichos de madeira do StuJhu',
         caption: 'A CADEIRA',
         note: 'Pronta para você.',
     },
     {
-        src: jhullianoClientPhoto,
-        alt: 'Jhulliano ao lado de cliente com capa, sorrindo durante o atendimento',
-        caption: 'CONEXÃO',
-        note: 'Corte e conversa.',
+        src: studioShelvesPhoto,
+        alt: 'Prateleiras de madeira do StuJhu com produtos, plantas e iluminação nos nichos',
+        caption: 'OS DETALHES',
+        note: 'Cada canto pensado.',
     },
     {
-        src: jhullianoServicePhoto,
-        alt: 'Jhulliano sorrindo durante o atendimento a um cliente, com a parede verde e o logo do StuJhu ao fundo',
-        caption: 'NA CADEIRA',
-        note: 'Corte e conversa.',
+        src: studioInteriorPhoto,
+        alt: 'Interior amplo do StuJhu com bancada, planta, cadeiras verdes e luz natural',
+        caption: 'A LUZ',
+        note: 'Espaço para respirar.',
+    },
+    {
+        src: studioFacadePhoto,
+        alt: 'Fachada do StuJhu com jardim, caminho de pedra e céu azul',
+        caption: 'A CHEGADA',
+        note: 'Bem-vindo ao StuJhu.',
     },
 ];
 
@@ -88,7 +89,7 @@ export default function Manifesto() {
                         aria-label="Fotos do estúdio. Arraste ou use as setas para passar para o lado."
                     >
                         {studioPhotos.map((photo) => (
-                            <figure className="manifesto-figure" key={photo.caption}>
+                            <figure className={`manifesto-figure${photo.featured ? ' manifesto-figure-featured' : ''}`} key={photo.caption}>
                                 <Photo src={photo.src} alt={photo.alt} sizes="(max-width: 700px) 82vw, (max-width: 1099px) 39vw, 410px" />
                                 <figcaption>
                                     {photo.caption} <span>{photo.note}</span>

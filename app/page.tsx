@@ -28,8 +28,8 @@ export default function Home() {
                 <Services />
                 <Experience />
                 <PodCorte />
-                <Stories />
                 <Results />
+                <Stories />
                 <Estetica />
                 <Booking />
             </main>

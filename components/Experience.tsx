@@ -2,14 +2,16 @@
 
 import { useEffect, useRef } from 'react';
 import { assets } from '@/lib/assets';
-import { studioEnvironmentPhoto } from '@/lib/feedbackPhotos';
+import { experienceConversationPhoto, experienceDetailPhoto, experiencePrecisionPhoto, experiencePresencePhoto, experienceResultPhoto } from '@/lib/newPhotos';
 import { LongArrowRight, Photo } from './ui';
 
 const frames = [
-    { src: studioEnvironmentPhoto, title: 'Ambiente', alt: 'Interior do StuJhu com divisória de madeira, nichos com produtos e plantas' },
-    { src: assets.details, title: 'Detalhes', alt: 'Jhulliano concentrado no acabamento do corte diante do espelho' },
+    { src: experienceDetailPhoto, title: 'Acabamento', alt: 'Jhulliano usando a máquina no acabamento da testa de um cliente' },
     { src: assets.process, title: 'Processo', alt: 'Fotografia em preto e branco de Jhulliano trabalhando na nuca de um cliente' },
-    { src: assets.presence, title: 'Presença', alt: 'Profissional ao lado de um cliente com o cabelo e a barba finalizados' },
+    { src: experiencePresencePhoto, title: 'Presença', alt: 'Jhulliano sorrindo enquanto escova o cabelo de um cliente' },
+    { src: experiencePrecisionPhoto, title: 'Precisão', alt: 'Jhulliano inclinado conferindo o detalhe do corte de um cliente' },
+    { src: experienceConversationPhoto, title: 'Conversa', alt: 'Jhulliano sorrindo e conversando com um cliente durante o atendimento' },
+    { src: experienceResultPhoto, title: 'Resultado', alt: 'Cliente de perfil com corte e barba finalizados no StuJhu' },
 ];
 
 export default function Experience() {
@@ -89,14 +91,14 @@ export default function Experience() {
             <div className="experience-heading">
                 <p className="eyebrow">Experiência</p>
                 <h2 id="experience-title">Mais que<br /><em>um corte.</em></h2>
-                <div className="gallery-direction" aria-hidden="true"><span>01 / 04</span><LongArrowRight /></div>
+                <div className="gallery-direction" aria-hidden="true"><span>01 / 06</span><LongArrowRight /></div>
             </div>
             <div 
                 ref={viewportRef} 
                 className="experience-viewport" 
                 tabIndex={0} 
                 role="region" 
-                aria-label="Galeria: ambiente, detalhes, processo e presença. Use as setas para navegar." 
+                aria-label="Galeria: acabamento, processo, presença, precisão, conversa e resultado. Use as setas para navegar." 
                 data-cursor="ARRASTE"
             >
                 <div ref={trackRef} className="experience-track">

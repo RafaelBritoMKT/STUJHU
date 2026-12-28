@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { assets, podcorteWhatsappUrl } from '@/lib/assets';
 import { Photo } from '@/components/ui';
+import { podcorteBackstagePhoto, podcorteBarbershopPhoto, podcorteCommunityPhoto } from '@/lib/newPhotos';
 
 export const metadata: Metadata = {
     title: 'PodCorte | StuJhu',
@@ -54,15 +55,15 @@ export default function PodCortePage() {
                             </figure>
                             <div className="podcorte-gallery" aria-label="Fotos do universo StuJhu">
                                 <figure>
-                                    <Photo src={assets.experience} alt="Experiência de barbearia no StuJhu" sizes="(max-width: 768px) 92vw, 42vw" />
+                                    <Photo src={podcorteBarbershopPhoto} alt="Interior da barbearia StuJhu com prateleiras de madeira, produtos e cadeira verde" sizes="(max-width: 768px) 92vw, 42vw" />
                                     <figcaption>Barbearia</figcaption>
                                 </figure>
                                 <figure>
-                                    <Photo src={assets.professional} alt="Profissional do StuJhu em atendimento" sizes="(max-width: 768px) 92vw, 28vw" />
+                                    <Photo src={podcorteBackstagePhoto} alt="Bastidores do StuJhu com câmera, espelho, cadeira verde e nichos iluminados" sizes="(max-width: 768px) 92vw, 28vw" />
                                     <figcaption>Bastidores</figcaption>
                                 </figure>
                                 <figure>
-                                    <Photo src={assets.story} alt="Cliente em conversa no StuJhu" sizes="(max-width: 768px) 92vw, 28vw" />
+                                    <Photo src={podcorteCommunityPhoto} alt="Jhulliano ao lado de um cliente sorrindo no StuJhu" sizes="(max-width: 768px) 92vw, 28vw" />
                                     <figcaption>Comunidade</figcaption>
                                 </figure>
                             </div>

@@ -2946,3 +2946,87 @@ main {
 
 .booking-photo-duo { aspect-ratio: 4 / 5; }
 .booking-photo-duo img { object-position: center 24%; filter: saturate(1.02) contrast(1.02) brightness(1); }
+
+/* Correções prints Brito 2026-12-28, rodada 2 */
+.manifesto.section {
+  padding-top: clamp(64px, 8vh, 96px);
+  padding-bottom: clamp(48px, 6vh, 72px);
+}
+.manifesto-stage {
+  grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr);
+  gap: clamp(40px, 5vw, 88px);
+  align-items: center;
+  max-width: 1560px;
+  margin-inline: auto;
+}
+.manifesto-gallery {
+  width: min(100%, 500px);
+  justify-self: center;
+  margin-inline: auto;
+}
+.manifesto-track {
+  gap: 0;
+  padding-bottom: 0;
+  scroll-padding-inline: 0;
+}
+.manifesto-track .manifesto-figure,
+.manifesto-track .manifesto-figure-featured {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
+}
+.manifesto-track .manifesto-figure .photo,
+.manifesto-track .manifesto-figure-featured .photo {
+  aspect-ratio: 4 / 5;
+  max-height: min(62vh, 620px);
+  width: 100%;
+}
+.manifesto-figure figcaption {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 2px 0;
+}
+.manifesto-gallery-nav { margin-top: 8px; }
+@media (max-width: 1099px) {
+  .manifesto-stage { grid-template-columns: 1fr; }
+  .manifesto-gallery { width: min(100%, 520px); }
+}
+@media (max-width: 640px) {
+  .manifesto-gallery { width: 100%; }
+  .manifesto-track .manifesto-figure .photo,
+  .manifesto-track .manifesto-figure-featured .photo { max-height: 58vh; }
+}
+
+/* Barbara trabalhando, 3 fotos equilibradas */
+.estetica-clients .estetica-work-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 20px);
+  align-items: start;
+  width: 100%;
+  max-width: none;
+}
+.estetica-work-figure { margin: 0; min-width: 0; }
+.estetica-work-figure .photo { aspect-ratio: 2 / 3; width: 100%; }
+.estetica-work-figure img { object-position: 50% 28%; }
+.estetica-work-figure-2 { margin-top: 34px; }
+.estetica-work-figure-3 { margin-top: 68px; }
+@media (min-width: 1100px) {
+  .estetica-clients {
+    grid-template-columns: minmax(300px, .9fr) minmax(240px, .7fr) minmax(520px, 1.4fr);
+    gap: clamp(32px, 4vw, 72px);
+  }
+  .estetica-clients .estetica-work-gallery {
+    width: 100%;
+    max-width: 760px;
+    justify-self: end;
+  }
+}
+@media (max-width: 1099px) {
+  .estetica-clients .estetica-work-gallery { width: min(100%, 720px); margin-inline: auto; }
+}
+@media (max-width: 640px) {
+  .estetica-clients .estetica-work-gallery { gap: 8px; }
+  .estetica-work-figure-2 { margin-top: 18px; }
+  .estetica-work-figure-3 { margin-top: 36px; }
+}

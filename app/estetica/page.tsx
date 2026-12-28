@@ -44,7 +44,7 @@ export default function EsteticaPage() {
                         <p>
                             Vim de outra cidade e estou construindo meu nome em Anápolis, um atendimento de cada
                             vez, aqui no StuJhu. Se você ainda não me conhece, esta página é o nosso primeiro
-                            encontro. Veja como eu trabalho, ouça eu explicando cada cuidado e venha me conhecer
+                            encontro. Veja como eu trabalho em cada cuidado e venha me conhecer
                             pessoalmente.
                         </p>
                         <a className="button barbara-cta" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
@@ -64,19 +64,19 @@ export default function EsteticaPage() {
 
                 <section className="barbara-videos section" aria-labelledby="barbara-videos-title">
                     <div className="barbara-section-heading">
-                        <p className="eyebrow">Ouça da Barbara</p>
-                        <h2 id="barbara-videos-title">Ela explica.<br />Você decide com calma.</h2>
+                        <p className="eyebrow">Barbara em atendimento</p>
+                        <h2 id="barbara-videos-title">Cuidado profundo,<br />com técnica e calma.</h2>
                         <p>
-                            Um vídeo curto para você entender, na voz da Barbara, como ela cuida do corpo e da
-                            pele antes de agendar.
+                            Veja de perto como a Barbara conduz a liberação miofascial e a ventosaterapia antes
+                            de agendar.
                         </p>
                     </div>
                     <div className="barbara-video-single">
                         <BarbaraVideo
                             src={barbaraEditVideo}
                             poster={barbaraEditPoster}
-                            title="Massoterapia, liberação miofascial e limpeza de pele"
-                            description="A Barbara mostra como combina massoterapia, shiatsu e liberação miofascial e como conduz a limpeza de pele com calma. A liberação não é massagem relaxante. É um trabalho profundo sobre a fáscia e os pontos de tensão, e pode ser desconfortável durante a sessão."
+                            title="Liberação miofascial e ventosaterapia"
+                            description="A Barbara trabalha a fáscia e os pontos de tensão com técnica e atenção ao limite de cada pessoa. A liberação não é massagem relaxante. É um trabalho profundo e pode ser desconfortável durante a sessão. A ventosaterapia complementa o cuidado conforme a necessidade do atendimento."
                         />
                     </div>
                 </section>

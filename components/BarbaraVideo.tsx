@@ -3,24 +3,56 @@
 import { useEffect, useRef, useState } from 'react';
 
 type BarbaraVideoProps = {
-    src: string;
+    variant: 'liberacao' | 'procedimentos';
     poster: string;
     title: string;
     description: string;
 };
 
-export default function BarbaraVideo({ src, poster, title, description }: BarbaraVideoProps) {
+export default function BarbaraVideo({ variant, poster, title, description }: BarbaraVideoProps) {
+    const shellRef = useRef<HTMLDivElement>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
+    const visibleRef = useRef(false);
+    const loadingRef = useRef(false);
+    const [src, setSrc] = useState<string>();
     const [muted, setMuted] = useState(true);
 
     useEffect(() => {
-        const element = videoRef.current;
-        if (!element) return;
+        const shell = shellRef.current;
+        if (!shell) return;
 
-        element.muted = true;
+        const load = async () => {
+            if (loadingRef.current) return;
+            loadingRef.current = true;
+            try {
+                if (variant === 'liberacao') {
+                    const { barbaraLiberacaoVideo } = await import('@/lib/barbaraVideoLiberacao');
+                    setSrc(barbaraLiberacaoVideo);
+                } else {
+                    const { barbaraProcedimentosVideo } = await import('@/lib/barbaraVideoProcedimentos');
+                    setSrc(barbaraProcedimentosVideo);
+                }
+            } catch {
+                loadingRef.current = false;
+            }
+        };
 
-        const observer = new IntersectionObserver(
+        const loadObserver = new IntersectionObserver(
             ([entry]) => {
+                if (entry.isIntersecting) {
+                    void load();
+                    loadObserver.disconnect();
+                }
+            },
+            { rootMargin: '800px 0px' },
+        );
+        loadObserver.observe(shell);
+
+        const playObserver = new IntersectionObserver(
+            ([entry]) => {
+                visibleRef.current = entry.isIntersecting;
+                const element = videoRef.current;
+                if (!element) return;
                 if (entry.isIntersecting) {
                     element.play().catch(() => undefined);
                 } else {
@@ -29,10 +61,22 @@ export default function BarbaraVideo({ src, poster, title, description }: Barbar
             },
             { threshold: 0.35 },
         );
+        playObserver.observe(shell);
 
-        observer.observe(element);
-        return () => observer.disconnect();
-    }, []);
+        return () => {
+            loadObserver.disconnect();
+            playObserver.disconnect();
+        };
+    }, [variant]);
+
+    useEffect(() => {
+        const element = videoRef.current;
+        if (!element || !src) return;
+        element.muted = true;
+        if (visibleRef.current) {
+            element.play().catch(() => undefined);
+        }
+    }, [src]);
 
     const toggleAudio = () => {
         const element = videoRef.current;
@@ -46,16 +90,15 @@ export default function BarbaraVideo({ src, poster, title, description }: Barbar
 
     return (
         <article className="barbara-video-card">
-            <div className="video-shell barbara-video-shell metal-border has-started">
+            <div ref={shellRef} className="video-shell barbara-video-shell metal-border has-started">
                 <video
                     ref={videoRef}
                     src={src}
                     poster={poster}
-                    autoPlay
                     muted={muted}
                     loop
                     playsInline
-                    preload="metadata"
+                    preload="none"
                     tabIndex={-1}
                     aria-label={`Vídeo da Barbara Liecheski em atendimento de ${title.toLowerCase()}`}
                 />

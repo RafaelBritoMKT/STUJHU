@@ -5,30 +5,6 @@ import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { assets, podcorteWhatsappUrl } from '@/lib/assets';
 import { Photo } from '@/components/ui';
-import {
-    podcorteEpisodePhoto1,
-    podcorteEpisodePhoto2,
-    podcorteEpisodePhoto3,
-    podcorteEpisodePhoto4,
-    podcorteEpisodePhoto5,
-    podcorteEpisodePhoto6,
-    podcorteEpisodePhoto7,
-    podcorteEpisodePhoto8,
-    podcorteEpisodePhoto9,
-} from '@/lib/newPhotos';
-
-const episodePhotos = [
-    { src: podcorteEpisodePhoto1, alt: 'Moisés Marques sorrindo durante gravação do PodCorte', caption: 'Moisés Marques' },
-    { src: podcorteEpisodePhoto2, alt: 'Jhulliano finalizando o cabelo de Jorge no PodCorte', caption: 'Jorge no PodCorte #13' },
-    { src: podcorteEpisodePhoto8, alt: 'Lucas Martins sorrindo durante gravação do PodCorte', caption: 'Lucas Martins no PodCorte #11' },
-    { src: podcorteEpisodePhoto4, alt: 'Bryan William durante gravação do PodCorte', caption: 'Bryan William no PodCorte #15' },
-    { src: podcorteEpisodePhoto5, alt: 'Jhulliano e Jorge sorrindo para a câmera no StuJhu', caption: 'Conversa e presença' },
-    { src: podcorteEpisodePhoto3, alt: 'Toalha quente durante atendimento de barba no PodCorte', caption: 'Toalha quente' },
-    { src: podcorteEpisodePhoto9, alt: 'Jhulliano e Lucas Martins rindo durante a gravação', caption: 'Bastidores da gravação' },
-    { src: podcorteEpisodePhoto6, alt: 'Barba com vapor durante atendimento no PodCorte', caption: 'Barba com vapor' },
-    { src: podcorteEpisodePhoto7, alt: 'Navalha e vapor durante atendimento de barba no PodCorte', caption: 'Navalha e vapor' },
-];
-
 export const metadata: Metadata = {
     title: 'PodCorte | StuJhu',
     description: 'Reserve sua gravação no PodCorte: posicionamento, autoridade e conexões que geram oportunidades.',
@@ -75,14 +51,6 @@ export default function PodCortePage() {
                                 <Photo src={assets.videoPoster} alt="Gravação de conversa no PodCorte do StuJhu" sizes="(max-width: 768px) 92vw, 88vw" />
                                 <figcaption>Conversa, presença e autoridade</figcaption>
                             </figure>
-                            <div className="podcorte-gallery" aria-label="Fotos de episódios do PodCorte">
-                                {episodePhotos.map((photo) => (
-                                    <figure key={photo.caption}>
-                                        <Photo src={photo.src} alt={photo.alt} sizes="(max-width: 768px) 31vw, 28vw" />
-                                        <figcaption>{photo.caption}</figcaption>
-                                    </figure>
-                                ))}
-                            </div>
                             <div className="podcorte-network">
                                 <div>
                                     <p className="eyebrow">Comunidade de negócios</p>

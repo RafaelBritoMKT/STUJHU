@@ -1,16 +1,16 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { experienceClient1Photo, experienceClient2Photo, experienceClient3Photo, experienceClient4Photo, experienceClient5Photo, experienceClient6Photo } from '@/lib/newPhotos';
+import { podcorteEpisodePhoto1, podcorteEpisodePhoto2, podcorteEpisodePhoto4, podcorteEpisodePhoto5, podcorteEpisodePhoto8, podcorteEpisodePhoto9 } from '@/lib/newPhotos';
 import { LongArrowRight, Photo } from './ui';
 
 const frames = [
-    { src: experienceClient1Photo, title: 'Acabamento', alt: 'Jhulliano fazendo o acabamento do corte de um cliente' },
-    { src: experienceClient2Photo, title: 'Presença', alt: 'Cliente com barba grisalha alinhada olhando para a câmera' },
-    { src: experienceClient3Photo, title: 'Barba', alt: 'Cliente de barba cheia e corte curto olhando para o lado' },
-    { src: experienceClient4Photo, title: 'Corte', alt: 'Cliente de barba desenhada e cabelo alinhado em perfil' },
-    { src: experienceClient5Photo, title: 'Estilo', alt: 'Cliente de cabelo penteado para trás em perfil' },
-    { src: experienceClient6Photo, title: 'Resultado', alt: 'Cliente com cabelo preso para trás e barba finalizada' },
+    { src: podcorteEpisodePhoto1, title: 'Conversa', alt: 'Moisés Marques sorrindo durante gravação no StuJhu' },
+    { src: podcorteEpisodePhoto5, title: 'Presença', alt: 'Jhulliano e Jorge sorrindo para a câmera no StuJhu' },
+    { src: podcorteEpisodePhoto2, title: 'Acabamento', alt: 'Jhulliano finalizando o cabelo de Jorge com spray' },
+    { src: podcorteEpisodePhoto8, title: 'Histórias', alt: 'Lucas Martins sorrindo durante gravação no StuJhu' },
+    { src: podcorteEpisodePhoto9, title: 'Conexão', alt: 'Jhulliano e Lucas Martins rindo durante a gravação' },
+    { src: podcorteEpisodePhoto4, title: 'Resultado', alt: 'Bryan William com cabelo e barba finalizados no StuJhu' },
 ];
 
 export default function Experience() {
@@ -97,7 +97,7 @@ export default function Experience() {
                 className="experience-viewport" 
                 tabIndex={0} 
                 role="region" 
-                aria-label="Galeria: acabamento, presença, barba, corte, estilo e resultado. Use as setas para navegar." 
+                aria-label="Galeria: conversa, presença, acabamento, histórias, conexão e resultado. Use as setas para navegar." 
                 data-cursor="ARRASTE"
             >
                 <div ref={trackRef} className="experience-track">

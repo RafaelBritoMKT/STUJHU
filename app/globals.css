@@ -3478,3 +3478,173 @@ main {
   .podcorte-site-gallery { grid-template-columns: 1fr; }
   .podcorte-site-gallery figure:nth-child(2) { margin-top: 0; }
 }
+
+/* Ajustes Brito 2026-12-28, rodada dos 7 itens */
+.experience-frame-4 .photo { background: #111310; }
+.experience-frame-4 img {
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+  transform: scale(.94);
+}
+.results-figure-1 img { object-position: 42% 14%; }
+.results-figure-2 img { object-position: 50% 14%; }
+.results-figure-3 img { object-position: 58% 14%; }
+.results-figure-4 img { object-position: 42% 12%; }
+.results-figure-5 img { object-position: 50% 14%; }
+.results-figure-6 img { object-position: 50% 16%; }
+
+/* Barbara: abertura branca e header legivel sobre ela */
+.barbara-page .barbara-hero { background: #ffffff; color: #24261f; }
+.barbara-page .barbara-hero .eyebrow { color: #796b55; }
+.barbara-page .barbara-hero .barbara-back-link { color: #5b5c52; }
+.barbara-page .barbara-hero .barbara-name {
+  color: #6f5f45;
+  background: linear-gradient(110deg, #6f5f45 0%, #a68d63 45%, #796b55 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.barbara-page .barbara-hero .barbara-role { color: #796b55; }
+.barbara-page .barbara-hero-copy p { color: #4c4f45; }
+.barbara-page .barbara-hero-copy .barbara-lead { color: #24261f; }
+.barbara-page .barbara-hero-figure figcaption { color: #707363; }
+.barbara-page .barbara-hero .button {
+  border-color: #796b5580;
+  color: #24261f;
+  background: #ffffff;
+}
+.barbara-page .barbara-hero .button .arrow { color: #796b55; }
+.barbara-page .barbara-hero .button:hover {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: #ffffff;
+}
+.barbara-page .barbara-hero .button:hover .arrow { color: #ffffff; }
+.header-estetica:not(.is-scrolled) {
+  background: rgba(255, 255, 255, .94);
+  border-bottom-color: rgba(121, 107, 85, .18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.header-estetica:not(.is-scrolled) .desktop-nav a { color: #4c4f45; }
+.header-estetica:not(.is-scrolled) .desktop-nav a:hover { color: #24261f; }
+.header-estetica:not(.is-scrolled) .header-booking .header-booking-btn {
+  background: #ffffff;
+  border-color: rgba(121, 107, 85, .5);
+  color: #24261f;
+}
+.header-estetica:not(.is-scrolled) .header-booking .header-booking-btn .arrow { color: #796b55; }
+.header-estetica:not(.is-scrolled) .menu-toggle span { background: #24261f; }
+.barbara-procedures-video { padding-top: clamp(56px, 8vh, 96px); }
+
+/* Galeria da Barbara um pouco maior, alinhada a pagina */
+.barbara-page .barbara-gallery {
+  width: min(1320px, calc(100vw - clamp(36px, 6vw, 96px)));
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+@media (min-width: 1100px) {
+  body .estetica-clients .estetica-work-gallery { max-width: 840px; }
+}
+@media (max-width: 640px) {
+  .barbara-page .barbara-gallery { width: 100%; margin-left: 0; transform: none; }
+}
+
+/* Botoes do site maiores e em maiusculo */
+.button,
+.text-link,
+.barbara-audio-toggle {
+  text-transform: uppercase;
+}
+.button {
+  min-height: 58px;
+  padding: 19px 30px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .09em;
+}
+.text-link {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .09em;
+}
+.header-booking .header-booking-btn,
+.header-booking .header-podcorte-btn {
+  min-height: 50px;
+  padding: 14px 24px;
+  font-size: 11.5px;
+  letter-spacing: .09em;
+}
+.hero-actions .hero-cta-primary {
+  min-height: 60px;
+  padding: 20px 36px;
+  font-size: 12.5px;
+  letter-spacing: .09em;
+}
+.hero-actions .hero-cta-secondary {
+  min-height: 48px;
+  font-size: 12.5px;
+  letter-spacing: .09em;
+}
+.podcorte-reserve-button {
+  min-height: 56px;
+  padding: 17px 28px;
+  font-size: 12.5px;
+  letter-spacing: .09em;
+}
+.podcorte-cta-button {
+  min-height: 64px;
+  padding: 21px 34px;
+  font-size: 13px;
+  letter-spacing: .09em;
+}
+.mobile-menu-btn,
+.mobile-menu-actions .mobile-menu-podcorte-btn,
+.mobile-menu-actions .mobile-menu-btn {
+  min-height: 56px;
+  padding: 17px 20px;
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+.barbara-audio-toggle {
+  padding: 12px 20px;
+  font-size: 12px;
+  letter-spacing: .12em;
+}
+.manifesto-gallery-nav button { width: 50px; height: 50px; }
+.stories.stories-reviews .reviews-nav button { width: 48px; height: 48px; }
+.video-play { width: 94px; height: 94px; }
+@media (max-width: 1023px) {
+  .header-booking .header-booking-btn,
+  .header-podcorte .header-booking .header-podcorte-btn {
+    min-height: 46px;
+    padding: 12px 18px;
+    font-size: 11px;
+    letter-spacing: .07em;
+  }
+}
+@media (max-width: 640px) {
+  .button {
+    min-height: 56px;
+    padding: 17px 24px;
+    font-size: 12px;
+  }
+  .hero-actions .hero-cta-primary {
+    min-height: 58px;
+    padding: 18px 24px;
+    font-size: 12px;
+  }
+  .podcorte-cta-button { min-height: 60px; padding: 19px 26px; }
+  .barbara-audio-toggle { padding: 11px 17px; font-size: 11px; }
+}
+@media (max-width: 375px) {
+  .header-booking .header-booking-btn {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 10.5px;
+    letter-spacing: .05em;
+    gap: 6px;
+  }
+}
+.menu-toggle, .mobile-menu-close { width: 50px; height: 50px; min-width: 50px; min-height: 50px; }
+.footer-top-link { text-transform: uppercase; font-size: 12.5px; letter-spacing: .09em; }

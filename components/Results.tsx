@@ -1,20 +1,20 @@
 import {
-  resultAltPhoto1,
-  resultAltPhoto2,
-  resultAltPhoto3,
-  resultAltPhoto4,
-  resultAltPhoto5,
-  resultAltPhoto6,
+  resultPhoto1,
+  resultPhoto2,
+  resultPhoto3,
+  resultPhoto4,
+  resultPhoto5,
+  resultPhoto6,
 } from '@/lib/newPhotos';
 import { Lines, Photo } from './ui';
 
 const results = [
-  { src: resultAltPhoto1, alt: 'Cliente de perfil virado para a esquerda com corte e barba finalizados no StuJhu' },
-  { src: resultAltPhoto2, alt: 'Cliente de perfil virado para a direita com corte e barba finalizados no StuJhu' },
-  { src: resultAltPhoto3, alt: 'Cliente virado para a esquerda com degradê e barba finalizados no StuJhu' },
-  { src: resultAltPhoto4, alt: 'Cliente sorrindo virado para a direita com corte e barba finalizados no StuJhu' },
-  { src: resultAltPhoto5, alt: 'Cliente virado para a esquerda com cabelo penteado e barba finalizados no StuJhu' },
-  { src: resultAltPhoto6, alt: 'Cliente virado para a direita com corte e barba finalizados no StuJhu' },
+  { src: resultPhoto1, alt: 'Cliente sorrindo com corte e barba grisalha finalizados no StuJhu' },
+  { src: resultPhoto2, alt: 'Cliente sorrindo de camiseta branca com corte e barba finalizados no StuJhu' },
+  { src: resultPhoto3, alt: 'Cliente de regata com corte e barba grisalha finalizados no StuJhu' },
+  { src: resultPhoto4, alt: 'Cliente de camiseta preta com cabelo penteado e barba finalizados no StuJhu' },
+  { src: resultPhoto5, alt: 'Cliente de cabelo preto e camiseta branca com corte e barba finalizados no StuJhu' },
+  { src: resultPhoto6, alt: 'Cliente de cabelo cacheado com corte e bigode finalizados no StuJhu' },
 ];
 
 export default function Results() {

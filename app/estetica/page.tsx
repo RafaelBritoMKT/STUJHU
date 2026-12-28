@@ -6,12 +6,13 @@ import WhatsAppButton from '@/components/WhatsAppButton';
 import BarbaraVideo from '@/components/BarbaraVideo';
 import { whatsappUrl } from '@/lib/assets';
 import {
-    barbaraPortraitAltPhoto,
+    barbaraRitualPhoto,
     barbaraPortraitPhoto,
     barbaraProcessPhoto,
     barbaraServicePhoto,
 } from '@/lib/feedbackPhotos';
 import { barbaraEditPoster, barbaraEditVideo } from '@/lib/barbaraVideoEdit';
+import { barbaraProcedimentosPoster, barbaraProcedimentosVideo } from '@/lib/barbaraVideoProcedimentos';
 import { Photo } from '@/components/ui';
 import ExternalArrow from '@/components/ExternalArrow';
 
@@ -80,6 +81,25 @@ export default function EsteticaPage() {
                     </div>
                 </section>
 
+                <section className="barbara-videos barbara-procedures-video section" aria-labelledby="barbara-procedures-video-title">
+                    <div className="barbara-section-heading">
+                        <p className="eyebrow">Procedimentos completos</p>
+                        <h2 id="barbara-procedures-video-title">Do começo ao fim,<br />sem pressa.</h2>
+                        <p>
+                            Acompanhe a massoterapia e a limpeza de pele completas e veja cada etapa do cuidado
+                            antes de agendar.
+                        </p>
+                    </div>
+                    <div className="barbara-video-single">
+                        <BarbaraVideo
+                            src={barbaraProcedimentosVideo}
+                            poster={barbaraProcedimentosPoster}
+                            title="Massoterapia e limpeza de pele"
+                            description="Um registro completo dos procedimentos, com técnica, calma e respeito ao limite de cada pessoa em todas as etapas do atendimento."
+                        />
+                    </div>
+                </section>
+
                 <section className="barbara-care section light" aria-labelledby="barbara-care-title">
                     <div className="barbara-section-heading">
                         <p className="eyebrow">O cuidado de perto</p>
@@ -94,23 +114,23 @@ export default function EsteticaPage() {
                             <Photo
                                 src={barbaraServicePhoto}
                                 alt="Barbara Liecheski concentrada durante atendimento de estética em cliente deitada de olhos fechados"
-                                sizes="(max-width: 700px) 86vw, 360px"
+                                sizes="(max-width: 700px) 86vw, 430px"
                             />
                             <figcaption>Atendimento <span>Presença e concentração em cada sessão.</span></figcaption>
                         </figure>
                         <figure>
                             <Photo
-                                src={barbaraPortraitAltPhoto}
-                                alt="Barbara Liecheski sorrindo em retrato ao ar livre, com uma mão no cabelo"
-                                sizes="(max-width: 700px) 86vw, 360px"
+                                src={barbaraRitualPhoto}
+                                alt="Barbara Liecheski em atendimento com água sobre o cliente no StuJhu"
+                                sizes="(max-width: 700px) 86vw, 430px"
                             />
-                            <figcaption>Quem cuida <span>Conheça a Barbara antes da primeira sessão.</span></figcaption>
+                            <figcaption>Cuidado <span>Água, calma e presença em cada sessão.</span></figcaption>
                         </figure>
                         <figure>
                             <Photo
                                 src={barbaraProcessPhoto}
                                 alt="Fotografia em preto e branco de Barbara Liecheski em atendimento de massagem em cliente deitado"
-                                sizes="(max-width: 700px) 86vw, 360px"
+                                sizes="(max-width: 700px) 86vw, 430px"
                             />
                             <figcaption>Processo <span>Técnica aplicada com calma e respeito ao seu limite.</span></figcaption>
                         </figure>

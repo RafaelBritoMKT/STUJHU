@@ -55,7 +55,7 @@ export default function BarbaraVideo({ src, poster, title, description }: Barbar
                     muted={muted}
                     loop
                     playsInline
-                    preload="auto"
+                    preload="metadata"
                     tabIndex={-1}
                     aria-label={`Vídeo da Barbara Liecheski em atendimento de ${title.toLowerCase()}`}
                 />

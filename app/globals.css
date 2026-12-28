@@ -3467,3 +3467,14 @@ main {
   .barbara-gallery { grid-template-columns: 1fr 1fr; }
   .barbara-gallery figure:nth-child(3) { margin-top: 0; }
 }
+
+/* PodCorte: fotos aprovadas com logo, sem recorte */
+.podcorte-site-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.podcorte-site-gallery figure { min-width: 0; }
+.podcorte-site-gallery .photo,
+.podcorte-site-gallery figure:first-child .photo { aspect-ratio: 4 / 3; }
+.podcorte-site-gallery img { object-position: 50% 50%; filter: none; }
+@media (max-width: 768px) {
+  .podcorte-site-gallery { grid-template-columns: 1fr; }
+  .podcorte-site-gallery figure:nth-child(2) { margin-top: 0; }
+}

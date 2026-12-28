@@ -3482,9 +3482,9 @@ main {
 /* Ajustes Brito 2026-12-28, rodada dos 7 itens */
 .experience-frame-4 .photo { background: #111310; }
 .experience-frame-4 img {
-  object-fit: contain !important;
+  object-fit: cover !important;
   object-position: 50% 50% !important;
-  transform: scale(.94);
+  transform: none;
 }
 .results-figure-1 img { object-position: 42% 14%; }
 .results-figure-2 img { object-position: 50% 14%; }

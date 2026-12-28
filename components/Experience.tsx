@@ -1,15 +1,15 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { experiencePresencePhoto, podcorteEpisodePhoto1, podcorteEpisodePhoto4, podcorteEpisodePhoto5, podcorteEpisodePhoto8, podcorteEpisodePhoto9 } from '@/lib/newPhotos';
+import { experienceAcabamentoVaporPhoto, experienceConexaoPhoto, podcorteEpisodePhoto1, podcorteEpisodePhoto4, podcorteEpisodePhoto5, podcorteEpisodePhoto9 } from '@/lib/newPhotos';
 import { LongArrowRight, Photo } from './ui';
 
 const frames = [
     { src: podcorteEpisodePhoto9, title: 'Conversa', alt: 'Jhulliano e Lucas Martins rindo durante a gravação no StuJhu' },
-    { src: podcorteEpisodePhoto4, title: 'Histórias', alt: 'Bryan William durante gravação no StuJhu' },
-    { src: podcorteEpisodePhoto5, title: 'Presença', alt: 'Jhulliano e Jorge sorrindo para a câmera no StuJhu' },
-    { src: podcorteEpisodePhoto8, title: 'Conexão', alt: 'Lucas Martins sorrindo durante gravação no StuJhu' },
-    { src: experiencePresencePhoto, title: 'Acabamento', alt: 'Jhulliano finalizando o cabelo de um cliente no StuJhu' },
+    { src: podcorteEpisodePhoto5, title: 'Histórias', alt: 'Jhulliano e Jorge sorrindo para a câmera no StuJhu' },
+    { src: podcorteEpisodePhoto4, title: 'Presença', alt: 'Bryan William durante gravação no StuJhu' },
+    { src: experienceConexaoPhoto, title: 'Conexão', alt: 'Lucas Martins sorrindo durante gravação no StuJhu' },
+    { src: experienceAcabamentoVaporPhoto, title: 'Acabamento', alt: 'Barba com toalha quente, navalha e vapor no StuJhu' },
     { src: podcorteEpisodePhoto1, title: 'Resultado', alt: 'Moisés Marques sorrindo com cabelo e barba finalizados no StuJhu' },
 ];
 

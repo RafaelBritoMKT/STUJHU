@@ -11,8 +11,6 @@ import {
     barbaraProcessPhoto,
     barbaraServicePhoto,
 } from '@/lib/feedbackPhotos';
-import { barbaraEditPoster, barbaraEditVideo } from '@/lib/barbaraVideoEdit';
-import { barbaraProcedimentosPoster, barbaraProcedimentosVideo } from '@/lib/barbaraVideoProcedimentos';
 import { Photo } from '@/components/ui';
 import ExternalArrow from '@/components/ExternalArrow';
 
@@ -73,8 +71,8 @@ export default function EsteticaPage() {
                     </div>
                     <div className="barbara-video-single">
                         <BarbaraVideo
-                            src={barbaraEditVideo}
-                            poster={barbaraEditPoster}
+                            src="/assets/video/barbara-liberacao-ventosa.mp4"
+                            poster="/assets/video/barbara-liberacao-ventosa-poster.jpg"
                             title="Liberação miofascial e ventosaterapia"
                             description="A Barbara trabalha a fáscia e os pontos de tensão com técnica e atenção ao limite de cada pessoa. A liberação não é massagem relaxante. É um trabalho profundo e pode ser desconfortável durante a sessão. A ventosaterapia complementa o cuidado conforme a necessidade do atendimento."
                         />
@@ -92,8 +90,8 @@ export default function EsteticaPage() {
                     </div>
                     <div className="barbara-video-single">
                         <BarbaraVideo
-                            src={barbaraProcedimentosVideo}
-                            poster={barbaraProcedimentosPoster}
+                            src="/assets/video/barbara-procedimentos.mp4"
+                            poster="/assets/video/barbara-procedimentos-poster.jpg"
                             title="Massoterapia e limpeza de pele"
                             description="Um registro completo dos procedimentos, com técnica, calma e respeito ao limite de cada pessoa em todas as etapas do atendimento."
                         />

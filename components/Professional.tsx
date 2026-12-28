@@ -21,9 +21,9 @@ export default function Professional() {
           </h2>
         </div>
         <p className="professional-description" data-copy>
-          Na cadeira, eu leio o seu estilo antes de pegar a tesoura.<br />
-          Técnica, conversa boa e acabamento no detalhe<br />
-          para você sair daqui se reconhecendo no espelho.
+          Ao longo da minha trajetória, aprendi que a confiança se constrói nos detalhes. Por isso
+          cada atendimento é conduzido com atenção, respeito à individualidade e dedicação à
+          profissão.
         </p>
         <div className="professional-signature">
           <span>Barbeiro &amp; Fundador</span>

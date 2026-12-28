@@ -1,17 +1,16 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { assets } from '@/lib/assets';
-import { experienceConversationPhoto, experienceDetailPhoto, experiencePrecisionPhoto, experiencePresencePhoto, experienceResultPhoto } from '@/lib/newPhotos';
+import { experienceClient1Photo, experienceClient2Photo, experienceClient3Photo, experienceClient4Photo, experienceClient5Photo, experienceClient6Photo } from '@/lib/newPhotos';
 import { LongArrowRight, Photo } from './ui';
 
 const frames = [
-    { src: experienceDetailPhoto, title: 'Acabamento', alt: 'Jhulliano usando a máquina no acabamento da testa de um cliente' },
-    { src: assets.process, title: 'Processo', alt: 'Fotografia em preto e branco de Jhulliano trabalhando na nuca de um cliente' },
-    { src: experiencePresencePhoto, title: 'Presença', alt: 'Jhulliano sorrindo enquanto escova o cabelo de um cliente' },
-    { src: experiencePrecisionPhoto, title: 'Precisão', alt: 'Jhulliano inclinado conferindo o detalhe do corte de um cliente' },
-    { src: experienceConversationPhoto, title: 'Conversa', alt: 'Jhulliano sorrindo e conversando com um cliente durante o atendimento' },
-    { src: experienceResultPhoto, title: 'Resultado', alt: 'Cliente de perfil com corte e barba finalizados no StuJhu' },
+    { src: experienceClient1Photo, title: 'Acabamento', alt: 'Jhulliano fazendo o acabamento do corte de um cliente' },
+    { src: experienceClient2Photo, title: 'Presença', alt: 'Cliente com barba grisalha alinhada olhando para a câmera' },
+    { src: experienceClient3Photo, title: 'Barba', alt: 'Cliente de barba cheia e corte curto olhando para o lado' },
+    { src: experienceClient4Photo, title: 'Corte', alt: 'Cliente de barba desenhada e cabelo alinhado em perfil' },
+    { src: experienceClient5Photo, title: 'Estilo', alt: 'Cliente de cabelo penteado para trás em perfil' },
+    { src: experienceClient6Photo, title: 'Resultado', alt: 'Cliente com cabelo preso para trás e barba finalizada' },
 ];
 
 export default function Experience() {
@@ -98,7 +97,7 @@ export default function Experience() {
                 className="experience-viewport" 
                 tabIndex={0} 
                 role="region" 
-                aria-label="Galeria: acabamento, processo, presença, precisão, conversa e resultado. Use as setas para navegar." 
+                aria-label="Galeria: acabamento, presença, barba, corte, estilo e resultado. Use as setas para navegar." 
                 data-cursor="ARRASTE"
             >
                 <div ref={trackRef} className="experience-track">
@@ -108,7 +107,7 @@ export default function Experience() {
                             <Photo 
                                 src={frame.src} 
                                 alt={frame.alt} 
-                                sizes={index === 1 ? '(max-width: 700px) 72vw, (max-width: 1099px) 45vw, 280px' : '(max-width: 700px) 76vw, (max-width: 1099px) 50vw, 360px'} 
+                                sizes="(max-width: 700px) 76vw, (max-width: 1099px) 50vw, 360px" 
                             />
                             <figcaption><span>0{index + 1}</span>{frame.title}</figcaption>
                         </figure>
@@ -119,7 +118,7 @@ export default function Experience() {
                             <Photo 
                                 src={frame.src} 
                                 alt="" 
-                                sizes={index === 1 ? '(max-width: 700px) 72vw, (max-width: 1099px) 45vw, 280px' : '(max-width: 700px) 76vw, (max-width: 1099px) 50vw, 360px'} 
+                                sizes="(max-width: 700px) 76vw, (max-width: 1099px) 50vw, 360px" 
                             />
                             <figcaption><span>0{index + 1}</span>{frame.title}</figcaption>
                         </figure>

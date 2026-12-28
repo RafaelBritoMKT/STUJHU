@@ -25,6 +25,9 @@ export default function Estetica() {
                         <span>Esteticista</span>
                         <span className="signature-dot" />
                     </div>
+                    <a className="button estetica-page-button" href="/estetica">
+                        Conhecer a página da Barbara
+                    </a>
                 </div>
             </section>
 

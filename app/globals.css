@@ -2915,3 +2915,31 @@ main {
   .results-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .results-figure-2, .results-figure-4, .results-figure-6 { margin-top: 14px; }
 }
+
+/* Correções dos prints do Brito em 2026-12-28 */
+.hero-photo-original img {
+  object-position: 58% 36% !important;
+}
+.manifesto-track .manifesto-figure,
+.manifesto-track .manifesto-figure-featured {
+  flex: 0 0 100%;
+  max-width: 100%;
+}
+.manifesto-track .manifesto-figure-featured .photo { aspect-ratio: 4 / 5; }
+.estetica-professional .estetica-page-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 26px;
+  position: relative;
+  z-index: 2;
+}
+.experience-frame img { object-position: 50% 12% !important; }
+@media (max-width: 640px) {
+  .hero-photo-original img {
+    object-position: 58% 32% !important;
+  }
+  .manifesto-track .manifesto-figure,
+  .manifesto-track .manifesto-figure-featured { flex-basis: 100%; }
+  .estetica-professional .estetica-page-button { margin-inline: auto; }
+}

@@ -72,7 +72,10 @@ export function Photo({ src, alt, className = '', hero = false, sizes = '(max-wi
     hero?: boolean;
     sizes?: string;
 }) {
-    return <div className={`photo ${className}`}><Image src={src} alt={alt} fill sizes={sizes} priority={hero} quality={90}/></div>;
+    // Hero carrega eager com prioridade alta, sem preload no head: as fotos são
+    // data URI e o preload empurrava title/og para depois de 160 KB no HTML,
+    // quebrando a prévia de compartilhamento do WhatsApp.
+    return <div className={`photo ${className}`}><Image src={src} alt={alt} fill sizes={sizes} loading={hero ? 'eager' : 'lazy'} fetchPriority={hero ? 'high' : 'auto'} quality={90}/></div>;
 }
 export function Lines({ lines, className = '' }: {
     lines: string[];

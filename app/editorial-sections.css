@@ -80,7 +80,7 @@
 .stories {
   position: relative;
   display: grid;
-  grid-template-columns: 1.3fr .85fr minmax(190px, .9fr) .55fr;
+  grid-template-columns: 1.3fr .85fr minmax(220px, .95fr);
   gap: clamp(22px, 2.65vw, 50px);
   align-items: center;
   padding-top: clamp(82px, 8vw, 135px);
@@ -142,7 +142,7 @@
 .stories .google-mark { display: block; margin-top: 19px; font: 500 25px/1 Arial, sans-serif; color: #5b6051; }
 
 @media (min-width: 1680px) {
-  .stories { gap: 52px; grid-template-columns: 1.35fr .85fr 310px .6fr; }
+  .stories { gap: 52px; grid-template-columns: 1.35fr .85fr 340px; }
 }
 
 @media (max-width: 1023px) {
@@ -378,4 +378,35 @@
     width: clamp(340px, 26vw, 440px);
     max-width: 440px;
   }
+}
+
+/* Barbara trabalhando, 3 fotos equilibradas */
+.estetica-clients .estetica-work-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 20px);
+  align-items: start;
+  width: 100%;
+  max-width: none;
+  justify-self: end;
+}
+.estetica-work-figure { margin: 0; min-width: 0; }
+.estetica-work-figure .photo { aspect-ratio: 2 / 3; width: 100%; }
+.estetica-work-figure img { object-position: 50% 28%; }
+.estetica-work-figure-2 { margin-top: 34px; }
+.estetica-work-figure-3 { margin-top: 68px; }
+@media (min-width: 1100px) {
+  .estetica-clients {
+    grid-template-columns: minmax(300px, .9fr) minmax(240px, .7fr) minmax(520px, 1.4fr);
+    gap: clamp(32px, 4vw, 72px);
+  }
+  .estetica-clients .estetica-work-gallery { max-width: 760px; }
+}
+@media (max-width: 1099px) {
+  .estetica-clients .estetica-work-gallery { width: min(100%, 720px); margin-inline: auto; justify-self: center; }
+}
+@media (max-width: 640px) {
+  .estetica-clients .estetica-work-gallery { gap: 8px; }
+  .estetica-work-figure-2 { margin-top: 18px; }
+  .estetica-work-figure-3 { margin-top: 36px; }
 }

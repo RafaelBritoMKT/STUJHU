@@ -1,14 +1,16 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { assets } from '@/lib/assets';
+import { experiencePresencePhoto, podcorteEpisodePhoto1, podcorteEpisodePhoto4, podcorteEpisodePhoto5, podcorteEpisodePhoto8, podcorteEpisodePhoto9 } from '@/lib/newPhotos';
 import { LongArrowRight, Photo } from './ui';
 
 const frames = [
-    { src: assets.experience, title: 'Ambiente', alt: 'Jhulliano sorrindo durante o atendimento, com o interior do studio ao fundo' },
-    { src: assets.details, title: 'Detalhes', alt: 'Jhulliano concentrado no acabamento do corte diante do espelho' },
-    { src: assets.process, title: 'Processo', alt: 'Fotografia em preto e branco de Jhulliano trabalhando na nuca de um cliente' },
-    { src: assets.presence, title: 'Presença', alt: 'Profissional ao lado de um cliente com o cabelo e a barba finalizados' },
+    { src: podcorteEpisodePhoto9, title: 'Conversa', alt: 'Jhulliano e Lucas Martins rindo durante a gravação no StuJhu' },
+    { src: podcorteEpisodePhoto4, title: 'Histórias', alt: 'Bryan William durante gravação no StuJhu' },
+    { src: podcorteEpisodePhoto5, title: 'Presença', alt: 'Jhulliano e Jorge sorrindo para a câmera no StuJhu' },
+    { src: podcorteEpisodePhoto8, title: 'Conexão', alt: 'Lucas Martins sorrindo durante gravação no StuJhu' },
+    { src: experiencePresencePhoto, title: 'Acabamento', alt: 'Jhulliano finalizando o cabelo de um cliente no StuJhu' },
+    { src: podcorteEpisodePhoto1, title: 'Resultado', alt: 'Moisés Marques sorrindo com cabelo e barba finalizados no StuJhu' },
 ];
 
 export default function Experience() {
@@ -88,14 +90,14 @@ export default function Experience() {
             <div className="experience-heading">
                 <p className="eyebrow">Experiência</p>
                 <h2 id="experience-title">Mais que<br /><em>um corte.</em></h2>
-                <div className="gallery-direction" aria-hidden="true"><span>01 / 04</span><LongArrowRight /></div>
+                <div className="gallery-direction" aria-hidden="true"><span>01 / 06</span><LongArrowRight /></div>
             </div>
             <div 
                 ref={viewportRef} 
                 className="experience-viewport" 
                 tabIndex={0} 
                 role="region" 
-                aria-label="Galeria: ambiente, detalhes, processo e presença. Use as setas para navegar." 
+                aria-label="Galeria: conversa, histórias, presença, conexão, acabamento e resultado. Use as setas para navegar." 
                 data-cursor="ARRASTE"
             >
                 <div ref={trackRef} className="experience-track">
@@ -105,7 +107,7 @@ export default function Experience() {
                             <Photo 
                                 src={frame.src} 
                                 alt={frame.alt} 
-                                sizes={index === 1 ? '(max-width: 700px) 72vw, (max-width: 1099px) 45vw, 280px' : '(max-width: 700px) 76vw, (max-width: 1099px) 50vw, 360px'} 
+                                sizes="(max-width: 700px) 76vw, (max-width: 1099px) 50vw, 360px" 
                             />
                             <figcaption><span>0{index + 1}</span>{frame.title}</figcaption>
                         </figure>
@@ -116,7 +118,7 @@ export default function Experience() {
                             <Photo 
                                 src={frame.src} 
                                 alt="" 
-                                sizes={index === 1 ? '(max-width: 700px) 72vw, (max-width: 1099px) 45vw, 280px' : '(max-width: 700px) 76vw, (max-width: 1099px) 50vw, 360px'} 
+                                sizes="(max-width: 700px) 76vw, (max-width: 1099px) 50vw, 360px" 
                             />
                             <figcaption><span>0{index + 1}</span>{frame.title}</figcaption>
                         </figure>

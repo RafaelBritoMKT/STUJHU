@@ -4,8 +4,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { assets, podcorteWhatsappUrl } from '@/lib/assets';
+import { podcorteSiteBastidoresPhoto, podcorteSiteConversaPhoto, podcorteSitePodcastPhoto } from '@/lib/newPhotos';
 import { Photo } from '@/components/ui';
-
 export const metadata: Metadata = {
     title: 'PodCorte | StuJhu',
     description: 'Reserve sua gravação no PodCorte: posicionamento, autoridade e conexões que geram oportunidades.',
@@ -52,18 +52,18 @@ export default function PodCortePage() {
                                 <Photo src={assets.videoPoster} alt="Gravação de conversa no PodCorte do StuJhu" sizes="(max-width: 768px) 92vw, 88vw" />
                                 <figcaption>Conversa, presença e autoridade</figcaption>
                             </figure>
-                            <div className="podcorte-gallery" aria-label="Fotos do universo StuJhu">
+                            <div className="podcorte-gallery podcorte-site-gallery">
                                 <figure>
-                                    <Photo src={assets.experience} alt="Experiência de barbearia no StuJhu" sizes="(max-width: 768px) 92vw, 42vw" />
-                                    <figcaption>Barbearia</figcaption>
-                                </figure>
-                                <figure>
-                                    <Photo src={assets.professional} alt="Profissional do StuJhu em atendimento" sizes="(max-width: 768px) 92vw, 28vw" />
+                                    <Photo src={podcorteSiteBastidoresPhoto} alt="Bastidores da gravação do PodCorte no StuJhu" sizes="(max-width: 768px) 92vw, 30vw" />
                                     <figcaption>Bastidores</figcaption>
                                 </figure>
                                 <figure>
-                                    <Photo src={assets.story} alt="Cliente em conversa no StuJhu" sizes="(max-width: 768px) 92vw, 28vw" />
-                                    <figcaption>Comunidade</figcaption>
+                                    <Photo src={podcorteSiteConversaPhoto} alt="Conversa durante gravação do PodCorte no StuJhu" sizes="(max-width: 768px) 92vw, 30vw" />
+                                    <figcaption>Conversa</figcaption>
+                                </figure>
+                                <figure>
+                                    <Photo src={podcorteSitePodcastPhoto} alt="Gravação do podcast PodCorte no StuJhu" sizes="(max-width: 768px) 92vw, 30vw" />
+                                    <figcaption>Podcast</figcaption>
                                 </figure>
                             </div>
                             <div className="podcorte-network">

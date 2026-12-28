@@ -10,32 +10,32 @@ const services: { name: string; drawing: ReactNode }[] = [
     drawing: <><path d="M14 18v12c0 13 10 19 16 22 6-3 16-9 16-22V18M14 28l7 6 9-3 9 3 7-6M21 34v6m9-9v13m9-10v6M24 21c2 2 4 3 6 3s4-1 6-3" /><path d="M18 14c3-3 7-4 12-4s9 1 12 4" /></>,
   },
   {
-    name: 'Corte + Barba',
-    drawing: <><circle cx="12" cy="41" r="5" /><circle cx="27" cy="41" r="5" /><path d="m15 37 17-24M24 37 10 13m9 14 4-4M39 15h12v20l-6 7-6-7V15Zm0 6h12m-9 21v8h6v-8" /></>,
-  },
-  {
-    name: 'Tratamentos',
-    drawing: <><path d="M24 12h12m-10 0v8l-7 9v20h22V29l-7-9v-8M19 33h22M30 24s-5 6-5 9a5 5 0 0 0 10 0c0-3-5-9-5-9Z" /><path d="M46 14v8m-4-4h8M9 29v6m-3-3h6" /></>,
-  },
-  {
-    name: 'Coloração',
-    drawing: <><path d="M12 35h30c0 9-6 14-15 14s-15-5-15-14Zm5 17h20M32 29 42 9l7 3-10 20M41 12l5 2m-5 5 3 1M18 31l1-5m7 5 1-5" /></>,
-  },
-  {
     name: 'Sobrancelhas',
     drawing: <><path d="M9 25c12-9 24-9 39-2-13-3-25-2-36 4M14 36c8-5 18-5 26 0M24 34a4 4 0 0 0 8 0M47 34l-6 16m10-14-10 14" /></>,
-  },
-  {
-    name: 'Progressiva',
-    drawing: <><path d="M17 9c-9 10 4 15-2 25s0 15 0 18M25 9c-9 10 4 15-2 25s0 15 0 18M37 10v42m8-42v42M10 29h18m8 0h10" /></>,
   },
   {
     name: 'Penteado',
     drawing: <><path d="M12 31c-1-10 7-19 19-19 10 0 17 6 17 15M17 29c2-8 8-12 18-11M22 29c4-4 9-6 16-5M13 40h34v8H13zM18 40v8m5-8v8m5-8v8m5-8v8m5-8v8m5-8v8" /></>,
   },
   {
-    name: 'Massagem',
-    drawing: <><path d="M10 38c7-8 16-12 25-12 6 0 11 2 15 5M14 47c6-6 13-9 21-9 5 0 10 1 14 4M18 24c3-6 8-9 14-9M25 27c2-5 6-8 11-9M43 12c3 1 5 4 6 7M12 18c2 3 5 5 9 6" /><path d="M17 52h28" /></>,
+    name: 'Tratamentos',
+    drawing: <><path d="M24 12h12m-10 0v8l-7 9v20h22V29l-7-9v-8M19 33h22M30 24s-5 6-5 9a5 5 0 0 0 10 0c0-3-5-9-5-9Z" /><path d="M46 14v8m-4-4h8M9 29v6m-3-3h6" /></>,
+  },
+  {
+    name: 'Liberação Miofascial',
+    drawing: <><path d="M22 9c5-3 11-3 16 0 4 13 5 27 3 43M22 9c-4 13-5 27-3 43M30 15v31M26 21h8M26 30h8M26 39h8" /><path d="M5 24c4-3 8-3 12 0M3 35c5-4 10-4 15 0M43 24c4-3 8-3 12 0M42 35c5-4 10-4 15 0" /></>,
+  },
+  {
+    name: 'Ventosaterapia',
+    drawing: <><path d="M19 43c0-13 4-21 11-21s11 8 11 21M15 43h30M30 22v-7M23 15h14M25 34c3-3 7-3 10 0" /><path d="M7 51c8-4 15-4 23 0s15 4 23 0" /></>,
+  },
+  {
+    name: 'Massoterapia',
+    drawing: <><path d="M12 42c9-7 27-7 36 0M16 50c8-5 20-5 28 0" /><path d="M18 34c-3-8 1-16 9-20M42 34c3-8-1-16-9-20M24 28c1-6 4-10 6-12 2 2 5 6 6 12M18 34c4 3 8 4 12 4s8-1 12-4" /></>,
+  },
+  {
+    name: 'Shiatsu',
+    drawing: <><path d="M10 43c8-8 32-8 40 0M14 51c7-5 25-5 32 0" /><circle cx="20" cy="30" r="3" /><circle cx="30" cy="24" r="3" /><circle cx="40" cy="30" r="3" /><path d="M20 18v6M30 12v6M40 18v6" /></>,
   },
   {
     name: 'Limpeza de pele',
@@ -52,7 +52,7 @@ export default function Services() {
           <span className="line-mask"><span className="line-inner">Cuidado</span></span>
           <span className="line-mask"><span className="line-inner">com propósito.</span></span>
         </h2>
-        <p>Serviços pensados para o homem real,<br />com técnica, estilo e personalidade.</p>
+        <p>Barbearia e estética no mesmo cuidado,<br />com técnica, estilo e personalidade.</p>
       </div>
       <ul className="service-list">
         {services.map(({ name, drawing }) => (

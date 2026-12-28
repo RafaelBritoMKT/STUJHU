@@ -2758,3 +2758,927 @@ main {
     aspect-ratio: 4 / 3;
   }
 }
+
+/* Feedback 2026-12-14: historia, avaliacoes e pagina dedicada da Barbara */
+.hero-photo-original img { object-position: 50% 18%; }
+.professional-photo-original img { filter: none; }
+.manifesto-gallery { min-width: 0; }
+.manifesto-track {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.manifesto-track::-webkit-scrollbar { display: none; }
+.manifesto-track .manifesto-figure {
+  flex: 0 0 min(100%, 410px);
+  scroll-snap-align: start;
+  margin: 0;
+}
+.manifesto-gallery-nav { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.manifesto-gallery-nav button {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 7px;
+  background: transparent; border: 1px solid #81756250; color: #625942; cursor: pointer;
+  transition: color .25s, border-color .25s;
+}
+.manifesto-gallery-nav button:hover { color: var(--olive); border-color: var(--olive); }
+.manifesto-gallery-nav svg { width: 25px; height: 18px; }
+.manifesto-gallery-nav span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #707363; margin-left: 6px; }
+.manifesto-sign { margin-top: 22px; font-family: var(--font-editorial), Georgia, serif; font-style: italic; font-size: 16px; color: #625942; }
+.google-reviews-panel {
+  aspect-ratio: 3 / 4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 14px; padding: 28px 18px;
+  border: 1px solid #81756250;
+  background: linear-gradient(160deg, #f4efe3 0%, #e9e1cf 100%);
+}
+.google-reviews-mark { font: 500 30px/1 Arial, sans-serif; color: #5b6051; }
+.google-reviews-value { font-family: var(--font-editorial), Georgia, serif; font-size: clamp(64px, 6vw, 96px); line-height: 1; letter-spacing: -.04em; color: #2c2e24; }
+.google-reviews-stars { font-size: 17px; letter-spacing: 3px; color: #8a744e; }
+.google-reviews-panel p { font-size: 12px; line-height: 1.7; color: #515448; margin: 0; }
+.google-reviews-note { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #707363; }
+.booking-statement-wait { font-size: clamp(26px, 3.4vw, 52px); line-height: 1.02; }
+.barbara-page { background: var(--charcoal); }
+.barbara-hero {
+  display: grid; grid-template-columns: 1.05fr .95fr; gap: 7vw; align-items: center;
+  padding-top: clamp(130px, 16vh, 190px); padding-bottom: clamp(70px, 9vh, 120px);
+}
+.barbara-back-link { display: inline-block; margin-bottom: 34px; }
+.barbara-name { font-size: clamp(52px, 6vw, 92px); margin: 10px 0 6px; }
+.barbara-role {
+  font-family: var(--font-editorial), Georgia, serif; font-style: italic;
+  font-size: clamp(22px, 2.4vw, 32px); color: #c5b99f; margin: 0 0 30px;
+}
+.barbara-hero-copy p { color: #bdc0b4; font-size: 14px; line-height: 1.9; max-width: 540px; }
+.barbara-hero-copy .barbara-lead { font-family: var(--font-editorial), Georgia, serif; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.35; color: #e4ddcb; }
+.barbara-cta { margin-top: 30px; }
+.barbara-hero-figure { margin: 0; }
+.barbara-hero-photo { aspect-ratio: 3 / 4; max-width: 500px; margin-inline: auto; }
+.barbara-hero-photo img { object-position: 50% 22%; }
+.barbara-hero-figure figcaption, .barbara-gallery figcaption {
+  display: flex; justify-content: space-between; gap: 16px;
+  font-size: 9px; letter-spacing: .12em; padding: 14px 0; color: #8f927f; text-transform: uppercase;
+}
+.barbara-hero-figure figcaption span, .barbara-gallery figcaption span { letter-spacing: 0; text-transform: none; text-align: right; }
+.barbara-videos, .barbara-care { padding-top: clamp(80px, 10vh, 130px); padding-bottom: clamp(80px, 10vh, 130px); }
+.barbara-section-heading { max-width: 680px; margin-bottom: 48px; }
+.barbara-section-heading h2 { font-size: clamp(44px, 5.4vw, 78px); line-height: 1.04; margin: 14px 0 22px; }
+.barbara-section-heading p { color: #a9ac9d; font-size: 14px; line-height: 1.9; }
+.barbara-care .barbara-section-heading p { color: #5b5c52; }
+.barbara-video-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 64px); align-items: start; }
+.barbara-video-shell { aspect-ratio: 4 / 5; max-height: 640px; margin-inline: auto; width: 100%; }
+.barbara-video-card h3 { font-family: var(--font-editorial), Georgia, serif; font-size: clamp(28px, 3vw, 40px); font-weight: 400; color: #e4ddcb; margin: 26px 0 12px; }
+.barbara-video-card p { color: #a9ac9d; font-size: 14px; line-height: 1.9; max-width: 520px; }
+.barbara-video-error { min-height: 20px; }
+.barbara-gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 2.4vw, 36px); align-items: start; }
+.barbara-gallery figure { margin: 0; }
+.barbara-gallery figure:nth-child(2) { margin-top: 56px; }
+.barbara-gallery figure:nth-child(4) { margin-top: 56px; }
+.barbara-gallery .photo { aspect-ratio: 3 / 4; }
+.barbara-gallery figcaption { color: #707363; }
+.barbara-closing { margin-top: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 28px; justify-content: space-between; }
+.barbara-closing p { font-family: var(--font-editorial), Georgia, serif; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.35; max-width: 620px; margin: 0; }
+.barbara-closing .barbara-cta { margin-top: 0; }
+@media (max-width: 1023px) {
+  .barbara-hero { grid-template-columns: 1fr; gap: 48px; }
+  .barbara-video-grid { grid-template-columns: 1fr; }
+  .barbara-gallery { grid-template-columns: 1fr 1fr; }
+  .barbara-gallery figure:nth-child(2), .barbara-gallery figure:nth-child(4) { margin-top: 36px; }
+  .stories .google-reviews-panel { max-width: 320px; }
+}
+@media (max-width: 640px) {
+  .barbara-gallery { grid-template-columns: 1fr; }
+  .barbara-gallery figure:nth-child(2), .barbara-gallery figure:nth-child(4) { margin-top: 0; }
+  .manifesto-track .manifesto-figure { flex-basis: 86%; }
+}
+
+/* Fotos novas do Jhu, resultados e placa no contato. */
+.results { background: var(--charcoal); padding-top: clamp(90px, 12vh, 150px); padding-bottom: clamp(90px, 12vh, 150px); }
+.results-heading { max-width: 760px; margin-bottom: clamp(42px, 6vh, 72px); }
+.results-heading h2 { font-size: clamp(48px, 5.6vw, 84px); line-height: 1.02; margin: 14px 0 20px; color: #e4ddcb; }
+.results-heading p:last-child { color: #a9ac9d; font-size: 13px; line-height: 1.8; margin: 0; }
+.results-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px, 2.2vw, 34px); align-items: start; }
+.results-figure { margin: 0; }
+.results-figure .photo { aspect-ratio: 3 / 4; }
+.results-figure img { object-position: 50% 28%; }
+.results-figure-2, .results-figure-6 { margin-top: 54px; }
+.results-figure-4, .results-figure-8 { margin-top: 28px; }
+.booking-photo-sign { aspect-ratio: 4 / 3; }
+.booking-photo-sign img { object-position: center; }
+@media (max-width: 1023px) {
+  .results-grid { grid-template-columns: 1fr 1fr; }
+  .results-figure-2, .results-figure-6 { margin-top: 36px; }
+  .results-figure-4, .results-figure-8 { margin-top: 0; }
+}
+@media (max-width: 640px) {
+  .results-grid { gap: 12px; }
+  .results-figure-2, .results-figure-6 { margin-top: 24px; }
+}
+
+/* Ajustes Brito 2026-12-28 */
+.hero-photo-original img { filter: saturate(1.14) contrast(1.02) brightness(1.04); }
+.hero-photo:after {
+  background:
+    linear-gradient(90deg, #090a09 0%, rgba(9,10,9,.82) 7%, rgba(9,10,9,.42) 24%, rgba(9,10,9,.08) 52%, transparent 76%),
+    linear-gradient(0deg, #090a09 0%, rgba(9,10,9,.68) 8%, rgba(9,10,9,.2) 26%, transparent 52%),
+    linear-gradient(180deg, rgba(9,10,9,.34) 0%, rgba(9,10,9,.08) 18%, transparent 36%);
+}
+.manifesto-track .manifesto-figure-featured { flex-basis: min(100%, 520px); }
+.manifesto-track .manifesto-figure-featured .photo { aspect-ratio: 4 / 5; }
+.results { padding-top: clamp(54px, 7vh, 84px); padding-bottom: clamp(54px, 7vh, 84px); }
+.results-heading { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px 40px; max-width: none; margin-bottom: clamp(28px, 4vh, 44px); }
+.results-heading .eyebrow { grid-column: 1 / -1; }
+.results-heading h2 { font-size: clamp(38px, 4vw, 62px); margin: 0; }
+.results-heading p:last-child { padding-bottom: 8px; }
+.results-grid { grid-template-columns: repeat(6, 1fr); gap: clamp(10px, 1.4vw, 20px); }
+.results-figure .photo { aspect-ratio: 4 / 5; }
+.results-figure img { object-position: 50% 22%; }
+.results-figure-2, .results-figure-4, .results-figure-6 { margin-top: 26px; }
+.results-figure-1, .results-figure-3, .results-figure-5 { margin-top: 0; }
+.experience-frame-5 img { object-position: 50% 18% !important; }
+.experience-frame-6 img { object-position: 50% 16% !important; }
+.estetica-page-button { margin-top: 28px; }
+.podcorte-gallery img { object-position: 50% 24%; }
+@media (max-width: 1023px) {
+  .results-grid { grid-template-columns: repeat(3, 1fr); }
+  .results-heading { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .hero-photo:after {
+    background:
+      linear-gradient(0deg, #090909 0%, rgba(9,9,9,.48) 8%, rgba(9,9,9,.05) 22%, transparent 38%),
+      linear-gradient(180deg, rgba(9,9,9,.18) 0%, transparent 16%);
+  }
+  .manifesto-track .manifesto-figure-featured { flex-basis: 92%; }
+  .results-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .results-figure-2, .results-figure-4, .results-figure-6 { margin-top: 14px; }
+}
+
+/* Correções dos prints do Brito em 2026-12-28 */
+.hero-photo-original img {
+  object-position: 58% 36% !important;
+}
+.manifesto-track .manifesto-figure,
+.manifesto-track .manifesto-figure-featured {
+  flex: 0 0 100%;
+  max-width: 100%;
+}
+.manifesto-track .manifesto-figure-featured .photo { aspect-ratio: 4 / 5; }
+.estetica-professional .estetica-page-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 26px;
+  position: relative;
+  z-index: 2;
+}
+.experience-frame img { object-position: 50% 12% !important; }
+@media (max-width: 640px) {
+  .hero-photo-original img {
+    object-position: 58% 32% !important;
+  }
+  .manifesto-track .manifesto-figure,
+  .manifesto-track .manifesto-figure-featured { flex-basis: 100%; }
+  .estetica-professional .estetica-page-button { margin-inline: auto; }
+}
+
+.booking-photo-duo { aspect-ratio: 4 / 5; }
+.booking-photo-duo img { object-position: center 24%; filter: saturate(1.02) contrast(1.02) brightness(1); }
+
+/* Correções prints Brito 2026-12-28, rodada 2 */
+.manifesto.section {
+  padding-top: clamp(64px, 8vh, 96px);
+  padding-bottom: clamp(48px, 6vh, 72px);
+}
+.manifesto-stage {
+  grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr);
+  gap: clamp(40px, 5vw, 88px);
+  align-items: center;
+  max-width: 1560px;
+  margin-inline: auto;
+}
+.manifesto-gallery {
+  width: min(100%, 500px);
+  justify-self: center;
+  margin-inline: auto;
+}
+.manifesto-track {
+  gap: 0;
+  padding-bottom: 0;
+  scroll-padding-inline: 0;
+}
+.manifesto-track .manifesto-figure,
+.manifesto-track .manifesto-figure-featured {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
+}
+.manifesto-track .manifesto-figure .photo,
+.manifesto-track .manifesto-figure-featured .photo {
+  aspect-ratio: 4 / 5;
+  max-height: min(62vh, 620px);
+  width: 100%;
+}
+.manifesto-figure figcaption {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 2px 0;
+}
+.manifesto-gallery-nav { margin-top: 8px; }
+@media (max-width: 1099px) {
+  .manifesto-stage { grid-template-columns: 1fr; }
+  .manifesto-gallery { width: min(100%, 520px); }
+}
+@media (max-width: 640px) {
+  .manifesto-gallery { width: 100%; }
+  .manifesto-track .manifesto-figure .photo,
+  .manifesto-track .manifesto-figure-featured .photo { max-height: 58vh; }
+}
+
+/* Barbara trabalhando, 3 fotos equilibradas */
+.estetica-clients .estetica-work-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 20px);
+  align-items: start;
+  width: 100%;
+  max-width: none;
+}
+.estetica-work-figure { margin: 0; min-width: 0; }
+.estetica-work-figure .photo { aspect-ratio: 2 / 3; width: 100%; }
+.estetica-work-figure img { object-position: 50% 28%; }
+.estetica-work-figure-2 { margin-top: 34px; }
+.estetica-work-figure-3 { margin-top: 68px; }
+@media (min-width: 1100px) {
+  .estetica-clients {
+    grid-template-columns: minmax(300px, .9fr) minmax(240px, .7fr) minmax(520px, 1.4fr);
+    gap: clamp(32px, 4vw, 72px);
+  }
+  .estetica-clients .estetica-work-gallery {
+    width: 100%;
+    max-width: 760px;
+    justify-self: end;
+  }
+}
+@media (max-width: 1099px) {
+  .estetica-clients .estetica-work-gallery { width: min(100%, 720px); margin-inline: auto; }
+}
+@media (max-width: 640px) {
+  .estetica-clients .estetica-work-gallery { gap: 8px; }
+  .estetica-work-figure-2 { margin-top: 18px; }
+  .estetica-work-figure-3 { margin-top: 36px; }
+}
+
+/* Experiencia, frames de conversa em formato quadrado */
+.experience-frame .photo { aspect-ratio: 1 / 1; height: auto; }
+.experience-frame img { object-position: 50% 50% !important; }
+
+/* Avaliacoes reais do Google na secao Historias */
+.stories-reviews { display: block; }
+.stories-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, .6fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: center;
+  margin-bottom: clamp(48px, 7vh, 80px);
+}
+.stories-reviews .stories-heading { align-self: center; }
+.stories-intro {
+  margin: 26px 0 0;
+  max-width: 520px;
+  color: #515448;
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: clamp(19px, 1.6vw, 26px);
+  line-height: 1.4;
+}
+.stories-reviews .story-image-block { max-width: 300px; justify-self: end; width: 100%; }
+.stories-reviews .google-reviews-panel { aspect-ratio: auto; padding: 34px 22px; }
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(28px, 3.4vw, 56px) clamp(24px, 3vw, 48px);
+  align-items: start;
+}
+.review { border-top: 1px solid #81756250; padding-top: 22px; min-width: 0; }
+.review-1 { grid-column: 1 / span 7; }
+.review-2 { grid-column: 9 / span 4; margin-top: 72px; }
+.review-3 { grid-column: 1 / span 4; }
+.review-4 { grid-column: 5 / span 4; margin-top: 48px; }
+.review-5 { grid-column: 9 / span 4; margin-top: 96px; }
+.review-photos { margin-bottom: 22px; }
+.review-photos-duo { display: grid; grid-template-columns: .82fr 1.18fr; gap: 14px; align-items: end; }
+.review-figure { margin: 0; min-width: 0; }
+.review-figure .photo { aspect-ratio: 4 / 5; }
+.review-photos-duo .review-figure:first-child .photo { aspect-ratio: 3 / 4; }
+.review-photos-duo .review-figure:last-child .photo { aspect-ratio: 5 / 4; }
+.review-2 .review-figure .photo { aspect-ratio: 1 / 1; }
+.review-figure img { object-position: center 30%; }
+.review-stars { margin: 0 0 14px; font-size: 13px; letter-spacing: 3px; color: #8a744e; }
+.review blockquote {
+  margin: 0;
+  color: #3f4237;
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: clamp(17px, 1.25vw, 21px);
+  line-height: 1.55;
+}
+.review-1 blockquote, .review-2 blockquote { font-size: clamp(18px, 1.4vw, 23px); }
+.review footer { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin-top: 18px; }
+.review footer strong { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #2c2e24; }
+.review footer span { font-size: 11px; color: #707363; }
+@media (max-width: 1023px) {
+  .stories-top { grid-template-columns: 1fr; gap: 36px; }
+  .stories-reviews .story-image-block { justify-self: start; }
+  .review-1 { grid-column: 1 / span 12; }
+  .review-2 { grid-column: 1 / span 7; margin-top: 0; }
+  .review-3 { grid-column: 8 / span 5; margin-top: 56px; }
+  .review-4 { grid-column: 1 / span 6; margin-top: 0; }
+  .review-5 { grid-column: 7 / span 6; margin-top: 48px; }
+}
+@media (max-width: 640px) {
+  .reviews-grid { grid-template-columns: 1fr; gap: 40px; }
+  .review-1, .review-2, .review-3, .review-4, .review-5 { grid-column: auto; margin-top: 0; }
+  .review-photos-duo { grid-template-columns: 1fr 1fr; }
+  .stories-reviews .story-image-block { margin-inline: auto; }
+}
+
+/* Avaliacoes no padrao da referencia, versao menor */
+.stories-dark {
+  background: #050505;
+  color: #f2efe7;
+}
+.stories-dark .stories-heading .eyebrow { color: #a68d5f; }
+.stories-dark .stories-intro { color: #b9b6aa; }
+.stories-dark .google-reviews-panel {
+  background: #0c0c0b;
+  border-color: #ffffff1f;
+}
+.stories-dark .google-reviews-value { color: #f2efe7; }
+.stories-dark .google-reviews-stars { color: #c9a45c; }
+.stories-dark .google-reviews-panel p { color: #b9b6aa; }
+.stories-dark .google-reviews-note { color: #8f8c80; }
+.stories-dark .reviews-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(36px, 4vw, 64px) clamp(28px, 3.4vw, 56px);
+}
+.stories-dark .review {
+  border-top: 0;
+  padding-top: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.stories-dark .review-1,
+.stories-dark .review-2,
+.stories-dark .review-3 { grid-column: span 2; margin-top: 0; }
+.stories-dark .review-4 { grid-column: 2 / span 2; margin-top: 0; }
+.stories-dark .review-5 { grid-column: 4 / span 2; margin-top: 0; }
+.stories-dark .review-quote {
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: 54px;
+  line-height: .55;
+  color: #3a3122;
+  margin-bottom: 22px;
+}
+.stories-dark .review-stars {
+  margin: 0 0 18px;
+  font-size: 12px;
+  letter-spacing: 4px;
+  color: #c9a45c;
+}
+.stories-dark .review blockquote {
+  color: #e9e6dc;
+  font-family: var(--font-body), sans-serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(15px, 1.05vw, 17px);
+  line-height: 1.65;
+  max-width: 420px;
+}
+.stories-dark .review-1 blockquote,
+.stories-dark .review-2 blockquote { font-size: clamp(15px, 1.05vw, 17px); }
+.stories-dark .review footer {
+  margin-top: auto;
+  padding-top: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: left;
+  flex-wrap: nowrap;
+}
+.stories-dark .review-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #c9a45c66;
+  flex: 0 0 auto;
+}
+.stories-dark .review-person {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.stories-dark .review footer strong {
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #f2efe7;
+}
+.stories-dark .review-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #8f8c80;
+  white-space: nowrap;
+}
+.stories-dark .review-google-g {
+  font: 700 13px/1 Arial, sans-serif;
+  background: linear-gradient(90deg, #4285f4 0 28%, #ea4335 28% 52%, #fbbc05 52% 76%, #34a853 76% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (max-width: 1023px) {
+  .stories-dark .reviews-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stories-dark .review-1,
+  .stories-dark .review-2,
+  .stories-dark .review-3,
+  .stories-dark .review-4,
+  .stories-dark .review-5 { grid-column: auto; }
+  .stories-dark .review-5 { grid-column: 1 / span 2; max-width: 520px; margin-inline: auto; }
+}
+@media (max-width: 640px) {
+  .stories-dark .reviews-grid { grid-template-columns: 1fr; gap: 44px; }
+  .stories-dark .review-5 { grid-column: auto; }
+  .stories-dark .review blockquote { max-width: 520px; }
+}
+
+/* Correcao: avaliacoes em fundo claro */
+.stories-dark {
+  background: var(--paper);
+  color: var(--ink);
+}
+.stories-dark .stories-intro { color: #515448; }
+.stories-dark .google-reviews-panel {
+  background: linear-gradient(160deg, #f4efe3 0%, #e9e1cf 100%);
+  border-color: #81756250;
+}
+.stories-dark .google-reviews-value { color: #2c2e24; }
+.stories-dark .google-reviews-panel p { color: #515448; }
+.stories-dark .google-reviews-note { color: #707363; }
+.stories-dark .review-quote { color: #d8c9a8; }
+.stories-dark .review blockquote { color: #3f4237; }
+.stories-dark .review footer strong { color: #2c2e24; }
+.stories-dark .review-source { color: #707363; }
+
+/* Avaliacoes em cards passando para o lado */
+.stories-dark { background: var(--paper); }
+.reviews-carousel { position: relative; }
+.reviews-track {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 8px 4px 28px;
+  scrollbar-width: none;
+  cursor: grab;
+  align-items: stretch;
+}
+.reviews-track::-webkit-scrollbar { display: none; }
+.reviews-track:active { cursor: grabbing; }
+.stories-dark .review-card {
+  flex: 0 0 min(430px, 42%);
+  scroll-snap-align: start;
+  background: #fffdf8;
+  border: 1px solid #81756240;
+  border-radius: 18px;
+  padding: 38px 34px 32px;
+  box-shadow: 0 18px 44px #2c2e2412;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 430px;
+}
+.stories-dark .review-card blockquote { max-width: 360px; }
+.reviews-nav { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.reviews-nav button {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 1px solid #81756266; background: transparent; color: #2c2e24;
+  font-size: 20px; cursor: pointer;
+}
+.reviews-nav button:hover { background: #2c2e24; color: #f2efe7; }
+.reviews-nav span { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #707363; }
+@media (max-width: 1023px) {
+  .stories-dark .review-card { flex-basis: min(430px, 68%); }
+}
+@media (max-width: 640px) {
+  .stories-dark .review-card { flex-basis: 86%; min-height: 460px; padding: 34px 24px 28px; }
+}
+
+/* Avaliacoes contidas na pagina, cards menores, sem datas */
+.stories.stories-reviews {
+  display: block;
+  overflow: hidden;
+  padding: clamp(64px, 9vh, 100px) var(--gutter) clamp(52px, 7vh, 80px);
+  background: var(--paper);
+}
+.stories.stories-reviews .stories-top,
+.stories.stories-reviews .reviews-carousel {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  min-width: 0;
+}
+.stories.stories-reviews .stories-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+  margin-bottom: 34px;
+}
+.stories.stories-reviews .stories-heading { min-width: 0; padding: 0; }
+.stories.stories-reviews .stories-heading .eyebrow { margin-bottom: 18px; }
+.stories.stories-reviews h2 { font-size: clamp(38px, 3.4vw, 56px); line-height: 1.05; }
+.stories.stories-reviews .stories-intro {
+  margin-top: 18px;
+  max-width: 560px;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.4;
+}
+.stories.stories-reviews .story-image-block {
+  width: 100%;
+  max-width: 220px;
+  justify-self: end;
+  min-width: 0;
+}
+.stories.stories-reviews .google-reviews-panel { padding: 24px 18px; }
+.stories.stories-reviews .google-reviews-mark { font-size: 24px; }
+.stories.stories-reviews .google-reviews-value { font-size: 62px; }
+.stories.stories-reviews .reviews-carousel { overflow: hidden; }
+.stories.stories-reviews .reviews-track {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 2px 20px;
+  scroll-padding-inline: 2px;
+}
+.stories.stories-reviews .review-card {
+  flex: 0 0 min(340px, 31%);
+  min-height: 300px;
+  padding: 28px 26px 24px;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+.stories.stories-reviews .review-quote { font-size: 40px; margin-bottom: 14px; }
+.stories.stories-reviews .review-stars { margin-bottom: 14px; }
+.stories.stories-reviews .review-card blockquote {
+  max-width: 100%;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.stories.stories-reviews .review footer { padding-top: 20px; }
+.stories.stories-reviews .review-avatar { width: 40px; height: 40px; }
+.stories.stories-reviews .reviews-nav { margin-top: 2px; }
+.stories.stories-reviews .reviews-nav button { width: 42px; height: 42px; }
+@media (max-width: 1023px) {
+  .stories.stories-reviews .stories-top { grid-template-columns: minmax(0, 1fr) 200px; gap: 32px; }
+  .stories.stories-reviews .review-card { flex-basis: min(340px, 46%); }
+}
+@media (max-width: 640px) {
+  .stories.stories-reviews { padding-top: 56px; padding-bottom: 48px; }
+  .stories.stories-reviews .stories-top { grid-template-columns: 1fr; gap: 24px; margin-bottom: 26px; }
+  .stories.stories-reviews .story-image-block { justify-self: start; max-width: 200px; }
+  .stories.stories-reviews .google-reviews-value { font-size: 52px; }
+  .stories.stories-reviews .review-card { flex-basis: 84%; min-height: 300px; padding: 26px 22px 22px; }
+}
+
+/* Avaliacoes em marquee continuo, mexendo sempre */
+.stories.stories-reviews .reviews-marquee { overflow: hidden; }
+.stories.stories-reviews .reviews-marquee .reviews-track {
+  display: flex;
+  width: max-content;
+  max-width: none;
+  gap: 0;
+  overflow: visible;
+  padding: 6px 0 20px;
+  animation: reviews-marquee 42s linear infinite;
+  will-change: transform;
+}
+.stories.stories-reviews .reviews-group {
+  display: flex;
+  gap: 18px;
+  padding-right: 18px;
+  flex: 0 0 auto;
+}
+.stories.stories-reviews .reviews-marquee:active .reviews-track { animation-play-state: paused; }
+@keyframes reviews-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stories.stories-reviews .reviews-marquee { overflow-x: auto; }
+  .stories.stories-reviews .reviews-marquee .reviews-track { animation: none; }
+}
+.stories.stories-reviews .reviews-group .review-card { flex: 0 0 340px; }
+@media (max-width: 640px) {
+  .stories.stories-reviews .reviews-group .review-card { flex-basis: min(320px, 84vw); }
+}
+
+/* Video unico da Barbara. */
+.barbara-video-single { max-width: 520px; margin-inline: auto; }
+.barbara-video-single .barbara-video-shell { aspect-ratio: 9 / 16; max-height: 720px; }
+.barbara-video-single .barbara-video-card h3, .barbara-video-single .barbara-video-card p { text-align: center; margin-inline: auto; }
+
+/* Video unico aprovado da Barbara, autoplay mudo em loop. */
+.barbara-video-single { width: min(440px, 88vw); max-width: 440px; margin-inline: auto; }
+.barbara-video-single .barbara-video-shell { aspect-ratio: 9 / 16; width: 100%; max-height: none; margin-inline: auto; overflow: hidden; }
+.barbara-video-single .barbara-video-shell video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.barbara-video-single .barbara-video-card h3, .barbara-video-single .barbara-video-card p { text-align: center; margin-inline: auto; }
+@media (max-width: 640px) {
+  .barbara-video-single { width: min(380px, 88vw); }
+}
+
+/* Pagina da Barbara: enquadramento consistente e botao de audio. */
+.barbara-page { overflow-x: clip; }
+.barbara-page .section {
+  padding-inline: max(var(--gutter), calc((100vw - 1240px) / 2));
+}
+.barbara-hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(40px, 5vw, 84px); }
+.barbara-hero-copy, .barbara-hero-figure { min-width: 0; }
+.barbara-name { font-size: clamp(46px, 5.2vw, 84px); max-width: 100%; overflow-wrap: break-word; }
+.barbara-hero-copy p, .barbara-section-heading p { max-width: 56ch; }
+.barbara-hero-photo { width: min(500px, 100%); }
+.barbara-hero-photo img, .barbara-gallery .photo img { width: 100%; height: 100%; object-fit: cover; }
+.barbara-gallery .photo img { object-position: 50% 22%; }
+.barbara-hero-figure figcaption, .barbara-gallery figcaption { flex-wrap: wrap; row-gap: 4px; }
+.barbara-section-heading { max-width: 720px; }
+.barbara-section-heading h2 { text-wrap: balance; }
+.barbara-video-single { width: min(440px, 100%); }
+.barbara-video-single .barbara-video-shell { position: relative; }
+.barbara-audio-toggle {
+  position: absolute; right: 14px; bottom: 14px; z-index: 2;
+  padding: 9px 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(237, 229, 215, .45);
+  background: rgba(18, 19, 16, .72); color: #ede5d7;
+  font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  backdrop-filter: blur(6px);
+}
+.barbara-audio-toggle:hover, .barbara-audio-toggle:focus-visible { background: rgba(18, 19, 16, .92); }
+.barbara-video-card h3 { text-wrap: balance; }
+.barbara-video-card p { max-width: 52ch; }
+.barbara-closing p { text-wrap: balance; }
+@media (max-width: 1023px) {
+  .barbara-hero { grid-template-columns: minmax(0, 1fr); }
+  .barbara-hero-photo { width: min(460px, 100%); }
+  .barbara-hero-figure figcaption { max-width: 460px; margin-inline: auto; }
+}
+@media (max-width: 640px) {
+  .barbara-page .section { padding-inline: clamp(18px, 5vw, 24px); }
+  .barbara-hero { padding-top: 118px; gap: 40px; }
+  .barbara-name { font-size: clamp(42px, 12.5vw, 54px); }
+  .barbara-role { font-size: 22px; }
+  .barbara-section-heading h2 { font-size: clamp(38px, 11vw, 48px); }
+  .barbara-gallery { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .barbara-gallery figure:nth-child(2), .barbara-gallery figure:nth-child(4) { margin-top: 28px; }
+  .barbara-gallery figcaption { flex-direction: column; gap: 2px; }
+  .barbara-gallery figcaption span { text-align: left; }
+  .barbara-video-single { width: min(380px, 100%); }
+  .barbara-closing { flex-direction: column; align-items: flex-start; }
+}
+
+/* Ajustes Brito 2026-12-28, 11 itens */
+.barbara-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.barbara-gallery figure:nth-child(2) { margin-top: 44px; }
+.barbara-gallery figure:nth-child(3) { margin-top: 0; }
+.barbara-hero-figure figcaption { width: min(500px, 100%); box-sizing: border-box; align-items: baseline; }
+.manifesto-track { scroll-snap-type: none; cursor: grab; }
+.manifesto-track:active { cursor: grabbing; }
+.manifesto-track .manifesto-figure, .manifesto-track .manifesto-figure-featured { scroll-snap-align: none; }
+.results-figure img { object-position: 50% 18%; }
+@media (max-width: 640px) {
+  .barbara-gallery { grid-template-columns: 1fr 1fr; }
+  .barbara-gallery figure:nth-child(3) { margin-top: 0; }
+}
+
+/* PodCorte: fotos aprovadas com logo, sem recorte */
+.podcorte-site-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.podcorte-site-gallery figure { min-width: 0; }
+.podcorte-site-gallery .photo,
+.podcorte-site-gallery figure:first-child .photo { aspect-ratio: 4 / 3; }
+.podcorte-site-gallery img { object-position: 50% 50%; filter: none; }
+@media (max-width: 768px) {
+  .podcorte-site-gallery { grid-template-columns: 1fr; }
+  .podcorte-site-gallery figure:nth-child(2) { margin-top: 0; }
+}
+
+/* Ajustes Brito 2026-12-28, rodada dos 7 itens */
+.experience-frame-4 .photo { background: #111310; }
+.experience-frame-4 img {
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+  transform: scale(.94);
+}
+.results-figure-1 img { object-position: 42% 14%; }
+.results-figure-2 img { object-position: 50% 14%; }
+.results-figure-3 img { object-position: 58% 14%; }
+.results-figure-4 img { object-position: 42% 12%; }
+.results-figure-5 img { object-position: 50% 14%; }
+.results-figure-6 img { object-position: 50% 16%; }
+
+/* Barbara: abertura preta, mesmo padrao das secoes escuras da pagina */
+.barbara-page .barbara-hero { background: var(--charcoal); color: var(--paper); }
+.barbara-page .barbara-hero .eyebrow { color: #a68d5f; }
+.barbara-page .barbara-hero .barbara-back-link { color: #bdc0b4; }
+.barbara-page .barbara-hero .barbara-back-link:hover { color: #ede5d7; }
+.barbara-page .barbara-hero .barbara-name {
+  color: #ede5d7;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: #ede5d7;
+  filter: none;
+  text-shadow: none;
+}
+.barbara-page .barbara-hero .barbara-role { color: #c5b99f; }
+.barbara-page .barbara-hero-copy p { color: #bdc0b4; }
+.barbara-page .barbara-hero-copy .barbara-lead { color: #e4ddcb; }
+.barbara-page .barbara-hero-figure figcaption { color: #8f927f; }
+.barbara-page .barbara-hero .button {
+  border-color: var(--metal-line);
+  color: var(--paper);
+  background: transparent;
+}
+.barbara-page .barbara-hero .button .arrow { color: var(--metal-light); }
+.barbara-page .barbara-hero .button:hover {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: #ffffff;
+}
+.barbara-page .barbara-hero .button:hover .arrow { color: #ffffff; }
+.barbara-procedures-video { padding-top: clamp(56px, 8vh, 96px); }
+
+/* Galeria da Barbara um pouco maior, alinhada a pagina */
+.barbara-page .barbara-gallery {
+  width: min(1320px, calc(100vw - clamp(36px, 6vw, 96px)));
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+@media (min-width: 1100px) {
+  body .estetica-clients .estetica-work-gallery { max-width: 840px; }
+}
+@media (max-width: 640px) {
+  .barbara-page .barbara-gallery { width: 100%; margin-left: 0; transform: none; }
+}
+
+/* Botoes do site maiores e em maiusculo */
+.button,
+.text-link,
+.barbara-audio-toggle {
+  text-transform: uppercase;
+}
+.button {
+  min-height: 58px;
+  padding: 19px 30px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .09em;
+}
+.text-link {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .09em;
+}
+.header-booking .header-booking-btn,
+.header-booking .header-podcorte-btn {
+  min-height: 50px;
+  padding: 14px 24px;
+  font-size: 11.5px;
+  letter-spacing: .09em;
+}
+.hero-actions .hero-cta-primary {
+  min-height: 60px;
+  padding: 20px 36px;
+  font-size: 12.5px;
+  letter-spacing: .09em;
+}
+.hero-actions .hero-cta-secondary {
+  min-height: 48px;
+  font-size: 12.5px;
+  letter-spacing: .09em;
+}
+.podcorte-reserve-button {
+  min-height: 56px;
+  padding: 17px 28px;
+  font-size: 12.5px;
+  letter-spacing: .09em;
+}
+.podcorte-cta-button {
+  min-height: 64px;
+  padding: 21px 34px;
+  font-size: 13px;
+  letter-spacing: .09em;
+}
+.mobile-menu-btn,
+.mobile-menu-actions .mobile-menu-podcorte-btn,
+.mobile-menu-actions .mobile-menu-btn {
+  min-height: 56px;
+  padding: 17px 20px;
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+.barbara-audio-toggle {
+  padding: 12px 20px;
+  font-size: 12px;
+  letter-spacing: .12em;
+}
+.manifesto-gallery-nav button { width: 50px; height: 50px; }
+.stories.stories-reviews .reviews-nav button { width: 48px; height: 48px; }
+.video-play { width: 94px; height: 94px; }
+@media (max-width: 1023px) {
+  .header-booking .header-booking-btn,
+  .header-podcorte .header-booking .header-podcorte-btn {
+    min-height: 46px;
+    padding: 12px 18px;
+    font-size: 11px;
+    letter-spacing: .07em;
+  }
+}
+@media (max-width: 640px) {
+  .button {
+    min-height: 56px;
+    padding: 17px 24px;
+    font-size: 12px;
+  }
+  .hero-actions .hero-cta-primary {
+    min-height: 58px;
+    padding: 18px 24px;
+    font-size: 12px;
+  }
+  .podcorte-cta-button { min-height: 60px; padding: 19px 26px; }
+  .barbara-audio-toggle { padding: 11px 17px; font-size: 11px; }
+}
+@media (max-width: 375px) {
+  .header-booking .header-booking-btn {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 10.5px;
+    letter-spacing: .05em;
+    gap: 6px;
+  }
+}
+.menu-toggle, .mobile-menu-close { width: 50px; height: 50px; min-width: 50px; min-height: 50px; }
+.footer-top-link { text-transform: uppercase; font-size: 12.5px; letter-spacing: .09em; }
+
+/* Barbara: abertura branca com letras pretas, resto da pagina como esta */
+.barbara-page .barbara-hero { background: #ffffff; color: #111211; }
+.barbara-page .barbara-hero .eyebrow { color: #6f5b3a; }
+.barbara-page .barbara-hero .barbara-back-link { color: #45473f; }
+.barbara-page .barbara-hero .barbara-back-link:hover { color: #111211; }
+.barbara-page .barbara-hero .barbara-name {
+  color: #111211;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: #111211;
+  filter: none;
+  text-shadow: none;
+}
+.barbara-page .barbara-hero .barbara-role { color: #5c4f38; }
+.barbara-page .barbara-hero-copy p { color: #3f4239; }
+.barbara-page .barbara-hero-copy .barbara-lead { color: #111211; }
+.barbara-page .barbara-hero-figure figcaption { color: #55584d; }
+.barbara-page .barbara-hero .button {
+  border-color: rgba(17, 18, 17, 0.45);
+  color: #111211;
+  background: transparent;
+}
+.barbara-page .barbara-hero .button .arrow { color: #5c4f38; }
+.barbara-page .barbara-hero .button:hover {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: #ffffff;
+}
+.barbara-page .barbara-hero .button:hover .arrow { color: #ffffff; }
+
+/* Header claro enquanto sobre a abertura branca da Barbara */
+.header-estetica:not(.is-scrolled) .desktop-nav a { color: #3f4239; }
+.header-estetica:not(.is-scrolled) .desktop-nav a:hover { color: #111211; }
+.header-estetica:not(.is-scrolled) .header-booking .header-booking-btn {
+  border-color: rgba(17, 18, 17, 0.45);
+  background: rgba(255, 255, 255, 0.72);
+  color: #111211;
+}
+.header-estetica:not(.is-scrolled) .header-booking .header-booking-btn:hover {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: #ffffff;
+}
+.header-estetica:not(.is-scrolled) .menu-toggle span { background: #111211; }

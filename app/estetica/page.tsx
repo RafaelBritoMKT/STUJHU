@@ -1,12 +1,23 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
-import { esteticaClientPhoto, esteticaProfessionalPhoto } from '@/lib/esteticaPhotos';
+import BarbaraVideo from '@/components/BarbaraVideo';
+import { barbaraLiberacaoPoster, barbaraProcedimentosPoster } from '@/lib/barbaraVideoPosters';
+import { whatsappUrl } from '@/lib/assets';
+import {
+    barbaraRitualPhoto,
+    barbaraPortraitPhoto,
+    barbaraProcessPhoto,
+    barbaraServicePhoto,
+} from '@/lib/feedbackPhotos';
+import { Photo } from '@/components/ui';
+import ExternalArrow from '@/components/ExternalArrow';
 
 export const metadata: Metadata = {
-    title: 'Estética | StuJhu',
-    description: 'Estética no StuJhu com a Barbara Liecheski, esteticista: cuidado que vai além da pele.',
+    title: 'Barbara Liecheski | Estética no StuJhu',
+    description: 'Barbara Liecheski, esteticista e massoterapeuta no StuJhu em Anápolis. Massoterapia, shiatsu, liberação miofascial, limpeza de pele e cuidado que vai além da pele.',
 };
 
 export default function EsteticaPage() {
@@ -14,53 +25,123 @@ export default function EsteticaPage() {
         <>
             <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
             <Header />
-            <main id="conteudo" tabIndex={-1}>
-                <section className="professional section estetica-professional" id="profissional" aria-labelledby="estetica-professional-title">
-                    <div className="photo professional-photo estetica-photo reveal-image">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={esteticaProfessionalPhoto} alt="Barbara Liecheski, esteticista do StuJhu" />
-                    </div>
-                    <div className="professional-copy">
-                        <div className="editorial-header">
-                            <p className="eyebrow">Estética · Profissional</p>
-                            <span className="editorial-line metal-line" aria-hidden="true" />
-                        </div>
-                        <div className="professional-signature-badge">
-                            <h1 id="estetica-professional-title" className="signature-calligraphy">
-                                Barbara Liecheski
-                            </h1>
-                        </div>
-                        <p className="professional-description">
-                            Cuidado que vai além da pele.
+            <main id="conteudo" tabIndex={-1} className="barbara-page">
+                <section className="barbara-hero section" aria-labelledby="barbara-title">
+                    <div className="barbara-hero-copy">
+                        <Link className="text-link barbara-back-link" href="/#estetica">
+                            Voltar para a página inicial
+                        </Link>
+                        <p className="eyebrow">Estética no StuJhu</p>
+                        <h1 id="barbara-title" className="signature-calligraphy barbara-name">
+                            Barbara Liecheski
+                        </h1>
+                        <p className="barbara-role">Esteticista e Massoterapeuta</p>
+                        <p className="barbara-lead">
+                            Cuidado que vai além da pele, com técnica, escuta e atenção de verdade a cada pessoa
+                            que deita na minha maca.
                         </p>
-                        <div className="professional-signature">
-                            <span>Esteticista</span>
-                            <span className="signature-dot" />
-                        </div>
+                        <p>
+                            Vim de outra cidade e estou construindo meu nome em Anápolis, um atendimento de cada
+                            vez, aqui no StuJhu. Se você ainda não me conhece, esta página é o nosso primeiro
+                            encontro. Veja como eu trabalho em cada cuidado e venha me conhecer
+                            pessoalmente.
+                        </p>
+                        <a className="button barbara-cta" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                            Agendar com a Barbara <ExternalArrow />
+                        </a>
+                    </div>
+                    <figure className="barbara-hero-figure">
+                        <Photo
+                            src={barbaraPortraitPhoto}
+                            alt="Barbara Liecheski, esteticista e massoterapeuta do StuJhu, de camisa branca e braços cruzados"
+                            className="barbara-hero-photo reveal-image"
+                            sizes="(max-width: 700px) 86vw, (max-width: 1099px) 44vw, 460px"
+                        />
+                        <figcaption>Barbara Liecheski <span>Esteticista e Massoterapeuta, cuidado com técnica e calma.</span></figcaption>
+                    </figure>
+                </section>
+
+                <section className="barbara-videos section" aria-labelledby="barbara-videos-title">
+                    <div className="barbara-section-heading">
+                        <p className="eyebrow">Barbara em atendimento</p>
+                        <h2 id="barbara-videos-title">Cuidado profundo,<br />com técnica e calma.</h2>
+                        <p>
+                            Veja de perto como a Barbara conduz a liberação miofascial e a ventosaterapia antes
+                            de agendar.
+                        </p>
+                    </div>
+                    <div className="barbara-video-single">
+                        <BarbaraVideo
+                            variant="liberacao"
+                            poster={barbaraLiberacaoPoster}
+                            title="Liberação miofascial e ventosaterapia"
+                            description="A Barbara trabalha a fáscia e os pontos de tensão com técnica e atenção ao limite de cada pessoa. A liberação não é massagem relaxante. É um trabalho profundo e pode ser desconfortável durante a sessão. A ventosaterapia complementa o cuidado conforme a necessidade do atendimento."
+                        />
                     </div>
                 </section>
 
-                <section id="clientes" className="stories section light estetica-clients" aria-labelledby="estetica-clients-title">
-                    <div className="stories-heading">
-                        <p className="eyebrow">Clientes</p>
-                        <h2 id="estetica-clients-title">
-                            <span className="line-mask"><span className="line-inner">Cuidado que</span></span>
-                            <span className="line-mask"><span className="line-inner">se vê de perto.</span></span>
-                        </h2>
+                <section className="barbara-videos barbara-procedures-video section" aria-labelledby="barbara-procedures-video-title">
+                    <div className="barbara-section-heading">
+                        <p className="eyebrow">Procedimentos completos</p>
+                        <h2 id="barbara-procedures-video-title">Do começo ao fim,<br />sem pressa.</h2>
+                        <p>
+                            Acompanhe a massoterapia e a limpeza de pele completas e veja cada etapa do cuidado
+                            antes de agendar.
+                        </p>
                     </div>
-                    <div className="story-copy">
-                        <div className="story-statement">
-                            <p>
-                                <span>Cada atendimento tem um cuidado.</span>
-                                <span>Cada cuidado gera confiança.</span>
-                            </p>
-                        </div>
+                    <div className="barbara-video-single">
+                        <BarbaraVideo
+                            variant="procedimentos"
+                            poster={barbaraProcedimentosPoster}
+                            title="Massoterapia e limpeza de pele"
+                            description="Um registro completo dos procedimentos, com técnica, calma e respeito ao limite de cada pessoa em todas as etapas do atendimento."
+                        />
                     </div>
-                    <div className="story-image-block">
-                        <div className="photo story-photo estetica-photo reveal-image">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={esteticaClientPhoto} alt="Cliente em atendimento de estética com Barbara Liecheski no StuJhu" />
-                        </div>
+                </section>
+
+                <section className="barbara-care section light" aria-labelledby="barbara-care-title">
+                    <div className="barbara-section-heading">
+                        <p className="eyebrow">O cuidado de perto</p>
+                        <h2 id="barbara-care-title">Cuidado que<br />se vê de perto.</h2>
+                        <p>
+                            Cada atendimento tem um cuidado. Cada cuidado gera confiança. É assim que a Barbara
+                            está construindo a história dela em Anápolis, cliente a cliente, dentro do StuJhu.
+                        </p>
+                    </div>
+                    <div className="barbara-gallery">
+                        <figure>
+                            <Photo
+                                src={barbaraServicePhoto}
+                                alt="Barbara Liecheski concentrada durante atendimento de estética em cliente deitada de olhos fechados"
+                                sizes="(max-width: 700px) 86vw, 430px"
+                            />
+                            <figcaption>Atendimento <span>Presença e concentração em cada sessão.</span></figcaption>
+                        </figure>
+                        <figure>
+                            <Photo
+                                src={barbaraRitualPhoto}
+                                alt="Barbara Liecheski em atendimento com água sobre o cliente no StuJhu"
+                                sizes="(max-width: 700px) 86vw, 430px"
+                            />
+                            <figcaption>Cuidado <span>Água, calma e presença em cada sessão.</span></figcaption>
+                        </figure>
+                        <figure>
+                            <Photo
+                                src={barbaraProcessPhoto}
+                                alt="Fotografia em preto e branco de Barbara Liecheski em atendimento de massagem em cliente deitado"
+                                sizes="(max-width: 700px) 86vw, 430px"
+                            />
+                            <figcaption>Processo <span>Técnica aplicada com calma e respeito ao seu limite.</span></figcaption>
+                        </figure>
+                    </div>
+                    <div className="barbara-closing">
+                        <p>
+                            Com a Barbara, cada sessão é conduzida com técnica, escuta e respeito ao seu limite.
+                            Um cuidado pensado para o seu corpo e para a sua pele.
+                        </p>
+                        <a className="button barbara-cta" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                            Agendar com a Barbara <ExternalArrow />
+                        </a>
                     </div>
                 </section>
             </main>

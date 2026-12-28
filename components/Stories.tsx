@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   reviewFagnerAvatarPhoto,
   reviewGaldinoAvatarPhoto,
@@ -56,13 +56,55 @@ const reviews: readonly Review[] = [
 
 export default function Stories() {
   const trackRef = useRef<HTMLDivElement>(null);
+  const pausedUntilRef = useRef(0);
+  const hoveringRef = useRef(false);
+  const interactingRef = useRef(false);
+
+  const pauseAutoScroll = (milliseconds = 6000) => {
+    pausedUntilRef.current = Date.now() + milliseconds;
+  };
+
   const scrollReviews = (direction: number) => {
     const track = trackRef.current;
     if (!track) return;
+    pauseAutoScroll();
     const card = track.querySelector<HTMLElement>('.review-card');
-    const amount = card ? card.offsetWidth + 24 : track.clientWidth * 0.8;
+    const amount = card ? card.offsetWidth + 18 : track.clientWidth * 0.8;
     track.scrollBy({ left: direction * amount, behavior: 'smooth' });
   };
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    let visible = false;
+    const observer = new IntersectionObserver(
+      ([entry]) => { visible = entry.isIntersecting; },
+      { threshold: 0.25 },
+    );
+    observer.observe(track);
+
+    const timer = window.setInterval(() => {
+      if (!visible || hoveringRef.current || interactingRef.current) return;
+      if (Date.now() < pausedUntilRef.current) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      if (maxScroll <= 8) return;
+      if (track.scrollLeft >= maxScroll - 8) {
+        track.scrollTo({ left: 0, behavior: 'smooth' });
+        return;
+      }
+      const card = track.querySelector<HTMLElement>('.review-card');
+      const amount = card ? card.offsetWidth + 18 : track.clientWidth * 0.8;
+      track.scrollBy({ left: amount, behavior: 'smooth' });
+    }, 4500);
+
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
+  }, []);
   return (
     <section id="historias" className="stories stories-reviews stories-dark section" aria-labelledby="stories-title">
       <div className="stories-top">
@@ -84,7 +126,19 @@ export default function Stories() {
           </div>
         </div>
       </div>
-      <div className="reviews-carousel">
+      <div
+        className="reviews-carousel"
+        onMouseEnter={() => { hoveringRef.current = true; }}
+        onMouseLeave={() => { hoveringRef.current = false; pauseAutoScroll(2500); }}
+        onPointerDown={() => { interactingRef.current = true; }}
+        onPointerUp={() => { interactingRef.current = false; pauseAutoScroll(); }}
+        onPointerCancel={() => { interactingRef.current = false; pauseAutoScroll(); }}
+        onTouchStart={() => { interactingRef.current = true; }}
+        onTouchEnd={() => { interactingRef.current = false; pauseAutoScroll(); }}
+        onWheel={() => pauseAutoScroll()}
+        onFocus={() => { hoveringRef.current = true; }}
+        onBlur={() => { hoveringRef.current = false; pauseAutoScroll(2500); }}
+      >
         <div className="reviews-track" ref={trackRef} aria-label="Avaliações de clientes, arraste para o lado">
         {reviews.map((review, index) => (
           <article key={review.id} className={`review review-card review-${index + 1}`}>

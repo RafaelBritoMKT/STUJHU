@@ -3731,3 +3731,9 @@ main {
 }
 .professional-photo { background: #e8e2d4; }
 .professional-photo img { object-fit: contain !important; transform: scale(.94); }
+/* Conferencia 4 Preview 2026-12-30 */
+.estetica-full-photo { object-position: center 10%; }
+.estetica-full-overlay { padding-bottom: 96px; }
+@media (min-width: 900px) { .barbara-videos { max-width: 760px; margin-inline: auto; gap: 28px; } }
+.professional-photo { background: transparent; }
+.professional-photo img { object-fit: cover !important; transform: none; }

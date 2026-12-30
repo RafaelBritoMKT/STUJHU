@@ -3482,9 +3482,9 @@ main {
 /* Ajustes Brito 2026-12-28, rodada dos 7 itens */
 .experience-frame-4 .photo { background: #111310; }
 .experience-frame-4 img {
-  object-fit: contain !important;
+  object-fit: cover !important;
   object-position: 50% 50% !important;
-  transform: scale(.94);
+  transform: none;
 }
 .results-figure-1 img { object-position: 42% 14%; }
 .results-figure-2 img { object-position: 50% 14%; }
@@ -3682,3 +3682,29 @@ main {
   color: #ffffff;
 }
 .header-estetica:not(.is-scrolled) .menu-toggle span { background: #111211; }
+
+/* História com foto única e texto completo da Laura */
+.manifesto-stage { align-items: start; }
+.manifesto-single { width: min(100%, 520px); justify-self: center; }
+.manifesto-single .manifesto-figure { width: 100%; margin: 0; }
+.manifesto-single .manifesto-figure .photo { aspect-ratio: 4 / 5; max-height: min(68vh, 650px); width: 100%; }
+.manifesto-bottom p + p { margin-top: 14px; }
+@media (max-width: 640px) {
+  .manifesto-single { width: 100%; }
+  .manifesto-single .manifesto-figure .photo { max-height: 58vh; }
+}
+
+/* Resultados sem rótulo acima do título */
+.results-heading { gap: 0 40px; }
+
+/* Barbara na home: foto preenchendo a secao, pedido da Laura */
+.estetica-full { position: relative; min-height: 100svh; overflow: hidden; display: grid; place-items: center; background: #111211; color: #fff; }
+.estetica-full-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; filter: grayscale(1) contrast(1.05); }
+.estetica-full::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.42) 62%, rgba(0,0,0,.72)); }
+.estetica-full-overlay { position: relative; z-index: 1; text-align: center; padding: 120px 24px 72px; display: grid; justify-items: center; gap: 14px; }
+.estetica-full-overlay .eyebrow { color: rgba(255,255,255,.82); letter-spacing: .34em; }
+.estetica-full-overlay h2 { margin: 0; font-size: clamp(52px, 8vw, 104px); line-height: 1; color: #fff; text-shadow: 0 2px 28px rgba(0,0,0,.45); }
+.estetica-full-role { margin: 0; font-size: clamp(15px, 2vw, 20px); letter-spacing: .04em; color: rgba(255,255,255,.92); }
+.estetica-full-button { margin-top: 18px; border: 1px solid rgba(255,255,255,.72); color: #fff; background: rgba(0,0,0,.28); backdrop-filter: blur(6px); text-transform: uppercase; letter-spacing: .18em; }
+.estetica-full-button:hover { background: #fff; color: #111211; }
+@media (max-width: 700px) { .estetica-full { min-height: 92svh; } .estetica-full-photo { object-position: center 22%; } }

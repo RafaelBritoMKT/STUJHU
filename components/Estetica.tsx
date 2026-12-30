@@ -10,31 +10,14 @@ const barbaraWorkPhotos = [
 export default function Estetica() {
     return (
         <>
-            <section className="professional section estetica-professional" id="estetica" aria-labelledby="estetica-title">
-                <div className="photo professional-photo estetica-photo reveal-image">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={esteticaProfessionalPhoto} alt="Barbara Liecheski, esteticista e massoterapeuta do StuJhu" />
-                </div>
-                <div className="professional-copy">
-                    <div className="editorial-header">
-                        <p className="eyebrow">Estética · Profissional</p>
-                        <span className="editorial-line metal-line" aria-hidden="true" />
-                    </div>
-                    <div className="professional-signature-badge">
-                        <h2 id="estetica-title" className="signature-calligraphy">
-                            Barbara Liecheski
-                        </h2>
-                    </div>
-                    <p className="professional-description" data-copy>
-                        Cuidado que vai além da pele.
-                    </p>
-                    <div className="professional-signature">
-                        <span>Esteticista e Massoterapeuta</span>
-                        <span className="signature-dot" />
-                    </div>
-                    <a className="button estetica-page-button" href="/estetica">
-                        Conheça a Barbara
-                    </a>
+            <section className="estetica-full" id="estetica" aria-labelledby="estetica-title">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="estetica-full-photo" src={barbaraWorkPhoto2} alt="Barbara Liecheski em atendimento de massoterapia no StuJhu" />
+                <div className="estetica-full-overlay">
+                    <p className="eyebrow">Estética &amp; Bem-Estar</p>
+                    <h2 id="estetica-title" className="signature-calligraphy">Barbara Liecheski</h2>
+                    <p className="estetica-full-role">Esteticista e Massoterapeuta</p>
+                    <a className="button estetica-full-button" href="/estetica">Conheça a Bárbara</a>
                 </div>
             </section>
 

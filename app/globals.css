@@ -3712,3 +3712,9 @@ main {
 /* Ajustes Laura e Jhu 2026-12-30 */
 .experience-frame-6 img { object-position: 50% 0% !important; }
 .barbara-page .barbara-hero-copy p { max-width: 620px; }
+/* Conferencia Preview 2026-12-30 */
+.estetica-full { height: 100svh; min-height: 620px; }
+.estetica-full-overlay { padding: 96px 24px 48px; }
+.barbara-video-single { width: min(380px, 100%); }
+.experience-frame-6 img { object-position: 50% 0% !important; transform: scale(.94); transform-origin: 50% 0%; }
+.professional-photo img { object-position: 50% 0% !important; transform: scale(.97); transform-origin: 50% 0%; }

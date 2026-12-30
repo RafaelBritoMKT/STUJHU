@@ -3722,3 +3722,12 @@ main {
 .estetica-full-photo { object-fit: contain; object-position: center center; transform: scale(.92); }
 .barbara-page .barbara-video-single { width: min(320px, 100%) !important; max-width: 320px !important; }
 .professional-photo img { transform: scale(.9); }
+/* Conferencia 3 Preview 2026-12-30 */
+.estetica-full-photo { object-fit: cover; object-position: center 18%; transform: none; }
+.estetica-full-overlay { align-self: end; padding-bottom: 56px; }
+@media (min-width: 900px) {
+  .barbara-videos { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  .barbara-videos .barbara-section-heading, .barbara-videos .barbara-closing { grid-column: 1 / -1; }
+}
+.professional-photo { background: #e8e2d4; }
+.professional-photo img { object-fit: contain !important; transform: scale(.94); }

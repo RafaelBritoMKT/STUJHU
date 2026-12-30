@@ -3718,3 +3718,7 @@ main {
 .barbara-video-single { width: min(380px, 100%); }
 .experience-frame-6 img { object-position: 50% 0% !important; transform: scale(.94); transform-origin: 50% 0%; }
 .professional-photo img { object-position: 50% 0% !important; transform: scale(.97); transform-origin: 50% 0%; }
+/* Conferencia 2 Preview 2026-12-30 */
+.estetica-full-photo { object-fit: contain; object-position: center center; transform: scale(.92); }
+.barbara-page .barbara-video-single { width: min(320px, 100%) !important; max-width: 320px !important; }
+.professional-photo img { transform: scale(.9); }

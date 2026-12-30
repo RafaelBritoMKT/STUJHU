@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 type BarbaraVideoProps = {
-    variant: 'liberacao' | 'procedimentos';
+    variant: 'liberacao' | 'procedimentos' | 'massagem-original' | 'limpeza-original';
     poster: string;
     title: string;
     description: string;
@@ -28,6 +28,12 @@ export default function BarbaraVideo({ variant, poster, title, description }: Ba
                 if (variant === 'liberacao') {
                     const { barbaraLiberacaoVideo } = await import('@/lib/barbaraVideoLiberacao');
                     setSrc(barbaraLiberacaoVideo);
+                } else if (variant === 'massagem-original') {
+                    const { barbaraMassagemOriginalVideo } = await import('@/lib/barbaraVideoMassagemOriginal');
+                    setSrc(barbaraMassagemOriginalVideo);
+                } else if (variant === 'limpeza-original') {
+                    const { barbaraLimpezaOriginalVideo } = await import('@/lib/barbaraVideoLimpezaOriginal');
+                    setSrc(barbaraLimpezaOriginalVideo);
                 } else {
                     const { barbaraProcedimentosVideo } = await import('@/lib/barbaraVideoProcedimentos');
                     setSrc(barbaraProcedimentosVideo);

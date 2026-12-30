@@ -6,18 +6,29 @@ import WhatsAppButton from '@/components/WhatsAppButton';
 import BarbaraVideo from '@/components/BarbaraVideo';
 import { barbaraLiberacaoPoster, barbaraProcedimentosPoster } from '@/lib/barbaraVideoPosters';
 import { whatsappUrl } from '@/lib/assets';
-import {
-    barbaraRitualPhoto,
-    barbaraPortraitPhoto,
-    barbaraProcessPhoto,
-    barbaraServicePhoto,
-} from '@/lib/feedbackPhotos';
+import { barbaraPortraitPhoto } from '@/lib/feedbackPhotos';
 import { Photo } from '@/components/ui';
 import ExternalArrow from '@/components/ExternalArrow';
 
 export const metadata: Metadata = {
     title: 'Barbara Liecheski | Estética no StuJhu',
     description: 'Barbara Liecheski, esteticista e massoterapeuta no StuJhu em Anápolis. Massoterapia, shiatsu, liberação miofascial, limpeza de pele e cuidado que vai além da pele.',
+    alternates: { canonical: 'https://stujhu.com.br/estetica' },
+    openGraph: {
+        title: 'Barbara Liecheski | Estética no StuJhu',
+        description: 'Massoterapia, shiatsu, liberação miofascial e limpeza de pele no StuJhu em Anápolis.',
+        url: 'https://stujhu.com.br/estetica',
+        siteName: 'StuJhu',
+        locale: 'pt_BR',
+        type: 'website',
+        images: [{ url: 'https://stujhu.com.br/og-image.jpg', width: 1200, height: 630, alt: 'StuJhu, estética autoral em Anápolis', type: 'image/jpeg' }],
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: 'Barbara Liecheski | Estética no StuJhu',
+        description: 'Massoterapia, shiatsu, liberação miofascial e limpeza de pele no StuJhu em Anápolis.',
+        images: [{ url: 'https://stujhu.com.br/og-image.jpg', alt: 'StuJhu, estética autoral em Anápolis' }],
+    },
 };
 
 export default function EsteticaPage() {
@@ -36,16 +47,26 @@ export default function EsteticaPage() {
                             Barbara Liecheski
                         </h1>
                         <p className="barbara-role">Esteticista e Massoterapeuta</p>
-                        <p className="barbara-lead">
-                            Cuidado que vai além da pele, com técnica, escuta e atenção de verdade a cada pessoa
-                            que deita na minha maca.
+                        <p className="barbara-lead">O cuidado como essência. As mãos como instrumento.</p>
+                        <p>
+                            Graduada em Estética e Cosmética desde 2022, dediquei três anos ao aprofundamento na
+                            massoterapia, aprimorando técnicas de liberação miofascial e ventosaterapia.
                         </p>
                         <p>
-                            Vim de outra cidade e estou construindo meu nome em Anápolis, um atendimento de cada
-                            vez, aqui no StuJhu. Se você ainda não me conhece, esta página é o nosso primeiro
-                            encontro. Veja como eu trabalho em cada cuidado e venha me conhecer
-                            pessoalmente.
+                            Como esteticista, massoterapeuta e artesã, encontrei no trabalho manual uma forma de
+                            expressar minha sensibilidade, precisão e atenção aos detalhes.
                         </p>
+                        <p>
+                            Atualmente, direciono minha atuação à estética facial, com um olhar que vai além da
+                            aparência. Meus protocolos consideram as condições da pele, os hábitos e a rotina de
+                            cada pessoa, respeitando suas particularidades.
+                        </p>
+                        <p>
+                            No StuJhu, minha proposta vai além de procedimentos pontuais: oferecer um atendimento
+                            personalizado, com acompanhamento e continuidade, respeitando os objetivos de cada
+                            cliente.
+                        </p>
+                        <p>Mais do que um momento de cuidado, uma experiência de bem-estar.</p>
                         <a className="button barbara-cta" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                             Agendar com a Barbara <ExternalArrow />
                         </a>
@@ -63,76 +84,50 @@ export default function EsteticaPage() {
 
                 <section className="barbara-videos section" aria-labelledby="barbara-videos-title">
                     <div className="barbara-section-heading">
-                        <p className="eyebrow">Barbara em atendimento</p>
+                        <p className="eyebrow">Massoterapia</p>
                         <h2 id="barbara-videos-title">Cuidado profundo,<br />com técnica e calma.</h2>
-                        <p>
-                            Veja de perto como a Barbara conduz a liberação miofascial e a ventosaterapia antes
-                            de agendar.
-                        </p>
+                        <p>Conheça de perto meu trabalho e a forma como conduzo a liberação miofascial e a ventosaterapia.</p>
+                    </div>
+                    <div className="barbara-video-single">
+                        <BarbaraVideo
+                            variant="massagem-original"
+                            poster={barbaraLiberacaoPoster}
+                            title="Como eu conduzo a liberação"
+                            description="Neste vídeo eu explico, com as minhas palavras, como é feita a liberação e o que você pode esperar da sessão."
+                        />
                     </div>
                     <div className="barbara-video-single">
                         <BarbaraVideo
                             variant="liberacao"
                             poster={barbaraLiberacaoPoster}
                             title="Liberação miofascial e ventosaterapia"
-                            description="A Barbara trabalha a fáscia e os pontos de tensão com técnica e atenção ao limite de cada pessoa. A liberação não é massagem relaxante. É um trabalho profundo e pode ser desconfortável durante a sessão. A ventosaterapia complementa o cuidado conforme a necessidade do atendimento."
+                            description="Utilizo técnicas que auxiliam no alívio das tensões musculares, na mobilidade e no bem-estar corporal. Cada atendimento é conduzido de forma individualizada, respeitando os limites e as necessidades de cada pessoa. A liberação não é massagem relaxante e pode ser desconfortável durante a sessão, mas relaxa e é muito benéfica."
                         />
                     </div>
                 </section>
 
-                <section className="barbara-videos barbara-procedures-video section" aria-labelledby="barbara-procedures-video-title">
+                <section className="barbara-videos barbara-procedures-video section" aria-labelledby="barbara-facial-title">
                     <div className="barbara-section-heading">
-                        <p className="eyebrow">Procedimentos completos</p>
-                        <h2 id="barbara-procedures-video-title">Do começo ao fim,<br />sem pressa.</h2>
+                        <p className="eyebrow">Estética facial</p>
+                        <h2 id="barbara-facial-title">Mais do que uma limpeza de pele.<br />Um protocolo para a sua pele.</h2>
                         <p>
-                            Acompanhe a massoterapia e a limpeza de pele completas e veja cada etapa do cuidado
-                            antes de agendar.
+                            Cada pele possui características e necessidades próprias. Por isso, meu atendimento
+                            começa com uma avaliação individualizada, considerando seus hábitos, sua rotina e as
+                            condições da sua pele.
+                        </p>
+                        <p>
+                            A partir dessa avaliação, desenvolvo um protocolo personalizado de limpeza de pele,
+                            associado à orientação de home care, para que o cuidado tenha continuidade além do
+                            atendimento, incluindo o cuidado no pós.
                         </p>
                     </div>
                     <div className="barbara-video-single">
                         <BarbaraVideo
-                            variant="procedimentos"
+                            variant="limpeza-original"
                             poster={barbaraProcedimentosPoster}
-                            title="Massoterapia e limpeza de pele"
-                            description="Um registro completo dos procedimentos, com técnica, calma e respeito ao limite de cada pessoa em todas as etapas do atendimento."
+                            title="Como eu conduzo a limpeza de pele"
+                            description="Neste vídeo eu explico como avalio a sua pele e como monto o protocolo personalizado, com orientação de home care para o cuidado continuar em casa."
                         />
-                    </div>
-                </section>
-
-                <section className="barbara-care section light" aria-labelledby="barbara-care-title">
-                    <div className="barbara-section-heading">
-                        <p className="eyebrow">O cuidado de perto</p>
-                        <h2 id="barbara-care-title">Cuidado que<br />se vê de perto.</h2>
-                        <p>
-                            Cada atendimento tem um cuidado. Cada cuidado gera confiança. É assim que a Barbara
-                            está construindo a história dela em Anápolis, cliente a cliente, dentro do StuJhu.
-                        </p>
-                    </div>
-                    <div className="barbara-gallery">
-                        <figure>
-                            <Photo
-                                src={barbaraServicePhoto}
-                                alt="Barbara Liecheski concentrada durante atendimento de estética em cliente deitada de olhos fechados"
-                                sizes="(max-width: 700px) 86vw, 430px"
-                            />
-                            <figcaption>Atendimento <span>Presença e concentração em cada sessão.</span></figcaption>
-                        </figure>
-                        <figure>
-                            <Photo
-                                src={barbaraRitualPhoto}
-                                alt="Barbara Liecheski em atendimento com água sobre o cliente no StuJhu"
-                                sizes="(max-width: 700px) 86vw, 430px"
-                            />
-                            <figcaption>Cuidado <span>Água, calma e presença em cada sessão.</span></figcaption>
-                        </figure>
-                        <figure>
-                            <Photo
-                                src={barbaraProcessPhoto}
-                                alt="Fotografia em preto e branco de Barbara Liecheski em atendimento de massagem em cliente deitado"
-                                sizes="(max-width: 700px) 86vw, 430px"
-                            />
-                            <figcaption>Processo <span>Técnica aplicada com calma e respeito ao seu limite.</span></figcaption>
-                        </figure>
                     </div>
                     <div className="barbara-closing">
                         <p>

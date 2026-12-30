@@ -761,7 +761,7 @@ main {
   margin-bottom: 18px;
 }
 .signature-calligraphy {
-  font-family: var(--font-signature), 'Alex Brush', 'Italianno', 'Great Vibes', cursive, Georgia, serif;
+  font-family: var(--font-signature), cursive;
   font-size: clamp(40px, 4.4vw, 62px);
   font-weight: 400;
   line-height: 1;
@@ -3708,3 +3708,7 @@ main {
 .estetica-full-button { margin-top: 18px; border: 1px solid rgba(255,255,255,.72); color: #fff; background: rgba(0,0,0,.28); backdrop-filter: blur(6px); text-transform: uppercase; letter-spacing: .18em; }
 .estetica-full-button:hover { background: #fff; color: #111211; }
 @media (max-width: 700px) { .estetica-full { min-height: 92svh; } .estetica-full-photo { object-position: center 0%; } }
+
+/* Ajustes Laura e Jhu 2026-12-30 */
+.experience-frame-6 img { object-position: 50% 0% !important; }
+.barbara-page .barbara-hero-copy p { max-width: 620px; }
